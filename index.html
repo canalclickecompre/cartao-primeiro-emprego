@@ -68,7 +68,8 @@ button.btn.ghost{border-color:var(--line);color:var(--navy);font-weight:600;font
 .note.warn{background:var(--warn);border-left-color:var(--warnb)}
 .status{font-size:13px;font-weight:600;color:var(--teal);min-height:20px;margin-top:10px}
 .err{color:#B3261E}
-.status.wait{color:#7A5800}
+.status.err,.status.wait{background:#B3261E;color:#fff;font-weight:700;padding:11px 14px;border-radius:10px;line-height:1.35}
+.status.err:empty,.status.wait:empty{display:none}
 footer{max-width:1180px;margin:0 auto;padding:6px 18px 40px;font-size:12px;color:var(--muted)}
 .mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .mini .btn{flex:1;min-width:130px;padding:10px 10px}

@@ -2871,17 +2871,81 @@ function sha256(ascii){
   for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?0:'')+b.toString(16)}
   return result;
 }
-var SALT='pecp26:',OK_KEY='cartaoPE_acesso',CODES=["1c5d4108bfbc633a9e996b0604580a7cdf822db725462a9252975011774f4235"];
-function codeHash(s){return sha256(SALT+(s||'').toUpperCase().replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[^A-Z0-9-]/g,''))}
-function unlock(){document.body.classList.remove('locked');render()}
-function tryCode(){
-  var h=codeHash($('f-code').value);
-  if(h&&CODES.indexOf(h)>=0){try{localStorage.setItem(OK_KEY,h)}catch(e){}$('gate-msg').textContent='';unlock()}
-  else $('gate-msg').textContent='Código não reconhecido. Confira como está escrito no guia.';
+var OK_KEY = 'cartaoPE_acesso';
+
+var WEBAPP =
+'https://script.google.com/macros/s/AKfycbymS0FHb3qGS1_zLrL4q5Q_X1kFTaXflG884vgKhS7GQb8wR-p0yQ6t0NlFES_3KuhH/exec';
+
+function unlock(){
+  document.body.classList.remove('locked');
+  render();
 }
+
+async function tryCode(){
+
+  var codigo =
+    $('f-code')
+    .value
+    .trim()
+    .toUpperCase();
+
+  $('gate-msg').textContent =
+    'Validando licença...';
+
+  try {
+
+    const resposta =
+      await fetch(
+        WEBAPP +
+        '?acao=validar&codigo=' +
+        encodeURIComponent(codigo)
+      );
+
+    const dados =
+      await resposta.json();
+
+    if(dados.valido){
+
+      try{
+        localStorage.setItem(
+          OK_KEY,
+          codigo
+        );
+      }catch(e){}
+
+      $('gate-msg').textContent='';
+
+      unlock();
+
+    } else {
+
+      $('gate-msg').textContent =
+      'Licença inválida.';
+    }
+
+  } catch(e){
+
+    $('gate-msg').textContent =
+    'Erro ao validar a licença.';
+  }
+}
+ 
+ 
 $('b-code').onclick=tryCode;
 $('f-code').addEventListener('keydown',function(e){if(e.key==='Enter')tryCode()});
-try{var okh=localStorage.getItem(OK_KEY);if(okh&&CODES.indexOf(okh)>=0)document.body.classList.remove('locked')}catch(e){}
+try{
+
+  var codigoSalvo =
+    localStorage.getItem(OK_KEY);
+
+  if(codigoSalvo){
+
+    document.body.classList
+      .remove('locked');
+  }
+
+}catch(e){}
+
 
 /* ---------- Início ---------- */
 try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved)apply(saved)}catch(e){}

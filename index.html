@@ -80,6 +80,9 @@ footer{max-width:1180px;margin:0 auto;padding:6px 18px 40px;font-size:12px;color
 .gate input{text-align:center;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 body.locked .wrap,body.locked footer{display:none}
 body:not(.locked) .gate{display:none}
+button.btn.share{background:#CDEFD9;border-color:#2E9E63;color:#0B4D2C;font-size:16px}
+button.btn.share:not(:disabled):hover{background:#BDE8CC}
+[hidden]{display:none!important}
 </style>
 </head>
 <body class="locked">
@@ -174,19 +177,20 @@ body:not(.locked) .gate{display:none}
   </div>
 
   <div class="actions">
+    <button class="btn share wide" id="b-share" hidden disabled>📤 Enviar o cartão com a mensagem (WhatsApp e redes)</button>
     <button class="btn primary" id="b-dl" disabled>⬇ Baixar este cartão (PNG)</button>
     <button class="btn" id="b-dl2" disabled>⬇ Baixar os dois modelos</button>
-    <button class="btn wide" id="b-share" hidden>📤 Compartilhar pelo celular</button>
   </div>
   <div class="status" id="status" role="status" aria-live="polite"></div>
+  <div class="hint" id="shareHint"></div>
 
   <h2>4 · Mensagem para enviar junto</h2>
   <textarea class="msg" id="msg" aria-label="Mensagem para acompanhar o cartão"></textarea>
   <div class="actions">
     <button class="btn" id="b-copy">📋 Copiar mensagem</button>
-    <button class="btn" id="b-wa">💬 Abrir no WhatsApp</button>
+    <button class="btn" id="b-wa">💬 Abrir WhatsApp só com o texto</button>
   </div>
-  <div class="hint">O WhatsApp abre com o texto pronto. Anexe a imagem baixada e escolha os contatos.</div>
+  <div class="hint">Este botão abre o WhatsApp apenas com a mensagem: por segurança, o WhatsApp não deixa anexar a imagem automaticamente. Para enviar o cartão junto, use “Enviar o cartão com a mensagem” (acima) ou anexe a imagem baixada.</div>
 
   <div class="note"><b>Como divulgar:</b> publique no status do WhatsApp, envie a quem possa indicar empresas e peça que compartilhem. Não precisa ser para todo mundo: prefira pessoas que conhecem você e sabem onde há vagas.</div>
 
@@ -2744,7 +2748,7 @@ function render(){
   var ck=sample?{miss:[],bad:[]}:check(d);
   lastProblems=sample?['Preencha seus dados para liberar o download.']:ck.bad.concat(ck.miss.length?['Para liberar o download, falta: '+ck.miss.join(', ')+'.']:[]);
   var ok=lastProblems.length===0&&!sample;
-  $('b-dl').disabled=!ok;$('b-dl2').disabled=!ok;
+  $('b-dl').disabled=!ok;$('b-dl2').disabled=!ok;$('b-share').disabled=!ok;
   var st=$('status');
   if(!sample&&!ok){var isBad=ck.bad.length>0;st.className='status '+(isBad?'err':'wait');st.textContent=lastProblems[0]}
   else if(ok){st.className='status';st.textContent='Tudo certo! Confira o cartão acima e baixe a imagem.'}
@@ -2778,7 +2782,10 @@ $('b-dl').onclick=function(){toBlob(state.model).then(function(b){saveBlob(b,fna
 $('b-dl2').onclick=function(){
   toBlob('h').then(function(b){saveBlob(b,fname('h'));return toBlob('v')}).then(function(b){setTimeout(function(){saveBlob(b,fname('v'));say('Os dois modelos foram baixados.')},600)});
 };
-if(navigator.canShare&&navigator.share){$('b-share').hidden=false}
+var canFiles=false;
+try{canFiles=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.png',{type:'image/png'})]}))}catch(e){}
+$('b-share').hidden=!canFiles;
+$('shareHint').textContent=canFiles?'Toque em “Enviar o cartão” e escolha o WhatsApp: a imagem e a mensagem seguem juntas.':'Este aparelho não envia a imagem direto. Baixe o cartão e anexe no WhatsApp pelo clipe (ou pelo botão +), depois cole a mensagem.';
 $('b-share').onclick=function(){
   if(lastProblems.length){say(lastProblems[0],true);return}
   toBlob(state.model).then(function(b){

@@ -63,9 +63,7 @@
       margin-bottom: 24px;
     }
 
-    .field {
-      margin-bottom: 16px;
-    }
+    .field { margin-bottom: 16px; }
 
     label {
       display: block;
@@ -84,12 +82,9 @@
       color: var(--text);
       font-size: 15px;
       outline: none;
-      transition: border-color 0.2s;
     }
 
-    input:focus {
-      border-color: var(--primary);
-    }
+    input:focus { border-color: var(--primary); }
 
     button {
       width: 100%;
@@ -102,7 +97,6 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s, opacity 0.2s;
     }
 
     button:hover { background: var(--primary-hover); }
@@ -118,6 +112,7 @@
       color: #fca5a5;
       font-size: 13px;
       text-align: center;
+      word-break: break-word;
     }
 
     .footer-note {
@@ -135,7 +130,7 @@
     <h1>Gerador de Cartão Digital</h1>
     <p class="subtitle">Primeiro Emprego, com Plano · Digite seus dados de acesso para liberar a ferramenta.</p>
 
-    <form id="formLogin">
+    <form id="formLogin" onsubmit="return false;">
       <div class="field">
         <label for="email">E-mail de compra</label>
         <input type="email" id="email" placeholder="seuemail@exemplo.com" required autocomplete="email">
@@ -146,7 +141,7 @@
         <input type="password" id="senha" placeholder="Digite sua senha" required>
       </div>
 
-      <button type="submit" id="btnEntrar">Acessar Ferramenta</button>
+      <button type="button" id="btnEntrar">Acessar Ferramenta</button>
       <div class="msg-erro" id="msgErro"></div>
     </form>
 
@@ -154,34 +149,52 @@
   </div>
 
   <script>
-    // COLE AQUI A URL "/exec" DO SEU GOOGLE APPS SCRIPT DEPOIS DE IMPLANTAR
     const URL_APPS_SCRIPT = https://script.google.com/macros/s/AKfycbylCLOMme_ZprY5i0b7JoykRmur_fzkrAMCpfYPN0OQF6z5kBlk_qDBiSO-ofKcBQqdnA/exec;
 
-    const form = document.getElementById("formLogin");
     const btn = document.getElementById("btnEntrar");
     const msgErro = document.getElementById("msgErro");
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    function mostrarErro(texto) {
+      msgErro.textContent = texto;
+      msgErro.style.display = "block";
+    }
+
+    btn.addEventListener("click", async () => {
       msgErro.style.display = "none";
-      btn.disabled = true;
-      btn.textContent = "Verificando acesso...";
+
+      if (!URL_APPS_SCRIPT || URL_APPS_SCRIPT.indexOf("http") !== 0) {
+        mostrarErro("URL do Apps Script não configurada corretamente no index.html.");
+        return;
+      }
 
       const email = document.getElementById("email").value.trim().toLowerCase();
       const senha = document.getElementById("senha").value.trim();
 
+      if (!email || !senha) {
+        mostrarErro("Preencha o e-mail e a senha antes de entrar.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verificando acesso...";
+
       try {
-        // Envia como text/plain para evitar bloqueio de preflight CORS no Apps Script
         const resposta = await fetch(URL_APPS_SCRIPT, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ email, senha })
         });
 
-        const dados = await resposta.json();
+        const textoResposta = await resposta.text();
+        let dados;
+        try {
+          dados = JSON.parse(textoResposta);
+        } catch (eParse) {
+          mostrarErro("Resposta inesperada do servidor: " + textoResposta.slice(0, 120));
+          return;
+        }
 
         if (dados.autorizado && dados.html) {
-          // Substitui a tela de login pelo HTML completo do Gerador de Cartão
           document.open();
           document.write(dados.html);
           document.close();
@@ -189,17 +202,12 @@
           mostrarErro(dados.erro || "E-mail ou senha inválidos.");
         }
       } catch (err) {
-        mostrarErro("Erro de conexão ao validar acesso. Tente novamente.");
+        mostrarErro("Falha de rede/CORS: " + (err && err.message ? err.message : "erro desconhecido"));
       } finally {
         btn.disabled = false;
         btn.textContent = "Acessar Ferramenta";
       }
     });
-
-    function mostrarErro(texto) {
-      msgErro.textContent = texto;
-      msgErro.style.display = "block";
-    }
   </script>
 </body>
 </html>

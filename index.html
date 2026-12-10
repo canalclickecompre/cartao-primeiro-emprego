@@ -126,11 +126,11 @@
 <body>
 
   <div class="login-box">
-    <span class="badge">ÁREA do CLIENTE</span>
+    <span class="badge">ÁREA DO ALUNO / CLIENTE</span>
     <h1>Gerador de Cartão Digital</h1>
     <p class="subtitle">Primeiro Emprego, com Plano · Digite seus dados de acesso para liberar a ferramenta.</p>
 
-    <form id="formLogin">
+    <form id="formLogin" novalidate>
       <div class="field">
         <label for="email">E-mail de compra</label>
         <input type="email" id="email" placeholder="seuemail@exemplo.com" required autocomplete="email">
@@ -138,19 +138,25 @@
 
       <div class="field">
         <label for="senha">Chave / Senha de acesso</label>
-        <input type="password" id="senha" placeholder="Digite sua senha" required>
+        <input type="password" id="senha" placeholder="Digite sua senha" required autocomplete="current-password">
       </div>
 
       <button type="submit" id="btnEntrar">Acessar Ferramenta</button>
-      <div class="msg-erro" id="msgErro"></div>
+      <div class="msg-erro" id="msgErro" role="alert"></div>
     </form>
 
     <p class="footer-note">Acesso protegido · Uso exclusivo para compradores</p>
   </div>
 
   <script>
+    // Endereço da implantação do Apps Script (precisa estar ENTRE ASPAS e terminar em /exec)
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbylCLOMme_ZprY5i0b7JoykRmur_fzkrAMCpfYPN0OQF6z5kBlk_qDBiSO-ofKcBQqdnA/exec";
 
+    // Durante os testes, troque para true para ver a resposta bruta do servidor.
+    // Antes de vender, deixe false.
+    const DEBUG = false;
+
+    const form = document.getElementById("formLogin");
     const btn = document.getElementById("btnEntrar");
     const msgErro = document.getElementById("msgErro");
 
@@ -159,8 +165,33 @@
       msgErro.style.display = "block";
     }
 
-     document.getElementById("formLogin").addEventListener      ("submit", async (e) => {
-      e.preventDefault();
+    // Identificador anônimo deste aparelho/navegador (o servidor usa para limitar aparelhos por chave)
+    function obterDispositivo() {
+      try {
+        let id = localStorage.getItem("pcp_dispositivo");
+        if (!id || id.length < 8) {
+          id = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : "d" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+          localStorage.setItem("pcp_dispositivo", id);
+        }
+        return id;
+      } catch (e) {
+        // navegador sem armazenamento (ex.: alguns modos privados): vale só para esta visita
+        return "temp-" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+      }
+    }
+
+    const MENSAGENS = {
+      limite: "Esta chave já foi usada no número máximo de aparelhos. Fale com o suporte.",
+      ocupado: "O servidor está ocupado. Tente de novo em alguns segundos.",
+      formato: "Confira o e-mail e a chave digitados.",
+      bloqueado: "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+      invalido: "E-mail ou chave inválidos."
+    };
+
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
       msgErro.style.display = "none";
 
       if (!URL_APPS_SCRIPT || URL_APPS_SCRIPT.indexOf("http") !== 0) {
@@ -179,11 +210,16 @@
       btn.disabled = true;
       btn.textContent = "Verificando acesso...";
 
+      const controle = new AbortController();
+      const limite = setTimeout(() => controle.abort(), 30000);
+
       try {
         const resposta = await fetch(URL_APPS_SCRIPT, {
           method: "POST",
+          redirect: "follow",
+          signal: controle.signal,
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ email, senha })
+          body: JSON.stringify({ acao: "login", email, senha, dispositivo: obterDispositivo() })
         });
 
         const textoResposta = await resposta.text();
@@ -191,7 +227,9 @@
         try {
           dados = JSON.parse(textoResposta);
         } catch (eParse) {
-          mostrarErro("Resposta inesperada do servidor: " + textoResposta.slice(0, 120));
+          mostrarErro(DEBUG
+            ? "Resposta inesperada do servidor: " + textoResposta.slice(0, 200)
+            : "Não foi possível verificar o acesso agora. Tente novamente em instantes.");
           return;
         }
 
@@ -200,11 +238,18 @@
           document.write(dados.html);
           document.close();
         } else {
-          mostrarErro(dados.erro || "E-mail ou senha inválidos.");
+          mostrarErro(MENSAGENS[dados.motivo] || dados.erro || MENSAGENS.invalido);
         }
       } catch (err) {
-        mostrarErro("Falha de rede/CORS: " + (err && err.message ? err.message : "erro desconhecido"));
+        if (err && err.name === "AbortError") {
+          mostrarErro("O servidor demorou demais para responder. Tente novamente.");
+        } else {
+          mostrarErro(DEBUG
+            ? "Falha de rede/CORS: " + (err && err.message ? err.message : "erro desconhecido")
+            : "Falha de conexão. Verifique sua internet e tente novamente.");
+        }
       } finally {
+        clearTimeout(limite);
         btn.disabled = false;
         btn.textContent = "Acessar Ferramenta";
       }

@@ -1,819 +1,259 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leitor Digital Sincronizado | Primeiro Emprego, com Plano</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<style>
-:root {
-  --blue: #315da8;
-  --teal: #087b80;
-  --teal-dark: #075b61;
-  --teal-pale: #e8f3f3;
-  --ink: #17191c;
-  --muted: #66717c;
-  --line: #e5e9ed;
-  --paper: #ffffff;
-  --canvas: #f4f6f8;
-  --shadow: 0 10px 30px rgba(27,45,65,.08);
-}
-* { box-sizing: border-box; }
-body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--canvas); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acesso Exclusivo · Gerador de Cartão Digital</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --error: #ef4444;
+    }
 
-.file-notice { background: #fff3cd; color: #856404; padding: 8px 16px; font-size: 12px; border-bottom: 1px solid #ffeeba; display: flex; align-items: center; justify-content: space-between; z-index: 100; }
-.file-notice-close { background: none; border: none; font-weight: bold; cursor: pointer; color: #856404; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-.topbar { height: 60px; background: var(--paper); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 20px; justify-content: space-between; flex-shrink: 0; z-index: 10; }
-.brand { display: flex; align-items: center; gap: 12px; }
-.brand-mark { width: 34px; height: 34px; border: 2px solid var(--teal); border-radius: 8px; display: grid; place-items: center; color: var(--teal); font-weight: 800; font-size: 16px; }
-.brand-title { font-size: 14px; font-weight: 700; color: #24384d; letter-spacing: 0.05em; text-transform: uppercase; }
-.brand-sub { font-size: 11px; color: var(--muted); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
 
-.mode-switch { display: flex; background: var(--canvas); padding: 3px; border-radius: 8px; border: 1px solid var(--line); }
-.mode-btn { border: none; background: transparent; padding: 6px 14px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; border-radius: 6px; transition: all 0.2s; }
-.mode-btn.active { background: var(--paper); color: var(--teal-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.06); font-weight: 700; }
-.download-btn { background: var(--teal-pale); color: var(--teal-dark); border: 1px solid rgba(8,123,128,0.2); border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 6px; }
+    .login-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+    }
 
-.app-shell { display: flex; flex: 1; overflow: hidden; }
+    .badge {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.15);
+      color: #60a5fa;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: 0.4px;
+    }
 
-.sidebar { width: 300px; background: var(--paper); border-right: 1px solid var(--line); display: flex; flex-direction: column; flex-shrink: 0; }
-.sidebar-header { padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.chapter-list { flex: 1; overflow-y: auto; padding: 8px; margin: 0; list-style: none; }
-.chapter-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; color: #394655; cursor: pointer; text-decoration: none; margin-bottom: 2px; line-height: 1.35; }
-.chapter-item:hover { background: var(--canvas); }
-.chapter-item.active { background: var(--teal-pale); color: var(--teal-dark); font-weight: 700; }
-.chap-num { font-size: 11px; font-weight: 700; color: var(--teal); min-width: 22px; }
+    h1 {
+      font-size: 20px;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
 
-.stage { flex: 1; display: flex; flex-direction: column; background: #eef1f5; overflow: hidden; position: relative; }
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
 
-.pdf-toolbar { height: 42px; background: #e3e8ee; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 12px; color: #4a5568; flex-shrink: 0; }
-.page-nav-controls { display: flex; align-items: center; gap: 8px; }
-.nav-arrow-btn { background: white; border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; cursor: pointer; font-weight: bold; color: var(--ink); }
-.nav-arrow-btn:hover { background: var(--teal-pale); color: var(--teal-dark); }
-.page-jump-input { width: 45px; text-align: center; border: 1px solid var(--line); border-radius: 4px; padding: 3px; font-weight: bold; }
+    .field { margin-bottom: 16px; }
 
-.pdf-container { flex: 1; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 15px; position: relative; }
-.pdf-viewer-card { background: white; box-shadow: var(--shadow); border-radius: 8px; width: 100%; height: 100%; max-width: 900px; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; position: relative; }
-canvas#pdfRender { display: block; max-width: 100%; max-height: 100%; height: auto; margin: 0 auto; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
 
-.pdf-native-frame { width: 100%; height: 100%; border: none; border-radius: 8px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
 
-.audio-bar { background: var(--paper); border-top: 1px solid var(--line); padding: 12px 24px; display: flex; align-items: center; gap: 20px; flex-shrink: 0; box-shadow: 0 -4px 15px rgba(0,0,0,0.03); }
-.audio-info { min-width: 240px; }
-.audio-chapter-title { font-size: 13px; font-weight: 700; color: #24384d; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
-.audio-page-indicator { font-size: 11px; color: var(--muted); }
-.audio-controls { flex: 1; display: flex; align-items: center; gap: 14px; }
-.play-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--teal); color: white; border: none; font-size: 18px; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(8,123,128,0.3); flex-shrink: 0; }
-.play-btn:hover { background: var(--teal-dark); }
-.scrubber { flex: 1; display: flex; align-items: center; gap: 10px; }
-.time-label { font-size: 11px; color: var(--muted); font-weight: 600; min-width: 38px; }
-input[type=range] { flex: 1; accent-color: var(--teal); cursor: pointer; }
-.speed-select { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; color: var(--teal-dark); background: var(--teal-pale); cursor: pointer; }
+    input:focus { border-color: var(--primary); }
 
-@media (max-width: 768px) {
-  .sidebar { display: none; }
-  .topbar { padding: 0 12px; }
-  .audio-bar { padding: 10px 14px; gap: 10px; }
-  .audio-info { display: none; }
-}
-</style>
+    button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .msg-erro {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 13px;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
 
-<div class="file-notice" id="fileNotice" style="display:none;">
-  <span>⚠️ <strong>Dica de Execução Local:</strong> Se você estiver executando o arquivo direto do computador (file://), renomeie seus PDFs para <code>ebook-celular.pdf</code> e <code>ebook-desktop.pdf</code> (sem o caractere #).</span>
-  <button class="file-notice-close" onclick="document.getElementById('fileNotice').style.display='none'">✕</button>
-</div>
+  <div class="login-box">
+    <span class="badge">ÁREA DO CLIENTE</span>
+    <h1>Gerador de Cartão Digital</h1>
+    <p class="subtitle">Primeiro Emprego, com Plano · Digite seus dados de acesso para liberar a ferramenta.</p>
 
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-mark">P</div>
-    <div>
-      <div class="brand-title">Primeiro Emprego</div>
-      <div class="brand-sub">Guia do Leitor Digital Sincronizado</div>
-    </div>
+    <form id="formLogin" novalidate>
+      <div class="field">
+        <label for="email">E-mail de compra</label>
+        <input type="email" id="email" placeholder="seuemail@exemplo.com" required autocomplete="email">
+      </div>
+
+      <div class="field">
+        <label for="senha">Chave / Código de acesso</label>
+        <input type="password" id="senha" placeholder="Digite sua Chave" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" id="btnEntrar">Acessar Ferramenta</button>
+      <div class="msg-erro" id="msgErro" role="alert"></div>
+    </form>
+
+    <p class="footer-note">Uso exclusivo para compradores</p>
   </div>
 
-  <div style="display:flex; align-items:center; gap:12px;">
-    <div class="mode-switch" aria-label="Modo de Exibição">
-      <button class="mode-btn active" id="btnCelular" onclick="switchMode('celular')">📱 Celular (137p)</button>
-      <button class="mode-btn" id="btnDesktop" onclick="switchMode('desktop')">💻 Desktop (66p)</button>
-    </div>
+  <script>
+    // Endereço da implantação do Apps Script (precisa estar ENTRE ASPAS e terminar em /exec)
+    const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbylCLOMme_ZprY5i0b7JoykRmur_fzkrAMCpfYPN0OQF6z5kBlk_qDBiSO-ofKcBQqdnA/exec";
 
-    <a href="ebook-celular.pdf" class="download-btn" id="btnDownloadPDF" download>
-      📥 Download PDF
-    </a>
-  </div>
-</header>
+    // Durante os testes, troque para true para ver a resposta bruta do servidor.
+    // Antes de vender, deixe false.
+    const DEBUG = false;
 
-<div class="app-shell">
-  <aside class="sidebar">
-    <div class="sidebar-header">Sumário Oficial dos Capítulos</div>
-    <ul class="chapter-list" id="chapterList">
-    </ul>
-  </aside>
+    const form = document.getElementById("formLogin");
+    const btn = document.getElementById("btnEntrar");
+    const msgErro = document.getElementById("msgErro");
 
-  <main class="stage">
-    <div class="pdf-toolbar">
-      <div class="page-nav-controls">
-        <button class="nav-arrow-btn" onclick="userNavigatePage(-1)">◀ Ant</button>
-        <span>Página <input type="text" class="page-jump-input" id="txtPageNum" value="5" onchange="userJumpToPage(this.value)"> de <span id="lblTotalPagesStage">137</span></span>
-        <button class="nav-arrow-btn" onclick="userNavigatePage(1)">Próx ▶</button>
-      </div>
-      <div style="font-size:11px; color:#718096;">
-        Sincronização Oficial por Sumário
-      </div>
-    </div>
+    function mostrarErro(texto) {
+      msgErro.textContent = texto;
+      msgErro.style.display = "block";
+    }
 
-    <div class="pdf-container" id="pdfContainer">
-      <div class="pdf-viewer-card" id="pdfViewerCard">
-        <canvas id="pdfRender"></canvas>
-        <iframe class="pdf-native-frame" id="pdfNativeFrame" style="display:none;"></iframe>
-      </div>
-    </div>
-
-    <div class="audio-bar">
-      <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
-      
-      <div class="audio-info">
-        <div class="audio-chapter-title" id="currentChapterName">Boas-vindas e Apresentação</div>
-        <div class="audio-page-indicator" id="currentPageIndicator">Página <span id="lblCurrentPage">5</span> de <span id="lblTotalPages">137</span></div>
-      </div>
-
-      <div class="audio-controls">
-        <span class="time-label" id="lblCurrentTime">00:00</span>
-        <div class="scrubber">
-          <input type="range" id="seekSlider" value="0" min="0" max="100" step="0.1" oninput="seekAudio(this.value)">
-        </div>
-        <span class="time-label" id="lblDuration">00:00</span>
-
-        <select class="speed-select" id="speedSelect" onchange="changeSpeed(this.value)">
-          <option value="1">1.0x</option>
-          <option value="1.25">1.25x</option>
-          <option value="1.5">1.5x</option>
-          <option value="2">2.0x</option>
-        </select>
-      </div>
-    </div>
-  </main>
-</div>
-
-<audio id="mainAudio" preload="metadata"></audio>
-
-<script>
-if (window.location.protocol === 'file:') {
-  document.getElementById('fileNotice').style.display = 'flex';
-}
-
-const PDF_PATHS = {
-  celular: [
-    'ebook-celular.pdf',
-    '%23%20VDF%201.%C2%BA_Emprego_com_Plano_Celular_.pdf',
-    '# VDF 1.º_Emprego_com_Plano_Celular_.pdf'
-  ],
-  desktop: [
-    'ebook-desktop.pdf',
-    '%23%20VDF%201.%C2%BA_Emprego_com_Plano_DESKTOP_v25.pdf',
-    '# VDF 1.º_Emprego_com_Plano_DESKTOP_v25.pdf'
-  ]
-};
-
-const EMBEDDED_MATRIZ = [
-  {
-    "id": "cap_00",
-    "titulo": "Boas-vindas e Apresentação",
-    "arquivo_audio": "CAP 0 INTR.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 5,
-        "fim": 12
-      },
-      "desktop": {
-        "inicio": 3,
-        "fim": 7
+    // Identificador anônimo deste aparelho/navegador (o servidor usa para limitar aparelhos por chave)
+    function obterDispositivo() {
+      try {
+        let id = localStorage.getItem("pcp_dispositivo");
+        if (!id || id.length < 8) {
+          id = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : "d" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+          localStorage.setItem("pcp_dispositivo", id);
+        }
+        return id;
+      } catch (e) {
+        // navegador sem armazenamento (ex.: alguns modos privados): vale só para esta visita
+        return "temp-" + Date.now().toString(36) + Math.random().toString(36).slice(2);
       }
     }
-  },
-  {
-    "id": "cap_01",
-    "titulo": "1. O mercado de trabalho em 2026, em números",
-    "arquivo_audio": "CAP 1.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 13,
-        "fim": 17
-      },
-      "desktop": {
-        "inicio": 8,
-        "fim": 10
-      }
-    }
-  },
-  {
-    "id": "cap_02",
-    "titulo": "2. A cabeça do recrutador",
-    "arquivo_audio": "CAP 2.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 18,
-        "fim": 23
-      },
-      "desktop": {
-        "inicio": 11,
-        "fim": 13
-      }
-    }
-  },
-  {
-    "id": "cap_03",
-    "titulo": "3. O primeiro emprego começa com uma direção",
-    "arquivo_audio": "CAP 3.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 24,
-        "fim": 27
-      },
-      "desktop": {
-        "inicio": 14,
-        "fim": 15
-      }
-    }
-  },
-  {
-    "id": "cap_04",
-    "titulo": "4. A Ponte de Evidências",
-    "arquivo_audio": "CAP 4.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 28,
-        "fim": 30
-      },
-      "desktop": {
-        "inicio": 16,
-        "fim": 17
-      }
-    }
-  },
-  {
-    "id": "cap_05",
-    "titulo": "5. Primeiro emprego sem experiência: como criar evidências",
-    "arquivo_audio": "CAP 5.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 31,
-        "fim": 36
-      },
-      "desktop": {
-        "inicio": 18,
-        "fim": 19
-      }
-    }
-  },
-  {
-    "id": "cap_06",
-    "titulo": "6. Como montar o currículo, passo a passo",
-    "arquivo_audio": "CAP 6.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 37,
-        "fim": 40
-      },
-      "desktop": {
-        "inicio": 20,
-        "fim": 21
-      }
-    }
-  },
-  {
-    "id": "cap_07",
-    "titulo": "7. Currículo e ATS: como passar pela leitura automática",
-    "arquivo_audio": "CAP 7.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 41,
-        "fim": 51
-      },
-      "desktop": {
-        "inicio": 22,
-        "fim": 26
-      }
-    }
-  },
-  {
-    "id": "cap_08",
-    "titulo": "8. Cinco currículos completos para se inspirar",
-    "arquivo_audio": "CAP 8.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 52,
-        "fim": 77
-      },
-      "desktop": {
-        "inicio": 27,
-        "fim": 37
-      }
-    }
-  },
-  {
-    "id": "cap_09",
-    "titulo": "9. Currículo fraco × currículo melhorado",
-    "arquivo_audio": "CAP 9.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 78,
-        "fim": 79
-      },
-      "desktop": {
-        "inicio": 38,
-        "fim": 38
-      }
-    }
-  },
-  {
-    "id": "cap_10",
-    "titulo": "10. Adaptar o currículo em 15 minutos",
-    "arquivo_audio": "CAP 10.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 80,
-        "fim": 81
-      },
-      "desktop": {
-        "inicio": 39,
-        "fim": 39
-      }
-    }
-  },
-  {
-    "id": "cap_11",
-    "titulo": "11. LinkedIn para iniciantes",
-    "arquivo_audio": "CAP 11.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 82,
-        "fim": 86
-      },
-      "desktop": {
-        "inicio": 40,
-        "fim": 42
-      }
-    }
-  },
-  {
-    "id": "cap_12",
-    "titulo": "12. Jovem Aprendiz, estágio ou CLT: qual é o seu caminho?",
-    "arquivo_audio": "CAP 12.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 87,
-        "fim": 91
-      },
-      "desktop": {
-        "inicio": 43,
-        "fim": 44
-      }
-    }
-  },
-  {
-    "id": "cap_13",
-    "titulo": "13. Busca de vagas na prática e como evitar golpes",
-    "arquivo_audio": "CAP 13.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 92,
-        "fim": 95
-      },
-      "desktop": {
-        "inicio": 45,
-        "fim": 47
-      }
-    }
-  },
-  {
-    "id": "cap_14",
-    "titulo": "14. Mensagens prontas para candidatura e contato",
-    "arquivo_audio": "CAP 14.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 96,
-        "fim": 103
-      },
-      "desktop": {
-        "inicio": 48,
-        "fim": 50
-      }
-    }
-  },
-  {
-    "id": "cap_15",
-    "titulo": "15. Preparação para a entrevista",
-    "arquivo_audio": "CAP 15.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 104,
-        "fim": 107
-      },
-      "desktop": {
-        "inicio": 51,
-        "fim": 52
-      }
-    }
-  },
-  {
-    "id": "cap_16",
-    "titulo": "16. Entrevista online",
-    "arquivo_audio": "CAP 16.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 108,
-        "fim": 112
-      },
-      "desktop": {
-        "inicio": 53,
-        "fim": 55
-      }
-    }
-  },
-  {
-    "id": "cap_17",
-    "titulo": "17. Banco de perguntas e respostas",
-    "arquivo_audio": "CAP 17.mp3",
-    "paginas": {
-      "celular": {
-        "inicio": 113,
-        "fim": 117
-      },
-      "desktop": {
-        "inicio": 56,
-        "fim": 56
-      }
-    }
-  },
-  {
-    "id": "cap_18",
-    "titulo": "18. Depois da entrevista e como lidar com o “Não”",
-    "arquivo_audio": "CAP 18.mp3",
-    "paginas": {
-      "celular": {
-        "inicio": 118,
-        "fim": 120
-      },
-      "desktop": {
-        "inicio": 57,
-        "fim": 57
-      }
-    }
-  },
-  {
-    "id": "cap_19",
-    "titulo": "19. Como usar IA sem inventar nada",
-    "arquivo_audio": "CAP 19.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 121,
-        "fim": 123
-      },
-      "desktop": {
-        "inicio": 58,
-        "fim": 58
-      }
-    }
-  },
-  {
-    "id": "cap_20",
-    "titulo": "20. Plano de 30 dias",
-    "arquivo_audio": "CAP 20.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 124,
-        "fim": 128
-      },
-      "desktop": {
-        "inicio": 59,
-        "fim": 61
-      }
-    }
-  },
-  {
-    "id": "cap_21",
-    "titulo": "21. Planilha de candidaturas",
-    "arquivo_audio": "CAP 21 e 22.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 129,
-        "fim": 129
-      },
-      "desktop": {
-        "inicio": 62,
-        "fim": 62
-      }
-    }
-  },
-  {
-    "id": "cap_22",
-    "titulo": "22. Folha final de preparação",
-    "arquivo_audio": "CAP 21 e 22.MP3",
-    "paginas": {
-      "celular": {
-        "inicio": 130,
-        "fim": 137
-      },
-      "desktop": {
-        "inicio": 63,
-        "fim": 66
-      }
-    }
-  }
-];
 
-let currentMode = 'celular';
-let sincronizacaoData = EMBEDDED_MATRIZ;
-let currentChapterIndex = 0;
-let pdfDoc = null;
-let pageNum = 5;
-let pageRendering = false;
-let pageNumPending = null;
-let useNativeIframe = false;
-
-const canvas = document.getElementById('pdfRender');
-const ctx = canvas ? canvas.getContext('2d') : null;
-const mainAudio = document.getElementById('mainAudio');
-const nativeFrame = document.getElementById('pdfNativeFrame');
-
-async function initApp() {
-  try {
-    const res = await fetch('sincronizacao.json');
-    if (res.ok) {
-      const data = await res.json();
-      if (data && (data.capitulos || Array.isArray(data))) {
-        sincronizacaoData = data.capitulos || data;
-      }
-    }
-  } catch(e) {
-    console.log("Usando matriz interna de sincronização.");
-  }
-
-  renderChapterList();
-  loadChapter(0);
-  loadPdfDocument();
-}
-
-function getActivePdfPath() {
-  return PDF_PATHS[currentMode][0];
-}
-
-if (window['pdfjs-dist/build/pdf']) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
-
-function loadPdfDocument() {
-  const pdfUrl = getActivePdfPath();
-  document.getElementById('btnDownloadPDF').href = pdfUrl;
-
-  if (window['pdfjs-dist/build/pdf']) {
-    pdfjsLib.getDocument(pdfUrl).promise.then(pdf => {
-      pdfDoc = pdf;
-      useNativeIframe = false;
-      canvas.style.display = 'block';
-      nativeFrame.style.display = 'none';
-      renderPage(pageNum);
-    }).catch(err => {
-      console.warn("Ativando visualizador nativo...", err);
-      enableNativePdfFallback(pdfUrl, pageNum);
-    });
-  } else {
-    enableNativePdfFallback(pdfUrl, pageNum);
-  }
-}
-
-function enableNativePdfFallback(pdfUrl, page) {
-  useNativeIframe = true;
-  canvas.style.display = 'none';
-  nativeFrame.style.display = 'block';
-  nativeFrame.src = `${pdfUrl}?v=${Date.now()}#page=${page}&toolbar=0&navpanes=0&view=FitH,0`;
-}
-
-function renderPage(num) {
-  const maxPages = currentMode === 'celular' ? 137 : 66;
-  if (num < 1) num = 1;
-  if (num > maxPages) num = maxPages;
-  pageNum = num;
-
-  document.getElementById('lblCurrentPage').innerText = pageNum;
-  document.getElementById('txtPageNum').value = pageNum;
-
-  const pdfContainer = document.getElementById('pdfContainer');
-  if (pdfContainer) pdfContainer.scrollTop = 0;
-
-  if (useNativeIframe) {
-    const pdfUrl = getActivePdfPath();
-    nativeFrame.src = `${pdfUrl}?v=${Date.now()}#page=${pageNum}&toolbar=0&navpanes=0&view=FitH,0`;
-    return;
-  }
-
-  if (!pdfDoc) return;
-  pageRendering = true;
-
-  pdfDoc.getPage(pageNum).then(page => {
-    const viewport = page.getViewport({ scale: 1.25 });
-    canvas.height = viewport.height;
-    canvas.width = viewport.width;
-
-    const renderContext = {
-      canvasContext: ctx,
-      viewport: viewport
+    const MENSAGENS = {
+      limite: "Esta chave já foi usada no número máximo de aparelhos. Fale com o suporte.",
+      ocupado: "O servidor está ocupado. Tente de novo em alguns segundos.",
+      formato: "Confira o e-mail e a chave digitados.",
+      bloqueado: "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
+      invalido: "E-mail ou chave inválidos."
     };
 
-    const renderTask = page.render(renderContext);
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      msgErro.style.display = "none";
 
-    renderTask.promise.then(() => {
-      pageRendering = false;
-      if (pageNumPending !== null) {
-        renderPage(pageNumPending);
-        pageNumPending = null;
+      if (!URL_APPS_SCRIPT || URL_APPS_SCRIPT.indexOf("http") !== 0) {
+        mostrarErro("URL do Apps Script não configurada corretamente no index.html.");
+        return;
+      }
+
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const senha = document.getElementById("senha").value.trim();
+
+      if (!email || !senha) {
+        mostrarErro("Preencha o e-mail e a senha antes de entrar.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verificando acesso...";
+
+      const controle = new AbortController();
+      const limite = setTimeout(() => controle.abort(), 30000);
+
+      try {
+        const resposta = await fetch(URL_APPS_SCRIPT, {
+          method: "POST",
+          redirect: "follow",
+          signal: controle.signal,	
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ acao: "login", email, senha, dispositivo: obterDispositivo() })
+        });
+
+        const textoResposta = await resposta.text();
+        let dados;
+        try {
+          dados = JSON.parse(textoResposta);
+        } catch (eParse) {
+          mostrarErro(DEBUG
+            ? "Resposta inesperada do servidor: " + textoResposta.slice(0, 200)
+            : "Não foi possível verificar o acesso agora. Tente novamente em instantes.");
+          return;
+        }
+
+        if (dados.autorizado && dados.html) {
+          document.open();
+          document.write(dados.html);
+          document.close();
+        } else {
+          mostrarErro(MENSAGENS[dados.motivo] || dados.erro || MENSAGENS.invalido);
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          mostrarErro("O servidor demorou demais para responder. Tente novamente.");
+        } else {
+          mostrarErro(DEBUG
+            ? "Falha de rede/CORS: " + (err && err.message ? err.message : "erro desconhecido")
+            : "Falha de conexão. Verifique sua internet e tente novamente.");
+        }
+      } finally {
+        clearTimeout(limite);
+        btn.disabled = false;
+        btn.textContent = "Acessar Ferramenta";
       }
     });
-  }).catch(() => {
-    enableNativePdfFallback(getActivePdfPath(), pageNum);
-  });
-}
-
-function renderChapterList() {
-  const list = document.getElementById('chapterList');
-  list.innerHTML = '';
-  sincronizacaoData.forEach((cap, idx) => {
-    const li = document.createElement('li');
-    li.className = `chapter-item ${idx === currentChapterIndex ? 'active' : ''}`;
-    li.onclick = () => loadChapter(idx, true);
-    const numDisplay = idx === 0 ? '00' : String(idx).padStart(2, '0');
-    li.innerHTML = `<span class="chap-num">${numDisplay}</span><span>${cap.titulo}</span>`;
-    list.appendChild(li);
-  });
-}
-
-function loadChapter(index, autoPlay = false) {
-  currentChapterIndex = index;
-  const cap = sincronizacaoData[index];
-  if (!cap) return;
-
-  document.getElementById('currentChapterName').innerText = cap.titulo;
-  renderChapterList();
-
-  const wasPlaying = !mainAudio.paused;
-  mainAudio.src = cap.arquivo_audio;
-  mainAudio.load();
-
-  pageNum = cap.paginas[currentMode].inicio;
-  renderPage(pageNum);
-
-  if (autoPlay || wasPlaying) {
-    mainAudio.play().then(() => {
-      document.getElementById('playPauseBtn').innerText = '❚❚';
-    }).catch(e => {});
-  } else {
-    document.getElementById('playPauseBtn').innerText = '▶';
-  }
-}
-
-function findChapterIndexForPage(targetPage) {
-  for (let i = 0; i < sincronizacaoData.length; i++) {
-    const range = sincronizacaoData[i].paginas[currentMode];
-    if (targetPage >= range.inicio && targetPage <= range.fim) {
-      return i;
-    }
-  }
-  if (targetPage < sincronizacaoData[0].paginas[currentMode].inicio) return 0;
-  return sincronizacaoData.length - 1;
-}
-
-function userNavigatePage(delta) {
-  const maxPages = currentMode === 'celular' ? 137 : 66;
-  const targetPage = Math.max(1, Math.min(maxPages, pageNum + delta));
-  syncToPage(targetPage);
-}
-
-function userJumpToPage(val) {
-  const num = parseInt(val, 10);
-  if (!isNaN(num)) {
-    const maxPages = currentMode === 'celular' ? 137 : 66;
-    const targetPage = Math.max(1, Math.min(maxPages, num));
-    syncToPage(targetPage);
-  }
-}
-
-function syncToPage(targetPage) {
-  const targetChapterIdx = findChapterIndexForPage(targetPage);
-  const wasPlaying = !mainAudio.paused;
-
-  if (targetChapterIdx !== currentChapterIndex) {
-    currentChapterIndex = targetChapterIdx;
-    const cap = sincronizacaoData[currentChapterIdx];
-    document.getElementById('currentChapterName').innerText = cap.titulo;
-    renderChapterList();
-
-    mainAudio.src = cap.arquivo_audio;
-    mainAudio.load();
-  }
-
-  const cap = sincronizacaoData[currentChapterIndex];
-  const range = cap.paginas[currentMode];
-  const totalPagesCap = range.fim - range.inicio + 1;
-  const pageOffset = targetPage - range.inicio;
-
-  if (totalPagesCap > 1 && mainAudio.duration) {
-    const step = mainAudio.duration / totalPagesCap;
-    mainAudio.currentTime = Math.min(mainAudio.duration - 0.1, Math.max(0, pageOffset * step));
-  } else {
-    mainAudio.currentTime = 0;
-  }
-
-  renderPage(targetPage);
-
-  if (wasPlaying) {
-    mainAudio.play().then(() => {
-      document.getElementById('playPauseBtn').innerText = '❚❚';
-    }).catch(e => {});
-  }
-}
-
-function switchMode(mode) {
-  currentMode = mode;
-  document.getElementById('btnCelular').classList.toggle('active', mode === 'celular');
-  document.getElementById('btnDesktop').classList.toggle('active', mode === 'desktop');
-  
-  const total = mode === 'celular' ? 137 : 66;
-  document.getElementById('lblTotalPages').innerText = total;
-  document.getElementById('lblTotalPagesStage').innerText = total;
-
-  loadPdfDocument();
-
-  const cap = sincronizacaoData[currentChapterIndex];
-  if (cap) {
-    pageNum = cap.paginas[currentMode].inicio;
-    renderPage(pageNum);
-  }
-}
-
-function togglePlay() {
-  if (mainAudio.paused) {
-    mainAudio.play().then(() => {
-      document.getElementById('playPauseBtn').innerText = '❚❚';
-    }).catch(e => {
-      alert("Certifique-se de que o arquivo " + sincronizacaoData[currentChapterIndex].arquivo_audio + " está na mesma pasta.");
-    });
-  } else {
-    mainAudio.pause();
-    document.getElementById('playPauseBtn').innerText = '▶';
-  }
-}
-
-function changeSpeed(spd) {
-  mainAudio.playbackRate = parseFloat(spd);
-}
-
-function seekAudio(val) {
-  if (mainAudio.duration) {
-    mainAudio.currentTime = (val / 100) * mainAudio.duration;
-  }
-}
-
-mainAudio.addEventListener('ended', () => {
-  document.getElementById('playPauseBtn').innerText = '▶';
-  if (currentChapterIndex < sincronizacaoData.length - 1) {
-    loadChapter(currentChapterIndex + 1, true);
-  }
-});
-
-mainAudio.addEventListener('timeupdate', () => {
-  if (!mainAudio.duration) return;
-  const progress = (mainAudio.currentTime / mainAudio.duration) * 100;
-  document.getElementById('seekSlider').value = progress;
-
-  const curMin = Math.floor(mainAudio.currentTime / 60);
-  const curSec = Math.floor(mainAudio.currentTime % 60);
-  const durMin = Math.floor(mainAudio.duration / 60);
-  const durSec = Math.floor(mainAudio.duration % 60);
-
-  document.getElementById('lblCurrentTime').innerText = `${String(curMin).padStart(2,'0')}:${String(curSec).padStart(2,'0')}`;
-  document.getElementById('lblDuration').innerText = `${String(durMin).padStart(2,'0')}:${String(durSec).padStart(2,'0')}`;
-
-  const cap = sincronizacaoData[currentChapterIndex];
-  if (cap && cap.paginas) {
-    const range = cap.paginas[currentMode];
-    const totalPagesCap = range.fim - range.inicio + 1;
-    if (totalPagesCap > 1) {
-      const step = mainAudio.duration / totalPagesCap;
-      const calculatedPage = range.inicio + Math.floor(mainAudio.currentTime / step);
-      const targetPage = Math.min(range.fim, calculatedPage);
-      if (targetPage !== pageNum) {
-        renderPage(targetPage);
-      }
-    }
-  }
-});
-
-initApp();
-</script>
+  </script>
 </body>
 </html>

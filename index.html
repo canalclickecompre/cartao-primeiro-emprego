@@ -1,259 +1,1582 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Acesso Exclusivo · Gerador de Cartão Digital</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --error: #ef4444;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leitor Digital Sincronizado | Primeiro Emprego, com Plano</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root {
+  --blue: #315da8;
+  --teal: #087b80;
+  --teal-dark: #075b61;
+  --teal-pale: #e8f3f3;
+  --ink: #17191c;
+  --muted: #66717c;
+  --line: #e5e9ed;
+  --paper: #ffffff;
+  --canvas: #f4f6f8;
+  --shadow: 0 10px 30px rgba(27,45,65,.08);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--canvas); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+/* Top Header */
+.topbar { height: 60px; background: var(--paper); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 20px; justify-content: space-between; flex-shrink: 0; z-index: 10; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { width: 34px; height: 34px; border: 2px solid var(--teal); border-radius: 8px; display: grid; place-items: center; color: var(--teal); font-weight: 800; font-size: 16px; }
+.brand-title { font-size: 14px; font-weight: 700; color: #24384d; letter-spacing: 0.05em; text-transform: uppercase; }
+.brand-sub { font-size: 11px; color: var(--muted); }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+.mode-switch { display: flex; background: var(--canvas); padding: 3px; border-radius: 8px; border: 1px solid var(--line); }
+.mode-btn { border: none; background: transparent; padding: 6px 14px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; border-radius: 6px; transition: all 0.2s; }
+.mode-btn.active { background: var(--paper); color: var(--teal-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.06); font-weight: 700; }
 
-    .login-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 400px;
-      padding: 32px 28px;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
-    }
+.download-btn { background: var(--teal-pale); color: var(--teal-dark); border: 1px solid rgba(8,123,128,0.2); border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
-    .badge {
-      display: inline-block;
-      background: rgba(37, 99, 235, 0.15);
-      color: #60a5fa;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-      letter-spacing: 0.4px;
-    }
+/* Main Layout */
+.app-shell { display: flex; flex: 1; overflow: hidden; }
 
-    h1 {
-      font-size: 20px;
-      line-height: 1.3;
-      margin-bottom: 6px;
-    }
+/* Sidebar Navigation */
+.sidebar { width: 320px; background: var(--paper); border-right: 1px solid var(--line); display: flex; flex-direction: column; flex-shrink: 0; }
+.sidebar-header { padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+.chapter-list { flex: 1; overflow-y: auto; padding: 8px; margin: 0; list-style: none; }
+.chapter-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; color: #394655; cursor: pointer; text-decoration: none; margin-bottom: 2px; line-height: 1.35; transition: background 0.15s; }
+.chapter-item:hover { background: var(--canvas); }
+.chapter-item.active { background: var(--teal-pale); color: var(--teal-dark); font-weight: 700; }
+.chap-num { font-size: 11px; font-weight: 700; color: var(--teal); min-width: 22px; padding-top: 1px; }
 
-    .subtitle {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 24px;
-    }
+/* Top Index Return Button */
+.btn-top-index { margin: 8px 12px; padding: 10px 14px; background: var(--teal-pale); color: var(--teal-dark); border: 1px solid rgba(8,123,128,0.2); border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-top-index:hover { background: #d7ecec; }
 
-    .field { margin-bottom: 16px; }
+/* PDF Viewport Stage */
+.stage { flex: 1; display: flex; flex-direction: column; background: #eef1f5; overflow: hidden; position: relative; }
+.stage-toolbar { height: 42px; background: #ffffff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0; font-size: 12px; color: var(--muted); }
+.stage-nav-btns { display: flex; align-items: center; gap: 8px; }
+.nav-icon-btn { background: var(--canvas); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; display: grid; place-items: center; cursor: pointer; font-weight: bold; color: #333; font-size: 12px; }
+.nav-icon-btn:hover { background: var(--teal-pale); color: var(--teal); }
+.page-jump-input { width: 44px; text-align: center; border: 1px solid var(--line); border-radius: 4px; padding: 3px 0; font-size: 12px; font-weight: 600; color: var(--teal-dark); }
 
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 500;
-      margin-bottom: 6px;
-      color: #cbd5e1;
-    }
+/* Scrollable PDF Container for Continuous Vertical Reading */
+.pdf-container { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 20px 10px; gap: 20px; background: #eef1f5; scroll-behavior: smooth; }
+.pdf-scroll-wrapper { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; max-width: 950px; }
 
-    input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-    }
+/* Page Card Container with Badge */
+.pdf-page-card { background: white; box-shadow: var(--shadow); border-radius: 8px; overflow: hidden; position: relative; transition: border 0.3s ease, box-shadow 0.3s ease; display: flex; flex-direction: column; align-items: center; border: 2px solid transparent; }
+.pdf-page-card.playing-now { border-color: #087b80; box-shadow: 0 0 20px rgba(8,123,128,0.3); }
 
-    input:focus { border-color: var(--primary); }
+.pdf-page-header { width: 100%; background: #f7f9fa; border-bottom: 1px solid var(--line); padding: 8px 16px; font-size: 11px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+.playing-badge { background: #087b80; color: white; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; display: none; }
+.pdf-page-card.playing-now .playing-badge { display: inline-block; }
 
-    button {
-      width: 100%;
-      padding: 13px;
-      margin-top: 8px;
-      border: none;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+.pdf-page-card canvas { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.pdf-native-frame { width: 100%; height: 100%; border: none; border-radius: 8px; min-height: 800px; }
 
-    button:hover { background: var(--primary-hover); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+/* Audio Bar Footer */
+.audio-bar { background: var(--paper); border-top: 1px solid var(--line); padding: 12px 24px; display: flex; align-items: center; gap: 20px; flex-shrink: 0; box-shadow: 0 -4px 15px rgba(0,0,0,0.03); }
+.audio-info { min-width: 230px; }
+.audio-chapter-title { font-size: 13px; font-weight: 700; color: #24384d; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; }
+.audio-page-indicator { font-size: 11px; color: var(--muted); }
+.audio-controls { flex: 1; display: flex; align-items: center; gap: 14px; }
+.play-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--teal); color: white; border: none; font-size: 18px; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(8,123,128,0.3); flex-shrink: 0; }
+.play-btn:hover { background: var(--teal-dark); }
+.scrubber { flex: 1; display: flex; align-items: center; gap: 10px; }
+.time-label { font-size: 11px; color: var(--muted); font-weight: 600; min-width: 38px; }
+input[type=range] { flex: 1; accent-color: var(--teal); cursor: pointer; }
+.speed-select { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; color: var(--teal-dark); background: var(--teal-pale); cursor: pointer; }
 
-    .msg-erro {
-      display: none;
-      margin-top: 14px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
-      font-size: 13px;
-      text-align: center;
-      word-break: break-word;
-    }
-
-    .footer-note {
-      margin-top: 20px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-    }
-  </style>
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .topbar { padding: 0 12px; }
+  .audio-bar { padding: 10px 14px; gap: 10px; }
+  .audio-info { display: none; }
+}
+</style>
 </head>
 <body>
 
-  <div class="login-box">
-    <span class="badge">ÁREA DO CLIENTE</span>
-    <h1>Gerador de Cartão Digital</h1>
-    <p class="subtitle">Primeiro Emprego, com Plano · Digite seus dados de acesso para liberar a ferramenta.</p>
-
-    <form id="formLogin" novalidate>
-      <div class="field">
-        <label for="email">E-mail de compra</label>
-        <input type="email" id="email" placeholder="seuemail@exemplo.com" required autocomplete="email">
-      </div>
-
-      <div class="field">
-        <label for="senha">Chave / Código de acesso</label>
-        <input type="password" id="senha" placeholder="Digite sua Chave" required autocomplete="current-password">
-      </div>
-
-      <button type="submit" id="btnEntrar">Acessar Ferramenta</button>
-      <div class="msg-erro" id="msgErro" role="alert"></div>
-    </form>
-
-    <p class="footer-note">Uso exclusivo para compradores</p>
+<!-- Header -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">P</div>
+    <div>
+      <div class="brand-title">Primeiro Emprego</div>
+      <div class="brand-sub">Guia do Leitor Digital Sincronizado</div>
+    </div>
   </div>
 
-  <script>
-    // Endereço da implantação do Apps Script (precisa estar ENTRE ASPAS e terminar em /exec)
-    const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbylCLOMme_ZprY5i0b7JoykRmur_fzkrAMCpfYPN0OQF6z5kBlk_qDBiSO-ofKcBQqdnA/exec";
+  <div style="display:flex; align-items:center; gap:12px;">
+    <!-- Local File Picker -->
+    <label class="download-btn" title="Carregar PDF do computador se necessário">
+      📂 Selecionar PDF Local
+      <input type="file" id="localPdfInput" accept="application/pdf" style="display:none;" onchange="loadCustomPdfFile(this)">
+    </label>
 
-    // Durante os testes, troque para true para ver a resposta bruta do servidor.
-    // Antes de vender, deixe false.
-    const DEBUG = false;
+    <!-- Device Mode Switcher -->
+    <div class="mode-switch" aria-label="Modo de Exibição">
+      <button class="mode-btn active" id="btnCelular" onclick="switchMode('celular')">📱 Celular (137p)</button>
+      <button class="mode-btn" id="btnDesktop" onclick="switchMode('desktop')">💻 Desktop (66p)</button>
+    </div>
+  </div>
+</header>
 
-    const form = document.getElementById("formLogin");
-    const btn = document.getElementById("btnEntrar");
-    const msgErro = document.getElementById("msgErro");
+<!-- Main Workspace -->
+<div class="app-shell">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span>Capítulos do Guia</span>
+      <span style="font-size:10px; color:var(--teal); font-weight:bold;">22 Capítulos</span>
+    </div>
 
-    function mostrarErro(texto) {
-      msgErro.textContent = texto;
-      msgErro.style.display = "block";
-    }
+    <!-- Return to Cover / Index Button -->
+    <button class="btn-top-index" onclick="goToCoverIndex()">
+      🔝 Voltar ao Índice / Capa
+    </button>
 
-    // Identificador anônimo deste aparelho/navegador (o servidor usa para limitar aparelhos por chave)
-    function obterDispositivo() {
-      try {
-        let id = localStorage.getItem("pcp_dispositivo");
-        if (!id || id.length < 8) {
-          id = (window.crypto && crypto.randomUUID)
-            ? crypto.randomUUID()
-            : "d" + Date.now().toString(36) + Math.random().toString(36).slice(2);
-          localStorage.setItem("pcp_dispositivo", id);
+    <ul class="chapter-list" id="chapterList">
+      <!-- Generated dynamically -->
+    </ul>
+  </aside>
+
+  <!-- Stage Area for PDF Rendering -->
+  <main class="stage">
+    <!-- Top Nav Toolbar with Zoom and Page Controls -->
+    <div class="stage-toolbar">
+      <div class="stage-nav-btns">
+        <button class="nav-icon-btn" onclick="userNavigatePage(-1)" title="Página Anterior">◄ Anterior</button>
+        <span>Página <input type="text" class="page-jump-input" id="txtPageNum" value="3" onchange="userJumpToPage(this.value)"> de <span id="lblTotalPagesStage">137</span></span>
+        <button class="nav-icon-btn" onclick="userNavigatePage(1)" title="Próxima Página">Próxima ►</button>
+      </div>
+
+      <!-- Zoom Controls -->
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="font-size:11px; font-weight:bold; color:var(--muted); margin-right:4px;">Zoom:</span>
+        <button class="nav-icon-btn" onclick="zoomOut()" title="Diminuir Zoom">🔍 -</button>
+        <span id="lblZoomLevel" style="font-size:11px; font-weight:bold; color:var(--teal-dark); min-width:40px; text-align:center;">100%</span>
+        <button class="nav-icon-btn" onclick="zoomIn()" title="Aumentar Zoom">🔍 +</button>
+        <button class="nav-icon-btn" onclick="resetZoom()" title="Redefinir Zoom">100%</button>
+      </div>
+
+      <div id="renderEngineLabel" style="font-size:11px; color:#66717c; font-weight:600;">⚡ Leitura Vertical Contínua (HD)</div>
+    </div>
+
+    <!-- Scrollable Container for Continuous Reading -->
+    <div class="pdf-container" id="pdfContainer" onscroll="handleContainerScroll()">
+      <div class="pdf-scroll-wrapper" id="pdfScrollWrapper">
+        <!-- Canvas pages rendered here -->
+      </div>
+      <iframe class="pdf-native-frame" id="pdfNativeFrame" style="display:none;"></iframe>
+    </div>
+
+    <!-- Audio Player Controller -->
+    <div class="audio-bar">
+      <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+      
+      <div class="audio-info">
+        <div class="audio-chapter-title" id="currentChapterName">Boas-vindas e Apresentação</div>
+        <div class="audio-page-indicator" id="currentPageIndicator">Página <span id="lblCurrentPage">3</span> de <span id="lblTotalPages">137</span></div>
+      </div>
+
+      <div class="audio-controls">
+        <span class="time-label" id="lblCurrentTime">00:00</span>
+        <div class="scrubber">
+          <input type="range" id="seekSlider" value="0" min="0" max="100" step="0.1" oninput="seekAudio(this.value)">
+        </div>
+        <span class="time-label" id="lblDuration">00:00</span>
+
+        <select class="speed-select" id="speedSelect" onchange="changeSpeed(this.value)">
+          <option value="1">1.0x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2.0x</option>
+        </select>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Audio element -->
+<audio id="mainAudio" preload="metadata"></audio>
+
+<script>
+const PDF_PATHS = {
+  celular: [
+    'ebook-celular.pdf',
+    '%23%20VDF%201.%C2%BA_Emprego_com_Plano_Celular_.pdf',
+    '# VDF 1.º_Emprego_com_Plano_Celular_.pdf'
+  ],
+  desktop: [
+    'ebook-desktop.pdf',
+    '%23%20VDF%201.%C2%BA_Emprego_com_Plano_DESKTOP_v25.pdf',
+    '# VDF 1.º_Emprego_com_Plano_DESKTOP_v25.pdf'
+  ]
+};
+
+const EMBEDDED_MATRIZ = {
+  "projeto": "Primeiro Emprego, com Plano - Leitor Digital Sincronizado",
+  "data_geracao": "2026-12-16",
+  "versao_leitor": "1.0",
+  "estatisticas": {
+    "total_audios": 22,
+    "paginas_desktop": 66,
+    "paginas_celular": 137
+  },
+  "capitulos": [
+    {
+      "id": "cap_00",
+      "bloco": "Abertura",
+      "titulo": "Boas-vindas e Apresentação do Guia",
+      "arquivo_audio": "CAP 0 INTR.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 3,
+          "fim": 5
+        },
+        "celular": {
+          "inicio": 5,
+          "fim": 10
         }
-        return id;
-      } catch (e) {
-        // navegador sem armazenamento (ex.: alguns modos privados): vale só para esta visita
-        return "temp-" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 3,
+          "pagina_celular": 5,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:15",
+          "rotulo": "O que esperar deste guia"
+        },
+        {
+          "pagina_desktop": 4,
+          "pagina_celular": 7,
+          "tempo_inicio": "01:15",
+          "tempo_fim": "02:30",
+          "rotulo": "Por que este guia existe"
+        },
+        {
+          "pagina_desktop": 5,
+          "pagina_celular": 9,
+          "tempo_inicio": "02:30",
+          "tempo_fim": "03:45",
+          "rotulo": "Como usar e Personas"
+        }
+      ]
+    },
+    {
+      "id": "cap_01",
+      "bloco": "Parte 1: Entenda o Jogo",
+      "titulo": "Capítulo 1: O mercado de trabalho em números",
+      "arquivo_audio": "CAP 1.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 6,
+          "fim": 9
+        },
+        "celular": {
+          "inicio": 13,
+          "fim": 17
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 6,
+          "pagina_celular": 13,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:20",
+          "rotulo": "Panorama geral de 2026"
+        },
+        {
+          "pagina_desktop": 7,
+          "pagina_celular": 14,
+          "tempo_inicio": "01:20",
+          "tempo_fim": "02:45",
+          "rotulo": "O que os números dizem"
+        },
+        {
+          "pagina_desktop": 8,
+          "pagina_celular": 16,
+          "tempo_inicio": "02:45",
+          "tempo_fim": "04:10",
+          "rotulo": "Significado para iniciantes"
+        },
+        {
+          "pagina_desktop": 9,
+          "pagina_celular": 17,
+          "tempo_inicio": "04:10",
+          "tempo_fim": "05:30",
+          "rotulo": "Cuidados na leitura dos dados"
+        }
+      ]
+    },
+    {
+      "id": "cap_02",
+      "bloco": "Parte 1: Entenda o Jogo",
+      "titulo": "Capítulo 2: A cabeça do recrutador",
+      "arquivo_audio": "CAP 2.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 10,
+          "fim": 12
+        },
+        "celular": {
+          "inicio": 18,
+          "fim": 23
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 10,
+          "pagina_celular": 18,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:30",
+          "rotulo": "Como o recrutador avalia"
+        },
+        {
+          "pagina_desktop": 11,
+          "pagina_celular": 20,
+          "tempo_inicio": "01:30",
+          "tempo_fim": "03:00",
+          "rotulo": "Triagem e palavras-chave"
+        },
+        {
+          "pagina_desktop": 12,
+          "pagina_celular": 22,
+          "tempo_inicio": "03:00",
+          "tempo_fim": "04:20",
+          "rotulo": "O que elimina candidatos"
+        }
+      ]
+    },
+    {
+      "id": "cap_03",
+      "bloco": "Parte 1: Entenda o Jogo",
+      "titulo": "Capítulo 3: O primeiro emprego começa com uma direção",
+      "arquivo_audio": "CAP 3.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 13,
+          "fim": 15
+        },
+        "celular": {
+          "inicio": 24,
+          "fim": 27
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 13,
+          "pagina_celular": 24,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:40",
+          "rotulo": "Definindo a função-alvo"
+        },
+        {
+          "pagina_desktop": 14,
+          "pagina_celular": 25,
+          "tempo_inicio": "01:40",
+          "tempo_fim": "03:10",
+          "rotulo": "Famílias de funções"
+        },
+        {
+          "pagina_desktop": 15,
+          "pagina_celular": 27,
+          "tempo_inicio": "03:10",
+          "tempo_fim": "04:30",
+          "rotulo": "As 5 perguntas da vaga"
+        }
+      ]
+    },
+    {
+      "id": "cap_04",
+      "bloco": "Parte 1: Entenda o Jogo",
+      "titulo": "Capítulo 4: A Ponte de Evidências",
+      "arquivo_audio": "CAP 4.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 16,
+          "fim": 17
+        },
+        "celular": {
+          "inicio": 28,
+          "fim": 30
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 16,
+          "pagina_celular": 28,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:15",
+          "rotulo": "Conceito de Ponte de Evidências"
+        },
+        {
+          "pagina_desktop": 17,
+          "pagina_celular": 30,
+          "tempo_inicio": "01:15",
+          "tempo_fim": "02:40",
+          "rotulo": "Estrutura Situação-Ação-Resultado"
+        }
+      ]
+    },
+    {
+      "id": "cap_05",
+      "bloco": "Parte 1: Entenda o Jogo",
+      "titulo": "Capítulo 5: Como criar evidências sem experiência",
+      "arquivo_audio": "CAP 5.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 18,
+          "fim": 20
+        },
+        "celular": {
+          "inicio": 31,
+          "fim": 36
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 18,
+          "pagina_celular": 31,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:30",
+          "rotulo": "5 fontes de evidências"
+        },
+        {
+          "pagina_desktop": 19,
+          "pagina_celular": 33,
+          "tempo_inicio": "01:30",
+          "tempo_fim": "03:00",
+          "rotulo": "Voluntariado e cursos"
+        },
+        {
+          "pagina_desktop": 20,
+          "pagina_celular": 35,
+          "tempo_inicio": "03:00",
+          "tempo_fim": "04:15",
+          "rotulo": "Projetos e casa/família"
+        }
+      ]
+    },
+    {
+      "id": "cap_06",
+      "bloco": "Parte 2: Seu Currículo",
+      "titulo": "Capítulo 6: Experiências e Currículo passo a passo",
+      "arquivo_audio": "CAP 6.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 21,
+          "fim": 24
+        },
+        "celular": {
+          "inicio": 37,
+          "fim": 44
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 21,
+          "pagina_celular": 37,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:45",
+          "rotulo": "Estrutura do currículo de 1 página"
+        },
+        {
+          "pagina_desktop": 22,
+          "pagina_celular": 39,
+          "tempo_inicio": "01:45",
+          "tempo_fim": "03:20",
+          "rotulo": "Cabeçalho e objetivo profissional"
+        },
+        {
+          "pagina_desktop": 23,
+          "pagina_celular": 41,
+          "tempo_inicio": "03:20",
+          "tempo_fim": "04:50",
+          "rotulo": "Formação e verba de ação"
+        },
+        {
+          "pagina_desktop": 24,
+          "pagina_celular": 43,
+          "tempo_inicio": "04:50",
+          "tempo_fim": "06:15",
+          "rotulo": "Privacidade e nome do arquivo PDF"
+        }
+      ]
+    },
+    {
+      "id": "cap_07",
+      "bloco": "Parte 2: Seu Currículo",
+      "titulo": "Capítulo 7: Personas e Casos Práticos",
+      "arquivo_audio": "CAP 7.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 25,
+          "fim": 27
+        },
+        "celular": {
+          "inicio": 45,
+          "fim": 51
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 25,
+          "pagina_celular": 45,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:30",
+          "rotulo": "Apresentação das 5 personas"
+        },
+        {
+          "pagina_desktop": 26,
+          "pagina_celular": 48,
+          "tempo_inicio": "01:30",
+          "tempo_fim": "03:10",
+          "rotulo": "Encaixe de perfil por persona"
+        },
+        {
+          "pagina_desktop": 27,
+          "pagina_celular": 50,
+          "tempo_inicio": "03:10",
+          "tempo_fim": "04:40",
+          "rotulo": "Identificação com o seu perfil"
+        }
+      ]
+    },
+    {
+      "id": "cap_08",
+      "bloco": "Parte 2: Seu Currículo",
+      "titulo": "Capítulo 8: Cinco currículos completos de exemplo",
+      "arquivo_audio": "CAP 8.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 28,
+          "fim": 33
+        },
+        "celular": {
+          "inicio": 52,
+          "fim": 64
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 28,
+          "pagina_celular": 52,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "02:00",
+          "rotulo": "Exemplo 1: Camila (Jovem Aprendiz)"
+        },
+        {
+          "pagina_desktop": 29,
+          "pagina_celular": 54,
+          "tempo_inicio": "02:00",
+          "tempo_fim": "04:00",
+          "rotulo": "Exemplo 2: Rafael (Logística/Informal)"
+        },
+        {
+          "pagina_desktop": 31,
+          "pagina_celular": 58,
+          "tempo_inicio": "04:00",
+          "tempo_fim": "06:00",
+          "rotulo": "Exemplo 3: Beatriz (Atendente de Loja)"
+        },
+        {
+          "pagina_desktop": 33,
+          "pagina_celular": 62,
+          "tempo_inicio": "06:00",
+          "tempo_fim": "08:15",
+          "rotulo": "Exemplos 4 e 5: Márcia e Lucas"
+        }
+      ]
+    },
+    {
+      "id": "cap_09",
+      "bloco": "Parte 2: Seu Currículo",
+      "titulo": "Capítulo 9: Modelos adaptáveis de currículo",
+      "arquivo_audio": "CAP 9.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 34,
+          "fim": 36
+        },
+        "celular": {
+          "inicio": 65,
+          "fim": 71
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 34,
+          "pagina_celular": 65,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:30",
+          "rotulo": "Como escolher o modelo certo"
+        },
+        {
+          "pagina_desktop": 35,
+          "pagina_celular": 68,
+          "tempo_inicio": "01:30",
+          "tempo_fim": "03:10",
+          "rotulo": "Ajuste de seções e tópicos"
+        },
+        {
+          "pagina_desktop": 36,
+          "pagina_celular": 70,
+          "tempo_inicio": "03:10",
+          "tempo_fim": "04:30",
+          "rotulo": "Exportação em PDF padronizado"
+        }
+      ]
+    },
+    {
+      "id": "cap_10",
+      "bloco": "Parte 2: Seu Currículo",
+      "titulo": "Capítulo 10: Adaptar o currículo em 15 minutos",
+      "arquivo_audio": "CAP 10.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 37,
+          "fim": 39
+        },
+        "celular": {
+          "inicio": 72,
+          "fim": 77
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 37,
+          "pagina_celular": 72,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:00",
+          "rotulo": "Minutos 1 a 3: Leitura e palavras-chave"
+        },
+        {
+          "pagina_desktop": 38,
+          "pagina_celular": 74,
+          "tempo_inicio": "01:00",
+          "tempo_fim": "02:30",
+          "rotulo": "Minutos 4 a 10: Ajuste de objetivo e evidências"
+        },
+        {
+          "pagina_desktop": 39,
+          "pagina_celular": 76,
+          "tempo_inicio": "02:30",
+          "tempo_fim": "03:45",
+          "rotulo": "Minutos 11 a 15: Revisão final e PDF"
+        }
+      ]
+    },
+    {
+      "id": "cap_11",
+      "bloco": "Parte 3: Busca de Vagas",
+      "titulo": "Capítulo 11: O mapa do LinkedIn para iniciantes",
+      "arquivo_audio": "CAP 11.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 40,
+          "fim": 42
+        },
+        "celular": {
+          "inicio": 78,
+          "fim": 84
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 40,
+          "pagina_celular": 78,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:30",
+          "rotulo": "Criação de perfil e foto profissional"
+        },
+        {
+          "pagina_desktop": 41,
+          "pagina_celular": 80,
+          "tempo_inicio": "01:30",
+          "tempo_fim": "03:00",
+          "rotulo": "Título, Sobre e Competências"
+        },
+        {
+          "pagina_desktop": 42,
+          "pagina_celular": 83,
+          "tempo_inicio": "03:00",
+          "tempo_fim": "04:30",
+          "rotulo": "Sinal de interesse e conexões"
+        }
+      ]
+    },
+    {
+      "id": "cap_12",
+      "bloco": "Parte 3: Busca de Vagas",
+      "titulo": "Capítulo 12: Aprendizagem e Estágio",
+      "arquivo_audio": "CAP 12.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 43,
+          "fim": 45
+        },
+        "celular": {
+          "inicio": 85,
+          "fim": 91
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 43,
+          "pagina_celular": 85,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:40",
+          "rotulo": "Lei do Aprendiz e requisitos"
+        },
+        {
+          "pagina_desktop": 44,
+          "pagina_celular": 88,
+          "tempo_inicio": "01:40",
+          "tempo_fim": "03:20",
+          "rotulo": "Estágios técnicos e superiores"
+        },
+        {
+          "pagina_desktop": 45,
+          "pagina_celular": 90,
+          "tempo_inicio": "03:20",
+          "tempo_fim": "04:50",
+          "rotulo": "Portais de recrutamento jovem"
+        }
+      ]
+    },
+    {
+      "id": "cap_13",
+      "bloco": "Parte 3: Busca de Vagas",
+      "titulo": "Capítulo 13: Busca de vagas na prática e como evitar golpes",
+      "arquivo_audio": "CAP 13.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 46,
+          "fim": 49
+        },
+        "celular": {
+          "inicio": 92,
+          "fim": 99
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 46,
+          "pagina_celular": 92,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:30",
+          "rotulo": "As 8 principais plataformas"
+        },
+        {
+          "pagina_desktop": 47,
+          "pagina_celular": 94,
+          "tempo_inicio": "01:30",
+          "tempo_fim": "03:00",
+          "rotulo": "SINE, Gupy, Indeed e InfoJobs"
+        },
+        {
+          "pagina_desktop": 48,
+          "pagina_celular": 97,
+          "tempo_inicio": "03:00",
+          "tempo_fim": "04:30",
+          "rotulo": "Identificação de golpes e cobranças falsas"
+        }
+      ]
+    },
+    {
+      "id": "cap_14",
+      "bloco": "Parte 3: Busca de Vagas",
+      "titulo": "Capítulo 14: Mensagens prontas e abordagem de recrutadores",
+      "arquivo_audio": "CAP 14.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 50,
+          "fim": 52
+        },
+        "celular": {
+          "inicio": 100,
+          "fim": 106
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 50,
+          "pagina_celular": 100,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:20",
+          "rotulo": "Modelos de mensagem por e-mail"
+        },
+        {
+          "pagina_desktop": 51,
+          "pagina_celular": 102,
+          "tempo_inicio": "01:20",
+          "tempo_fim": "02:40",
+          "rotulo": "Mensagens via LinkedIn e WhatsApp"
+        },
+        {
+          "pagina_desktop": 52,
+          "pagina_celular": 105,
+          "tempo_inicio": "02:40",
+          "tempo_fim": "04:00",
+          "rotulo": "Postura educada e acompanhamento"
+        }
+      ]
+    },
+    {
+      "id": "cap_15",
+      "bloco": "Parte 4: Entrevista",
+      "titulo": "Capítulo 15: Roteiro e apresentação de 40 segundos",
+      "arquivo_audio": "CAP 15.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 53,
+          "fim": 55
+        },
+        "celular": {
+          "inicio": 107,
+          "fim": 113
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 53,
+          "pagina_celular": 107,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:30",
+          "rotulo": "Estrutura do pitch de 40 segundos"
+        },
+        {
+          "pagina_desktop": 54,
+          "pagina_celular": 109,
+          "tempo_inicio": "01:30",
+          "tempo_fim": "03:00",
+          "rotulo": "Contando histórias no modelo E-A-R"
+        },
+        {
+          "pagina_desktop": 55,
+          "pagina_celular": 112,
+          "tempo_inicio": "03:00",
+          "tempo_fim": "04:20",
+          "rotulo": "Linguagem corporal e tom de voz"
+        }
+      ]
+    },
+    {
+      "id": "cap_16",
+      "bloco": "Parte 4: Entrevista",
+      "titulo": "Capítulo 16: Entrevista online e preparação de ambiente",
+      "arquivo_audio": "CAP 16.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 56,
+          "fim": 57
+        },
+        "celular": {
+          "inicio": 114,
+          "fim": 118
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 56,
+          "pagina_celular": 114,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:30",
+          "rotulo": "Câmera, iluminação e enquadramento"
+        },
+        {
+          "pagina_desktop": 57,
+          "pagina_celular": 116,
+          "tempo_inicio": "01:30",
+          "tempo_fim": "03:10",
+          "rotulo": "Testes de conexão, microfone e pontualidade"
+        }
+      ]
+    },
+    {
+      "id": "cap_17",
+      "bloco": "Parte 4: Entrevista",
+      "titulo": "Capítulo 17: Banco de perguntas e respostas",
+      "arquivo_audio": "CAP 17.mp3",
+      "paginas": {
+        "desktop": {
+          "inicio": 58,
+          "fim": 59
+        },
+        "celular": {
+          "inicio": 119,
+          "fim": 123
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 58,
+          "pagina_celular": 119,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:45",
+          "rotulo": "Perguntas sobre pontos fortes e fracos"
+        },
+        {
+          "pagina_desktop": 59,
+          "pagina_celular": 121,
+          "tempo_inicio": "01:45",
+          "tempo_fim": "03:30",
+          "rotulo": "Respostas sobre ausência de experiência"
+        }
+      ]
+    },
+    {
+      "id": "cap_18",
+      "bloco": "Parte 4: Entrevista",
+      "titulo": "Capítulo 18: Pós-entrevista e acompanhamento",
+      "arquivo_audio": "CAP 18.mp3",
+      "paginas": {
+        "desktop": {
+          "inicio": 60,
+          "fim": 61
+        },
+        "celular": {
+          "inicio": 124,
+          "fim": 127
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 60,
+          "pagina_celular": 124,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:20",
+          "rotulo": "Mensagem de agradecimento"
+        },
+        {
+          "pagina_desktop": 61,
+          "pagina_celular": 126,
+          "tempo_inicio": "01:20",
+          "tempo_fim": "02:40",
+          "rotulo": "Como lidar com retornos e feedbacks"
+        }
+      ]
+    },
+    {
+      "id": "cap_19",
+      "bloco": "Parte 5: Ação",
+      "titulo": "Capítulo 19: Uso consciente de Inteligência Artificial",
+      "arquivo_audio": "CAP 19.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 62,
+          "fim": 63
+        },
+        "celular": {
+          "inicio": 128,
+          "fim": 130
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 62,
+          "pagina_celular": 128,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:30",
+          "rotulo": "Prompts para ajuste de currículo"
+        },
+        {
+          "pagina_desktop": 63,
+          "pagina_celular": 129,
+          "tempo_inicio": "01:30",
+          "tempo_fim": "03:00",
+          "rotulo": "Cuidados com respostas genéricas de IA"
+        }
+      ]
+    },
+    {
+      "id": "cap_20",
+      "bloco": "Parte 5: Ação",
+      "titulo": "Capítulo 20: Seu plano de 30 dias",
+      "arquivo_audio": "CAP 20.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 64,
+          "fim": 65
+        },
+        "celular": {
+          "inicio": 131,
+          "fim": 135
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 64,
+          "pagina_celular": 131,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "02:00",
+          "rotulo": "As 5 fases do plano de 30 dias"
+        },
+        {
+          "pagina_desktop": 65,
+          "pagina_celular": 133,
+          "tempo_inicio": "02:00",
+          "tempo_fim": "04:30",
+          "rotulo": "Checklist diário e métricas de acompanhamento"
+        }
+      ]
+    },
+    {
+      "id": "cap_21_22",
+      "bloco": "Parte 5: Ação",
+      "titulo": "Capítulos 21 e 22: Planilha de Candidaturas e Preparação Final",
+      "arquivo_audio": "CAP 21 e 22.MP3",
+      "paginas": {
+        "desktop": {
+          "inicio": 66,
+          "fim": 66
+        },
+        "celular": {
+          "inicio": 136,
+          "fim": 137
+        }
+      },
+      "marcos_tempo": [
+        {
+          "pagina_desktop": 66,
+          "pagina_celular": 136,
+          "tempo_inicio": "00:00",
+          "tempo_fim": "01:30",
+          "rotulo": "Como usar a planilha de acompanhamento"
+        },
+        {
+          "pagina_desktop": 66,
+          "pagina_celular": 137,
+          "tempo_inicio": "01:30",
+          "tempo_fim": "03:15",
+          "rotulo": "Folha final de preparação e encerramento"
+        }
+      ]
+    }
+  ]
+};
+
+let currentMode = 'celular';
+let sincronizacaoData = EMBEDDED_MATRIZ;
+let currentChapterIndex = 0;
+let pdfDoc = null;
+let pageNum = 3;
+let isProgrammaticScroll = false;
+let currentZoom = 1.0;
+let useNativeIframe = false;
+
+const mainAudio = document.getElementById('mainAudio');
+const nativeFrame = document.getElementById('pdfNativeFrame');
+
+function printedToPhysical(printedPage, mode) {
+  if (mode === 'desktop') {
+    if (printedPage >= 3 && printedPage <= 65) return printedPage + 1;
+    if (printedPage === 66) return 66;
+    return printedPage;
+  }
+  return printedPage;
+}
+
+function physicalToPrinted(physicalPage, mode) {
+  if (mode === 'desktop') {
+    if (physicalPage === 1) return 1;
+    if (physicalPage === 2) return 2;
+    if (physicalPage === 3) return 3;
+    if (physicalPage >= 4 && physicalPage <= 66) return physicalPage - 1;
+  }
+  return physicalPage;
+}
+
+async function initApp() {
+  try {
+    const res = await fetch('sincronizacao.json');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && (data.capitulos || Array.isArray(data))) {
+        sincronizacaoData = data.capitulos || data;
       }
     }
+  } catch(e) {
+    console.log("Usando matriz interna de sincronização.");
+  }
 
-    const MENSAGENS = {
-      limite: "Esta chave já foi usada no número máximo de aparelhos. Fale com o suporte.",
-      ocupado: "O servidor está ocupado. Tente de novo em alguns segundos.",
-      formato: "Confira o e-mail e a chave digitados.",
-      bloqueado: "Muitas tentativas. Aguarde alguns minutos e tente de novo.",
-      invalido: "E-mail ou chave inválidos."
+  renderChapterList();
+  loadChapter(0);
+  loadPdfDocument();
+}
+
+if (window['pdfjs-dist/build/pdf']) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+async function tryFetchPdf(paths) {
+  for (let path of paths) {
+    try {
+      const pdf = await pdfjsLib.getDocument(path).promise;
+      return { pdf, path };
+    } catch(e) {
+      console.log("Tentando próximo caminho de PDF...", path);
+    }
+  }
+  return null;
+}
+
+async function loadPdfDocument() {
+  document.getElementById('renderEngineLabel').innerText = "⏳ Carregando PDF...";
+  pdfDoc = null;
+
+  const paths = PDF_PATHS[currentMode];
+  if (window['pdfjs-dist/build/pdf']) {
+    const result = await tryFetchPdf(paths);
+    if (result) {
+      pdfDoc = result.pdf;
+      useNativeIframe = false;
+      document.getElementById('pdfScrollWrapper').style.display = 'flex';
+      nativeFrame.style.display = 'none';
+      document.getElementById('renderEngineLabel').innerText = "⚡ Leitura Vertical Contínua (HD)";
+      renderAllPages();
+      return;
+    }
+  }
+
+  enableNativePdfFallback(paths[0], pageNum);
+}
+
+async function renderAllPages() {
+  if (!pdfDoc) return;
+  const wrapper = document.getElementById('pdfScrollWrapper');
+  wrapper.innerHTML = '';
+
+  const numPages = pdfDoc.numPages;
+  const container = document.getElementById('pdfContainer');
+  const containerWidth = container ? Math.max(container.clientWidth - 40, 380) : 800;
+
+  let estimatedHeight = 850;
+  let estimatedWidth = 600;
+  try {
+    const p1 = await pdfDoc.getPage(1);
+    const vp1 = p1.getViewport({ scale: 1.0, rotation: 0 });
+    const targetWidth = Math.min(containerWidth, currentMode === 'celular' ? 650 : 850);
+    const fitScale = (targetWidth / vp1.width) * currentZoom;
+    estimatedWidth = Math.round(vp1.width * fitScale);
+    estimatedHeight = Math.round(vp1.height * fitScale);
+  } catch(e) {}
+
+  for (let physNo = 1; physNo <= numPages; physNo++) {
+    const printedNo = physicalToPrinted(physNo, currentMode);
+    
+    const card = document.createElement('div');
+    card.className = `pdf-page-card ${printedNo === pageNum ? 'playing-now' : ''}`;
+    card.id = `pageCard_${physNo}`;
+    card.setAttribute('data-physical-page', physNo);
+    card.setAttribute('data-printed-page', printedNo);
+    card.style.minWidth = estimatedWidth + 'px';
+    card.style.minHeight = estimatedHeight + 'px';
+
+    const header = document.createElement('div');
+    header.className = 'pdf-page-header';
+    header.innerHTML = `<span>📄 Página ${printedNo}</span><span class="playing-badge">🔊 TOCANDO AGORA</span>`;
+    card.appendChild(header);
+
+    const canvas = document.createElement('canvas');
+    canvas.id = `pdfCanvas_${physNo}`;
+    card.appendChild(canvas);
+    wrapper.appendChild(card);
+
+    renderSingleCanvas(physNo, canvas);
+  }
+
+  setTimeout(() => {
+    scrollToPage(pageNum);
+  }, 100);
+}
+
+function renderSingleCanvas(pageNo, canvas) {
+  pdfDoc.getPage(pageNo).then(page => {
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.max(window.devicePixelRatio || 1, 2);
+    
+    const container = document.getElementById('pdfContainer');
+    const containerWidth = container ? Math.max(container.clientWidth - 40, 380) : 800;
+
+    const unscaledViewport = page.getViewport({ scale: 1.0, rotation: 0 });
+    
+    const targetWidth = Math.min(containerWidth, currentMode === 'celular' ? 650 : 850);
+    const fitScale = (targetWidth / unscaledViewport.width) * currentZoom;
+    
+    const renderScale = fitScale * dpr;
+    const viewport = page.getViewport({ scale: renderScale, rotation: 0 });
+
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+
+    const cssWidth = Math.round(unscaledViewport.width * fitScale);
+    const cssHeight = Math.round(unscaledViewport.height * fitScale);
+    canvas.style.width = cssWidth + 'px';
+    canvas.style.height = cssHeight + 'px';
+
+    const renderContext = {
+      canvasContext: ctx,
+      viewport: viewport
     };
 
-    form.addEventListener("submit", async (ev) => {
-      ev.preventDefault();
-      msgErro.style.display = "none";
+    page.render(renderContext);
+  });
+}
 
-      if (!URL_APPS_SCRIPT || URL_APPS_SCRIPT.indexOf("http") !== 0) {
-        mostrarErro("URL do Apps Script não configurada corretamente no index.html.");
-        return;
-      }
 
-      const email = document.getElementById("email").value.trim().toLowerCase();
-      const senha = document.getElementById("senha").value.trim();
+function scrollToPage(targetPrintedPage, isAudioDriven = false) {
+  const maxPages = currentMode === 'celular' ? 137 : 65;
+  targetPrintedPage = Math.max(1, Math.min(maxPages, targetPrintedPage));
+  pageNum = targetPrintedPage;
 
-      if (!email || !senha) {
-        mostrarErro("Preencha o e-mail e a senha antes de entrar.");
-        return;
-      }
+  document.getElementById('lblCurrentPage').innerText = pageNum;
+  document.getElementById('txtPageNum').value = pageNum;
 
-      btn.disabled = true;
-      btn.textContent = "Verificando acesso...";
+  const physPage = printedToPhysical(pageNum, currentMode);
 
-      const controle = new AbortController();
-      const limite = setTimeout(() => controle.abort(), 30000);
+  if (useNativeIframe) {
+    updateIframeSource(PDF_PATHS[currentMode][0], physPage);
+    return;
+  }
 
-      try {
-        const resposta = await fetch(URL_APPS_SCRIPT, {
-          method: "POST",
-          redirect: "follow",
-          signal: controle.signal,	
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ acao: "login", email, senha, dispositivo: obterDispositivo() })
-        });
+  // Update visual playing badge
+  document.querySelectorAll('.pdf-page-card').forEach(c => {
+    const pNo = parseInt(c.getAttribute('data-printed-page'), 10);
+    if (pNo === pageNum) {
+      c.classList.add('playing-now');
+    } else {
+      c.classList.remove('playing-now');
+    }
+  });
 
-        const textoResposta = await resposta.text();
-        let dados;
-        try {
-          dados = JSON.parse(textoResposta);
-        } catch (eParse) {
-          mostrarErro(DEBUG
-            ? "Resposta inesperada do servidor: " + textoResposta.slice(0, 200)
-            : "Não foi possível verificar o acesso agora. Tente novamente em instantes.");
-          return;
-        }
+  const card = document.getElementById(`pageCard_${physPage}`);
+  if (card) {
+    isProgrammaticScroll = true;
+    // Use instant auto scroll to prevent mid-flight scroll events
+    card.scrollIntoView({ behavior: isAudioDriven ? 'smooth' : 'auto', block: 'start' });
+    setTimeout(() => { isProgrammaticScroll = false; }, 300);
+  }
+}
 
-        if (dados.autorizado && dados.html) {
-          document.open();
-          document.write(dados.html);
-          document.close();
-        } else {
-          mostrarErro(MENSAGENS[dados.motivo] || dados.erro || MENSAGENS.invalido);
-        }
-      } catch (err) {
-        if (err && err.name === "AbortError") {
-          mostrarErro("O servidor demorou demais para responder. Tente novamente.");
-        } else {
-          mostrarErro(DEBUG
-            ? "Falha de rede/CORS: " + (err && err.message ? err.message : "erro desconhecido")
-            : "Falha de conexão. Verifique sua internet e tente novamente.");
-        }
-      } finally {
-        clearTimeout(limite);
-        btn.disabled = false;
-        btn.textContent = "Acessar Ferramenta";
+function handleContainerScroll() {
+  if (isProgrammaticScroll || useNativeIframe || !pdfDoc) return;
+  const container = document.getElementById('pdfContainer');
+  const cards = document.querySelectorAll('.pdf-page-card');
+  
+  let currentTopPrinted = pageNum;
+  let minDistance = Infinity;
+
+  cards.forEach(card => {
+    const rect = card.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    const distance = Math.abs(rect.top - containerRect.top);
+    if (distance < minDistance) {
+      minDistance = distance;
+      currentTopPrinted = parseInt(card.getAttribute('data-printed-page'), 10);
+    }
+  });
+
+  if (currentTopPrinted && currentTopPrinted !== pageNum) {
+    pageNum = currentTopPrinted;
+    document.getElementById('lblCurrentPage').innerText = pageNum;
+    document.getElementById('txtPageNum').value = pageNum;
+
+    document.querySelectorAll('.pdf-page-card').forEach(c => {
+      const pNo = parseInt(c.getAttribute('data-printed-page'), 10);
+      if (pNo === pageNum) {
+        c.classList.add('playing-now');
+      } else {
+        c.classList.remove('playing-now');
       }
     });
-  </script>
+
+    const targetChapterIdx = findChapterIndexForPage(pageNum);
+    if (targetChapterIdx !== currentChapterIndex) {
+      currentChapterIndex = targetChapterIdx;
+      const cap = sincronizacaoData[currentChapterIndex];
+      document.getElementById('currentChapterName').innerText = cap.titulo;
+      renderChapterList();
+    }
+  }
+}
+
+
+function goToCoverIndex() {
+  scrollToPage(1);
+}
+
+function zoomIn() {
+  currentZoom = Math.min(currentZoom + 0.15, 2.5);
+  updateZoomLabel();
+  if (pdfDoc) renderAllPages();
+}
+
+function zoomOut() {
+  currentZoom = Math.max(currentZoom - 0.15, 0.6);
+  updateZoomLabel();
+  if (pdfDoc) renderAllPages();
+}
+
+function resetZoom() {
+  currentZoom = 1.0;
+  updateZoomLabel();
+  if (pdfDoc) renderAllPages();
+}
+
+function updateZoomLabel() {
+  const lbl = document.getElementById('lblZoomLevel');
+  if (lbl) lbl.innerText = Math.round(currentZoom * 100) + '%';
+}
+
+function loadCustomPdfFile(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const typedarray = new Uint8Array(e.target.result);
+    pdfjsLib.getDocument(typedarray).promise.then(pdf => {
+      pdfDoc = pdf;
+      useNativeIframe = false;
+      document.getElementById('pdfScrollWrapper').style.display = 'flex';
+      nativeFrame.style.display = 'none';
+      document.getElementById('renderEngineLabel').innerText = "📄 PDF Carregado Localmente";
+      renderAllPages();
+    });
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function enableNativePdfFallback(pdfUrl, page) {
+  useNativeIframe = true;
+  document.getElementById('pdfScrollWrapper').style.display = 'none';
+  nativeFrame.style.display = 'block';
+  document.getElementById('renderEngineLabel').innerText = "🌐 Visualizador Nativo de PDF";
+  updateIframeSource(pdfUrl, printedToPhysical(page, currentMode));
+}
+
+function updateIframeSource(pdfUrl, physPage) {
+  const hashUrl = `${pdfUrl}#page=${physPage}&toolbar=0&navpanes=0&view=FitH,0`;
+  if (nativeFrame.contentWindow) {
+    try {
+      nativeFrame.contentWindow.location.replace(hashUrl);
+    } catch(e) {
+      nativeFrame.src = hashUrl;
+    }
+  } else {
+    nativeFrame.src = hashUrl;
+  }
+}
+
+function renderChapterList() {
+  const list = document.getElementById('chapterList');
+  list.innerHTML = '';
+  sincronizacaoData.forEach((cap, idx) => {
+    const li = document.createElement('li');
+    li.className = `chapter-item ${idx === currentChapterIndex ? 'active' : ''}`;
+    li.onclick = () => loadChapter(idx, true);
+    const numDisplay = idx === 0 ? '00' : String(idx).padStart(2, '0');
+    const range = cap.paginas ? cap.paginas[currentMode] : null;
+    const rangeStr = range ? `<span style="font-size:10px; opacity:0.75; display:block; margin-top:2px;">Págs. ${range.inicio} a ${range.fim}</span>` : '';
+    li.innerHTML = `<span class="chap-num">${numDisplay}</span><div><span>${cap.titulo}</span>${rangeStr}</div>`;
+    list.appendChild(li);
+  });
+}
+
+function loadChapter(index, autoPlay = false) {
+  currentChapterIndex = index;
+  const cap = sincronizacaoData[index];
+  if (!cap) return;
+
+  document.getElementById('currentChapterName').innerText = cap.titulo;
+  renderChapterList();
+
+  const wasPlaying = !mainAudio.paused;
+  mainAudio.src = cap.arquivo_audio;
+  mainAudio.load();
+
+  pageNum = cap.paginas[currentMode].inicio;
+  scrollToPage(pageNum);
+
+  if (autoPlay || wasPlaying) {
+    mainAudio.play().then(() => {
+      document.getElementById('playPauseBtn').innerText = '❚❚';
+    }).catch(e => {});
+  } else {
+    document.getElementById('playPauseBtn').innerText = '▶';
+  }
+}
+
+function findChapterIndexForPage(targetPrintedPage) {
+  for (let i = 0; i < sincronizacaoData.length; i++) {
+    const range = sincronizacaoData[i].paginas[currentMode];
+    if (targetPrintedPage >= range.inicio && targetPrintedPage <= range.fim) {
+      return i;
+    }
+  }
+  for (let i = sincronizacaoData.length - 1; i >= 0; i--) {
+    if (targetPrintedPage >= sincronizacaoData[i].paginas[currentMode].inicio) {
+      return i;
+    }
+  }
+  return 0;
+}
+
+function userNavigatePage(delta) {
+  const maxPages = currentMode === 'celular' ? 137 : 65;
+  const targetPage = Math.max(1, Math.min(maxPages, pageNum + delta));
+  syncToPage(targetPage);
+}
+
+function userJumpToPage(val) {
+  const num = parseInt(val, 10);
+  if (!isNaN(num)) {
+    const maxPages = currentMode === 'celular' ? 137 : 65;
+    const targetPage = Math.max(1, Math.min(maxPages, num));
+    syncToPage(targetPage);
+  }
+}
+
+function syncToPage(targetPrintedPage) {
+  const targetChapterIdx = findChapterIndexForPage(targetPrintedPage);
+  const wasPlaying = !mainAudio.paused;
+
+  if (targetChapterIdx !== currentChapterIndex) {
+    currentChapterIndex = targetChapterIdx;
+    const cap = sincronizacaoData[currentChapterIndex];
+    document.getElementById('currentChapterName').innerText = cap.titulo;
+    renderChapterList();
+
+    mainAudio.src = cap.arquivo_audio;
+    mainAudio.load();
+  }
+
+  const cap = sincronizacaoData[currentChapterIndex];
+  const range = cap.paginas[currentMode];
+  const totalPagesCap = range.fim - range.inicio + 1;
+  const pageOffset = targetPrintedPage - range.inicio;
+
+  let targetTime = 0;
+  if (cap.marcos_tempo && cap.marcos_tempo.length > 0) {
+    const key = currentMode === 'celular' ? 'pagina_celular' : 'pagina_desktop';
+    const marco = cap.marcos_tempo.find(m => m[key] === targetPrintedPage);
+    if (marco && marco.tempo_inicio) {
+      const parts = marco.tempo_inicio.split(':');
+      targetTime = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+    } else if (totalPagesCap > 1 && mainAudio.duration) {
+      const step = mainAudio.duration / totalPagesCap;
+      targetTime = Math.min(mainAudio.duration - 0.1, Math.max(0, pageOffset * step));
+    }
+  } else if (totalPagesCap > 1 && mainAudio.duration) {
+    const step = mainAudio.duration / totalPagesCap;
+    targetTime = Math.min(mainAudio.duration - 0.1, Math.max(0, pageOffset * step));
+  }
+
+  mainAudio.currentTime = targetTime;
+  scrollToPage(targetPrintedPage);
+
+  if (wasPlaying) {
+    mainAudio.play().then(() => {
+      document.getElementById('playPauseBtn').innerText = '❚❚';
+    }).catch(e => {});
+  }
+}
+
+function switchMode(mode) {
+  if (currentMode === mode) return;
+  currentMode = mode;
+  document.getElementById('btnCelular').classList.toggle('active', mode === 'celular');
+  document.getElementById('btnDesktop').classList.toggle('active', mode === 'desktop');
+  
+  const total = mode === 'celular' ? 137 : 65;
+  document.getElementById('lblTotalPages').innerText = total;
+  document.getElementById('lblTotalPagesStage').innerText = total;
+
+  const cap = sincronizacaoData[currentChapterIndex];
+  if (cap) {
+    pageNum = cap.paginas[currentMode].inicio;
+  }
+
+  loadPdfDocument();
+}
+
+function togglePlay() {
+  if (mainAudio.paused) {
+    mainAudio.play().then(() => {
+      document.getElementById('playPauseBtn').innerText = '❚❚';
+    }).catch(e => {});
+  } else {
+    mainAudio.pause();
+    document.getElementById('playPauseBtn').innerText = '▶';
+  }
+}
+
+function changeSpeed(spd) {
+  mainAudio.playbackRate = parseFloat(spd);
+}
+
+function seekAudio(val) {
+  if (mainAudio.duration) {
+    mainAudio.currentTime = (val / 100) * mainAudio.duration;
+  }
+}
+
+mainAudio.addEventListener('ended', () => {
+  if (currentChapterIndex < sincronizacaoData.length - 1) {
+    loadChapter(currentChapterIndex + 1, true);
+  } else {
+    document.getElementById('playPauseBtn').innerText = '▶';
+  }
+});
+
+mainAudio.addEventListener('timeupdate', () => {
+  if (!mainAudio.duration) return;
+  const progress = (mainAudio.currentTime / mainAudio.duration) * 100;
+  document.getElementById('seekSlider').value = progress;
+
+  const curMin = Math.floor(mainAudio.currentTime / 60);
+  const curSec = Math.floor(mainAudio.currentTime % 60);
+  const durMin = Math.floor(mainAudio.duration / 60);
+  const durSec = Math.floor(mainAudio.duration % 60);
+
+  document.getElementById('lblCurrentTime').innerText = `${String(curMin).padStart(2,'0')}:${String(curSec).padStart(2,'0')}`;
+  document.getElementById('lblDuration').innerText = `${String(durMin).padStart(2,'0')}:${String(durSec).padStart(2,'0')}`;
+
+  const cap = sincronizacaoData[currentChapterIndex];
+  if (cap && cap.paginas) {
+    const range = cap.paginas[currentMode];
+    let targetPage = range.inicio;
+
+    if (cap.marcos_tempo && cap.marcos_tempo.length > 0) {
+      const key = currentMode === 'celular' ? 'pagina_celular' : 'pagina_desktop';
+      for (let i = 0; i < cap.marcos_tempo.length; i++) {
+        const m = cap.marcos_tempo[i];
+        const parts = m.tempo_inicio.split(':');
+        const startSec = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+        
+        // Add a 2-second grace period for forward flips so speaker finishes page before flip
+        const thresholdSec = (i === 0) ? startSec : (startSec + 2.0);
+        if (mainAudio.currentTime >= thresholdSec) {
+          targetPage = m[key];
+        }
+      }
+    } else {
+      const totalPagesCap = range.fim - range.inicio + 1;
+      if (totalPagesCap > 1) {
+        const step = mainAudio.duration / totalPagesCap;
+        const calculatedPage = range.inicio + Math.floor(mainAudio.currentTime / step);
+        targetPage = Math.min(range.fim, calculatedPage);
+      }
+    }
+
+    if (targetPage !== pageNum) {
+      scrollToPage(targetPage, true);
+    }
+  }
+});
+
+initApp();
+</script>
 </body>
 </html>

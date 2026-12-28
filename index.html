@@ -3362,5 +3362,28 @@ body.locked .priv{display:none}
  window.addEventListener('popstate',function(){b.classList.remove('vendo')});
 })();
 </script>
+<style>
+/* cartão grande: cores à esquerda, modelos à direita, ao alcance dos polegares */
+@media(max-width:979px){
+ body.vendo .visor{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;grid-template-rows:auto minmax(0,1fr) auto auto auto}
+ .visor>.vtopo,.visor>.vaviso,.visor>.venviar{grid-column:1/-1}
+ .visor>.vtopo{grid-row:1}
+ .visor>.vpalco{grid-column:2;grid-row:2;margin:0}
+ .visor>.vaviso{grid-row:3}
+ .visor>.vlinha{grid-column:1/-1;grid-row:4}
+ .visor>.venviar{grid-row:5}
+ .visor>.vlinha:nth-of-type(n){flex-wrap:nowrap}
+ .visor>.vlinha.vcores,.visor>.vlinha.vcores~.x{grid-column:1}
+ .visor>.vmodelos,.visor>.vlinha.vcores{grid-row:2;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;padding:0 4px 8px}
+ .visor>.vmodelos{grid-column:3}
+ .visor .vmodelos button{flex:none;height:54px;width:44px;font-size:12px;min-height:54px;padding:0;border-radius:14px;line-height:1.25}
+ .visor .vcores button{width:40px;height:40px;min-height:40px;flex:none}
+ .vtopo .vlinha{padding:0;gap:4px;flex-wrap:nowrap}
+ .visor .vtopo .vlinha button{font-size:13px;padding:0 10px}
+}
+</style>
+<script>
+(function(){var l=document.querySelectorAll('.visor>.vlinha');if(l[1])l[1].classList.add('vmodelos');var t=document.querySelector('.vtopo');if(l[0])t.insertBefore(l[0],t.lastElementChild)})();
+</script>
 </body>
 </html>

@@ -196,7 +196,7 @@ section .tab{font-size:14px;padding:6px}
     <button class="tab" role="tab" id="tab-v" aria-selected="true" data-m="v">Vertical<br><small>celular em pé e WhatsApp</small></button>
     <button class="tab" role="tab" id="tab-h" aria-selected="false" data-m="h">Horizontal<br><small>status, posts e e-mail</small></button>
   </div>
-  <div class="tabs" id="hms" role="group" aria-label="Modelo horizontal" hidden><button type="button" class="tab" data-hm="1">Modelo 1</button><button type="button" class="tab" data-hm="2">Modelo 2</button></div>
+  <div class="tabs" id="hms" role="group" aria-label="Modelo horizontal" hidden><button type="button" class="tab" data-hm="1">Modelo 1</button><button type="button" class="tab" data-hm="2">Modelo 2</button><button type="button" class="tab" data-hm="3">Modelo 3</button></div>
   <div class="tabs" id="vms" role="group" aria-label="Modelo vertical"><button type="button" class="tab" data-v="1">Modelo 1</button><button type="button" class="tab" data-v="2">Modelo 2</button><button type="button" class="tab" data-v="3">Modelo 3</button></div>
   <div class="stage" id="stage">
     <span class="chip" id="chip">Exemplo · preencha seus dados</span>
@@ -206,7 +206,7 @@ section .tab{font-size:14px;padding:6px}
   <div class="actions">
     <button class="btn share wide" id="b-share" hidden disabled>📤 Enviar o cartão com a mensagem (WhatsApp e redes)</button>
     <button class="btn primary" id="b-dl" disabled>⬇ Baixar este cartão (PNG)</button>
-    <button class="btn" id="b-dl2" disabled>⬇ Baixar todos (5 cartões)</button>
+    <button class="btn" id="b-dl2" disabled>⬇ Baixar todos (6 cartões)</button>
   </div>
   <div class="status" id="status" role="status" aria-live="polite"></div>
   <div class="note warn" id="avisos" hidden></div>
@@ -2580,7 +2580,7 @@ function readForm(){
     h:[F.h1.value.trim(),F.h2.value.trim(),F.h3.value.trim()].filter(Boolean),
     frase:F.frase.value.trim(),zap:F.zap.value.trim(),mail:F.mail.value.trim(),reg:F.reg.value.trim()};
 }
-function isEmpty(d){return !d.nome&&!d.obj&&!d.esc&&!d.d1&&!d.d2&&!d.h.length&&!d.zap&&!d.mail&&!d.reg}
+function isEmpty(d){return !d.nome&&!d.obj&&!d.esc&&!d.h.length&&!d.zap&&!d.mail&&!d.reg}
 function check(d){
   var miss=[],bad=[];
   if(!d.nome)miss.push('nome');
@@ -2712,8 +2712,8 @@ function drawH(d,t,qrUrl,qrCap){
   }
   // nome
   var ns=fit(d.nome,1500,150,70,'800');
-  var m2=state.hm===2;
-  text(d.nome,960,m2?478:378,'800',ns,t.navy,'center');
+  var m2=state.hm===2,m3=state.hm===3,qy=m3?378:655;
+  text(d.nome,960,m3?655:m2?478:378,'800',ns,t.navy,'center');
   // subtítulo
   var a=d.obj,b=d.esc,sz=36;
   for(;;){ctx.font=font('700',sz);var wa=ctx.measureText(a).width;ctx.font=font('400',sz);var wb=b?ctx.measureText(b).width:0;var gap=b?110:0;if(wa+wb+gap<=1500||sz<=24)break;sz-=2}
@@ -2725,9 +2725,9 @@ function drawH(d,t,qrUrl,qrCap){
     
     var cx={1:[960],2:[700,1220],3:[440,960,1480]}[d.h.length];
     d.h.forEach(function(h,i){
-      var w=wrap(h,390,2,31,24,'400');ctx.font=font('400',w.size);var tw=Math.max.apply(null,w.lines.map(function(l){return ctx.measureText(l).width})),x0i=cx[i]-(tw+48)/2;
-      icoCheck(x0i+17,655,17,'#1B8A3E');
-      w.lines.forEach(function(l,k){text(l,x0i+48,655-(w.lines.length-1)*19+k*38,'400',w.size,t.txt,'left')});
+      var w=wrap(h,460,2,37,30,'400');ctx.font=font('400',w.size);var tw=Math.max.apply(null,w.lines.map(function(l){return ctx.measureText(l).width})),x0i=cx[i]-(tw+48)/2;
+      icoCheck(x0i+17,qy,17,'#1B8A3E');
+      w.lines.forEach(function(l,k){text(l,x0i+48,qy-(w.lines.length-1)*21+k*42,'400',w.size,t.txt,'left')});
     });
   }
   // divisória e contatos
@@ -2737,15 +2737,15 @@ function drawH(d,t,qrUrl,qrCap){
   if(d.reg)segs.push('reg');if(d.zap)segs.push('zap');if(d.mail)segs.push('mail');
   var sw=(x1-x0)/Math.max(segs.length,1);
   segs.forEach(function(k,i){
-    var sx=x0+i*sw,ix=sx+(i?42:22),tx=ix+52,mw=sw-(tx-sx)-30;
+    var col=segs.length===3?[405,450,x1-x0-855]:null,sx=col?x0+col.slice(0,i).reduce(function(a,b){return a+b},0):x0+i*sw,ix=sx+(i?30:10),tx=ix+52,mw=(col?col[i]:sw)-(tx-sx)-12;
     if(i){ctx.fillStyle=t.light;ctx.fillRect(sx-2,842,2.5,102)}
-    if(k==='reg'){icoPin(ix-4,882,24,t.acc);text('Região de interesse',tx,858,'600',25,t.acc,'left');
-      var w=wrap(d.reg,mw,2,31,22,'400');w.lines.forEach(function(l,j){text(l,tx,893+j*35,'400',w.size,t.txt,'left')})}
-    if(k==='zap'){icoZap(ix+4,882,28,t.acc);text('WhatsApp',tx,858,'600',25,t.acc,'left');var s=fit(d.zap,mw,42,26,'800');text(d.zap,tx,900,'800',s,t.navy,'left')}
-    if(k==='mail'){icoMail(ix+4,882,28,t.acc);text('E-mail',tx,858,'600',25,t.acc,'left');var e=mailLinhas(d.mail,mw,32,28);e.l.forEach(function(l,j){text(l,tx,(e.l.length>1?893:898)+j*35,'400',e.s,t.txt,'left')})}
+    if(k==='reg'){icoPin(ix-4,882,24,t.acc);text('Região de interesse',tx,857,'600',31,t.acc,'left');
+      var w=wrap(d.reg,mw,2,37,28,'400');w.lines.forEach(function(l,j){text(l,tx,897+j*40,'400',w.size,t.txt,'left')})}
+    if(k==='zap'){icoZap(ix+4,882,28,t.acc);text('WhatsApp',tx,857,'600',31,t.acc,'left');var s=fit(d.zap,mw,42,26,'800');text(d.zap,tx,900,'800',s,t.navy,'left')}
+    if(k==='mail'){icoMail(ix+4,882,28,t.acc);text('E-mail',tx,857,'600',31,t.acc,'left');var e=mailLinhas(d.mail,mw+(col?0:60),38,34);e.l.forEach(function(l,j){text(l,tx,(e.l.length>1?895:900)+j*38,'400',e.s,t.txt,'left')})}
   });
   if(hasQR)drawQR(qrUrl,1630,790,152,t,qrCap,21);
-  text('Agradeço a atenção e estou à disposição.',960,1015,'600',31,t.navy,'center',true);
+  text('Agradeço a atenção e estou à disposição.',960,1018,'600',37,t.navy,'center',true);
 }
 
 /* ---------- Cartão vertical 1080x1920 ---------- */
@@ -2783,13 +2783,31 @@ function drawV(d,t,qrUrl,qrCap){
     if(rg){icoPin(122,cy+28,32,t.acc);text('Região de interesse',200,cy,'600',31,t.acc,'left');rg.lines.forEach(function(l,k){text(l,200,cy+44+k*46,'400',rg.size,t.txt,'left')})}
     if(hasQR)drawQR(qrUrl,785,y+30,205,t,qrCap,24);
   });
-  var ordem={1:['nome','esc','tipo','obj','frase'],2:['tipo','obj','nome','frase','esc'],3:['tipo','obj','esc','nome','frase']}[state.vm].concat(['quals','disp','cont']).filter(function(k){return B[k]});
-  var antes=state.vm>1?36:0;
-  var pesos=ordem.slice(1).map(function(k,i){var p=ordem[i];return (p==='nome'||k==='frase'||k==='obj')?.35:(k==='quals'?(state.vm===1?1:1.8):1)});
-  var soma=ordem.reduce(function(n,k){return n+B[k].h},0),np=pesos.reduce(function(a,b){return a+b},0);
-  var gap=Math.max(6,Math.min(64,(1580-soma-antes)/np));
-  var y=state.vm===1?150:Math.max(175,140+(1600-soma-antes-gap*np)/2);
-  ordem.forEach(function(k,i){if(k==='nome')y+=antes;B[k].f(y);y+=B[k].h+gap*(pesos[i]||0)});
+  function posicoes(vm){
+    var ordem={1:['nome','esc','tipo','obj','frase'],2:['tipo','obj','nome','frase','esc'],3:['tipo','obj','esc','nome','frase']}[vm].concat(['quals','disp','cont']).filter(function(k){return B[k]});
+    var antes=vm>1?36:0;
+    var pesos=ordem.slice(1).map(function(k,i){var p=ordem[i];return (p==='nome'||k==='frase'||k==='obj')?.35:(k==='quals'?(vm===1?1:1.8):1)});
+    var soma=ordem.reduce(function(n,k){return n+B[k].h},0),np=pesos.reduce(function(a,b){return a+b},0);
+    var gap=Math.max(6,Math.min(64,(1580-soma-antes)/np));
+    var y=vm===1?150:Math.max(175,140+(1600-soma-antes-gap*np)/2),ys={};
+    ordem.forEach(function(k,i){if(k==='nome')y+=antes;ys[k]=y;y+=B[k].h+gap*(pesos[i]||0)});
+    return {ordem:ordem,y:ys};
+  }
+  var P=posicoes(state.vm),M=posicoes(2);
+  var baixo=function(k){return k==='disp'||k==='cont'};
+  var cima=P.ordem.filter(function(k){return !baixo(k)}),primeiro=M.ordem.filter(baixo)[0];
+  if(primeiro){
+    /* bloco de baixo sempre termina à mesma distância da frase final (referência: modelo 2) */
+    var ant=M.ordem[M.ordem.indexOf(primeiro)-1],folga=M.y[primeiro]-M.y[ant]-B[ant].h;
+    var y=1722,alvo={};
+    M.ordem.filter(baixo).reverse().forEach(function(k,i,l){y-=B[k].h;alvo[k]=y;if(l[i+1])y-=M.y[k]-M.y[l[i+1]]-B[l[i+1]].h});
+    var ult=cima[cima.length-1],dif=alvo[primeiro]-folga-(P.y[ult]+B[ult].h);
+    /* sobrando espaço, área e frase continuam coladas ao item de cima */
+    var abre=function(k,i){return i>0&&!(dif>0&&(k==='obj'||k==='frase'))},n=cima.filter(abre).length,j=0;
+    cima.forEach(function(k,i){if(abre(k,i))j++;P.y[k]+=n?dif*j/n:0});
+    P.ordem.filter(baixo).forEach(function(k){P.y[k]=alvo[k]});
+  }
+  P.ordem.forEach(function(k){B[k].f(P.y[k])});
   text('Agradeço a atenção e estou à disposição.',540,1812,'600',39,t.navy,'center',true);
 }
 
@@ -2797,7 +2815,7 @@ function drawV(d,t,qrUrl,qrCap){
 var lastProblems=[];
 function render(){
   var d=readForm(),sample=isEmpty(d);
-  var data=sample?SAMPLE:d;
+  var data=sample?Object.assign({},SAMPLE,{d1:d.d1||SAMPLE.d1,d2:d.d2||SAMPLE.d2}):d;
   if(!sample){
     data=JSON.parse(JSON.stringify(d));
     if(!data.nome)data.nome='Seu nome';
@@ -2906,9 +2924,9 @@ function saveBlob(blob,name){
 function say(m,err){var s=$('status');s.className='status'+(err?' err':'');s.textContent=m}
 $('b-dl').onclick=function(){toBlob(state.model).then(function(b){saveBlob(b,fname(state.model));say('Imagem baixada. Procure na pasta Downloads ou Arquivos do celular.')})};
 $('b-dl2').onclick=function(){
-  var av=state.vm,ah=state.hm,fila=[['v',1],['v',2],['v',3],['h',1],['h',2]],i=0;
+  var av=state.vm,ah=state.hm,fila=[['v',1],['v',2],['v',3],['h',1],['h',2],['h',3]],i=0;
   (function prox(){
-    if(i===fila.length){state.vm=av;state.hm=ah;render();say('Os 5 cartões foram baixados (3 em pé e 2 deitados). Se o navegador pedir, permita vários downloads.');return}
+    if(i===fila.length){state.vm=av;state.hm=ah;render();say('Os 6 cartões foram baixados (3 em pé e 3 deitados). Se o navegador pedir, permita vários downloads.');return}
     var m=fila[i++];if(m[0]==='v')state.vm=m[1];else state.hm=m[1];var nome=fname(m[0]);
     toBlob(m[0]).then(function(bl){saveBlob(bl,nome);setTimeout(prox,600)});
   })();
@@ -2945,7 +2963,7 @@ function apply(s){
   if([].some.call(F.qrt.options,function(o){return o.value===s.qrt}))F.qrt.value=s.qrt;
   if(THEMES.some(function(t){return t.id===s.theme}))state.theme=s.theme;
   if(s.vm>=1&&s.vm<=3)state.vm=s.vm;
-  if(s.hm===1||s.hm===2)state.hm=s.hm;
+  if(s.hm>=1&&s.hm<=3)state.hm=s.hm;
   window.__cid=s.cid||'';window.__uf=!!s.uf;window.__gm=!!s.gm;if($('f-cid'))$('f-cid').value=window.__cid;
   
   syncUI();window.__refresh&&window.__refresh();
@@ -3323,7 +3341,7 @@ body.locked .priv{display:none}
   var d=document.createElement('div');d.className='conf';
   d.innerHTML='<div role="dialog" aria-modal="true"><h3>Confira antes de continuar</h3><img alt="Seu cartão"><p>Leia o nome, o telefone e o e-mail, letra por letra.</p><ul></ul><button class="ok" type="button">Está certo, continuar</button><button type="button">Voltar e corrigir</button></div>';
   d.querySelector('img').src=img;
-  if(todos)d.querySelector('p').textContent+=' Serão baixados os 5 modelos; aqui aparece o escolhido.';
+  if(todos)d.querySelector('p').textContent+=' Serão baixados os 6 modelos; aqui aparece o escolhido.';
   p.forEach(function(t){var l=document.createElement('li');l.textContent=t;d.querySelector('ul').appendChild(l)});
   var b=d.querySelectorAll('button');b[0].onclick=function(){d.remove();seguir()};b[1].onclick=function(){d.remove()};
   document.body.appendChild(d);b[0].focus();

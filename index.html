@@ -3165,8 +3165,8 @@ section .barra .tab{font-size:14px;padding:9px 18px;flex:none}
  /* escolhas de um toque no lugar dos menus */
  ['f-tipo','f-disp1','f-disp2','f-qrt'].forEach(function(id){var el=$(id);if(!el||el.tagName!=='SELECT')return;var b=box(el);el.hidden=true;
   function p(){b.textContent='';[].forEach.call(el.options,function(o){if(o.value)bt(b,o.text,el.value===o.value,function(){el.value=el.value===o.value&&id.indexOf('disp')>0?'':o.value;ev(el);ev(el,'change');p();frases()})})}p();el.__p=p});
- function sug(id,lista){var el=$(id),b=box(el);function p(){var v=no(el.value),r=lista.filter(function(x){return no(x).indexOf(v)>=0&&x!==el.value});if(!r.length)r=lista.filter(function(x){return x!==el.value});b.textContent='';r.slice(0,5).forEach(function(x){bt(b,x,false,function(){el.value=x;ev(el);p()})})}el.addEventListener('input',p);p()}
- sug('f-esc',['Fundamental completo','Ensino médio completo','Ensino médio cursando','Ensino técnico cursando','Ensino técnico completo','Graduação cursando','Tecnólogo cursando','Graduação completa']);
+ function sug(id,lista){var el=$(id),b=box(el);function p(){var v=no(el.value),sel=lista.indexOf(el.value)>=0,r=sel?lista:lista.filter(function(x){return no(x).indexOf(v)>=0});if(!r.length)r=lista;var m=r.slice(0,5);if(sel&&m.indexOf(el.value)<0)m[4]=el.value;b.textContent='';m.forEach(function(x){bt(b,x,el.value===x,function(){el.value=el.value===x?'':x;ev(el);p()});b.lastChild.setAttribute('aria-pressed',el.value===x)})}el.addEventListener('input',p);p()}
+  sug('f-esc',['Fundamental completo','Ensino médio completo','Ensino médio cursando','Ensino técnico cursando','Ensino técnico completo','Graduação cursando','Tecnólogo cursando','Graduação completa']);
  sug('f-reg',['Centro e bairros próximos','Toda a cidade','Região central','Região Sul','Região Norte','Região Leste','Região Oeste']);
  /* e-mail: provedores depois do @ */
  var m=$('f-mail'),mb=box(m);m.addEventListener('input',function(){mb.textContent='';var p=m.value.split('@');if(p.length!==2||!p[0])return;

@@ -2629,7 +2629,10 @@ function mailLinhas(m,mw,size,bom){
   var s=fit(m,mw,size,bom,'400'),i=m.indexOf('@');ctx.font=font('400',s);
   if(ctx.measureText(m).width<=mw||i<1)return{l:[m],s:fit(m,mw,size,12,'400')};
   var a=m.slice(0,i),b=m.slice(i);
-  return{l:[a,b],s:Math.min(fit(a,mw,size,12,'400'),fit(b,mw,size,12,'400'))};
+  var l=[a,b],menor=function(){return Math.min.apply(null,l.map(function(x){return fit(x,mw,size,12,'400')}))};
+  if(menor()<bom){var meio=a.length/2,c=0;for(var j=2;j<a.length-1;j++)if(/[._-]/.test(a[j])&&(!c||Math.abs(j-meio)<Math.abs(c-meio)))c=j;
+    l=[a.slice(0,c||Math.ceil(meio)),a.slice(c||Math.ceil(meio)),b]}
+  return{l:l,s:menor()};
 }
 function wrap(text,maxW,maxLines,size,min,w,it){
   var s=size,lines;
@@ -2771,7 +2774,7 @@ function drawV(d,t,qrUrl,qrCap){
   });
   var hasQR=!!qrUrl,mw=(hasQR?770:960)-206;
   var rg=d.reg?wrap(d.reg,mw,2,40,26,'400'):null;
-  var em=d.mail?mailLinhas(d.mail,mw,40,32):null,ex=em&&em.l.length>1?44:0;
+  var em=d.mail?mailLinhas(d.mail,mw,40,32):null,ex=em?(em.l.length-1)*44:0;
   var ch=(d.zap?112:0)+(d.mail?108+ex:0)+(rg?48+rg.lines.length*46:0);
   bloco('cont',30+Math.max(ch,hasQR?215:0),function(y){
     ctx.fillStyle=t.light;ctx.fillRect(90,y,900,3);var cy=y+56;

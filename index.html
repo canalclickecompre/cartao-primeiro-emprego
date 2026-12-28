@@ -3434,5 +3434,24 @@ body.locked .priv{display:none}
  .visor>.venviar{justify-self:center;width:52%;min-width:200px;min-height:42px;margin:0 0 4px;font-size:16px}
 }
 </style>
+<style>
+/* v27: botões laterais ocupam a sobra ao lado do cartão */
+@media(orientation:portrait) and (max-width:979px){
+ body.vendo .visor{grid-template-columns:calc(32px + var(--x,0px)) minmax(0,1fr) calc(36px + var(--x,0px))}
+ body.vendo .visor.cheio{grid-template-columns:0 minmax(0,1fr) 0}
+ .visor .vcores button{width:calc(32px + var(--x,0px))}
+ .visor .vlado button{width:calc(36px + var(--x,0px))}
+}
+</style>
+<script>
+(function(){
+ var v=document.querySelector('.visor'),p=v.querySelector('.vpalco'),d=v.querySelector('.vdica');
+ d.textContent+=' · v27';
+ function sobra(){var c=document.querySelector('#stage canvas');if(!p.clientHeight||!c)return;
+  var x=Math.max(0,Math.min(14,Math.floor((v.clientWidth-68-p.clientHeight*c.width/c.height)/2)));
+  if(v.style.getPropertyValue('--x')!==x+'px'){v.style.setProperty('--x',x+'px');window.dispatchEvent(new Event('resize'))}}
+ new ResizeObserver(function(){requestAnimationFrame(sobra)}).observe(p);
+})();
+</script>
 </body>
 </html>

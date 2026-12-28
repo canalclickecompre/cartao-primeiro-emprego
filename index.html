@@ -3446,12 +3446,19 @@ body.locked .priv{display:none}
 <script>
 (function(){
  var v=document.querySelector('.visor'),p=v.querySelector('.vpalco'),d=v.querySelector('.vdica');
- d.textContent+=' · v27';
+ d.textContent+=' · v28';
  function sobra(){var c=document.querySelector('#stage canvas');if(!p.clientHeight||!c)return;
-  var x=Math.max(0,Math.min(14,Math.floor((v.clientWidth-68-p.clientHeight*c.width/c.height)/2)));
+  var x=Math.max(0,Math.min(14,Math.floor((v.clientWidth-80-p.clientHeight*c.width/c.height)/2)));
   if(v.style.getPropertyValue('--x')!==x+'px'){v.style.setProperty('--x',x+'px');window.dispatchEvent(new Event('resize'))}}
  new ResizeObserver(function(){requestAnimationFrame(sobra)}).observe(p);
 })();
 </script>
+<style>
+/* v28: respiro de ~1,5 mm entre o cartao e os botoes */
+@media(orientation:portrait) and (max-width:979px){
+ body.vendo .visor{column-gap:6px}
+ body.vendo .visor.cheio{column-gap:0}
+}
+</style>
 </body>
 </html>

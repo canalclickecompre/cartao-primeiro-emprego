@@ -3399,5 +3399,27 @@ body.locked .priv{display:none}
  lado.className='vlado';v.insertBefore(lado,l[0]);lado.append(l[0],l[1]);
 })();
 </script>
+<style>
+@media(orientation:portrait) and (max-width:979px){
+ body.vendo .visor{grid-template-columns:30px minmax(0,1fr) 30px;column-gap:2px}
+ .visor .vcores button{width:24px;height:58px;min-height:58px;border-radius:12px}
+ .visor .vlado{gap:16px}
+ .visor .vlado button{writing-mode:vertical-rl;transform:rotate(180deg);width:28px;min-height:70px;font-size:12px;border-radius:10px}
+ .visor .vlado .vlinha:first-child button{min-height:82px}
+ body.vendo .visor.cheio{grid-template-columns:0 minmax(0,1fr) 0;column-gap:0;padding-left:4px;padding-right:4px}
+ .visor.cheio>.vcores,.visor.cheio>.vlado,.visor.cheio>.vaviso,.visor.cheio>.venviar,.visor.cheio>.vtopo{display:none}
+ .visor.cheio>.vpalco{grid-area:1/1/-1/-1}
+}
+</style>
+<script>
+(function(){
+ var v=document.querySelector('.visor');
+ var d=document.createElement('span');d.className='vdica';d.textContent='Toque no cartão para ampliar';d.style.cssText='font-size:12px;color:#b9c6dd';var t=v.querySelector('.vtopo');t.insertBefore(d,t.lastElementChild);
+ function muda(c){v.classList.toggle('cheio',c);window.dispatchEvent(new Event('resize'))}
+ v.querySelector('.vpalco').addEventListener('click',function(){muda(!v.classList.contains('cheio'))});
+ v.querySelector('.vtopo button').addEventListener('click',function(){v.classList.remove('cheio')});
+})();
+</script>
+<style>@media(orientation:landscape){.vtopo .vdica{display:none}}</style>
 </body>
 </html>

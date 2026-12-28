@@ -139,8 +139,9 @@ section .tab{font-size:14px;padding:6px}
   <input id="f-esc" type="text" maxlength="38" placeholder="Ex.: Ensino médio completo">
 
   <div class="row2" style="grid-template-columns:1fr">
-    <div><label for="f-disp1">Disponibilidade para começar</label>
-      <select id="f-disp1"><option value="">Selecione…</option><option>Início imediato</option><option>Início em até 15 dias</option><option>Início em até 30 dias</option><option>A combinar</option></select></div>
+    <div><label for="f-disp1">Disponibilidade para começar <span class="opt">(opcional, muito recomendado)</span></label>
+      <select id="f-disp1"><option value="">Selecione…</option><option>Início imediato</option><option>Início em até 15 dias</option><option>Início em até 30 dias</option><option>A combinar</option></select>
+      <p id="alerta-disp" role="note"><strong>Importante:</strong> a disponibilidade chama a atenção do recrutador ou empregador, que já sabe quando você pode começar. Se puder, preencha.</p></div>
     <div><label for="f-disp2">Turno <span class="opt">(opcional)</span></label>
       <select id="f-disp2"><option value="">Selecione…</option><option>Integral ou 1/2 período</option><option>Integral</option><option>Somente 1/2 período</option><option>Manhã</option><option>Tarde</option><option>Noite</option><option>Horário flexível</option></select></div>
   </div>
@@ -3422,7 +3423,7 @@ body.locked .priv{display:none}
 </script>
 <style>@media(orientation:landscape){.vtopo .vdica{display:none}}</style>
 <style>
-/* v26: cores na lateral e mais grossas, botão verde menor (celular em pé) */
+/* cores na lateral e mais grossas, botão verde menor (celular em pé) */
 @media(orientation:portrait) and (max-width:979px){
  body.vendo .visor{grid-template-columns:32px minmax(0,1fr) 36px;column-gap:0}
  body.vendo .visor.cheio{grid-template-columns:0 minmax(0,1fr) 0}
@@ -3435,7 +3436,7 @@ body.locked .priv{display:none}
 }
 </style>
 <style>
-/* v27: botões laterais ocupam a sobra ao lado do cartão */
+/* botões laterais ocupam a sobra ao lado do cartão */
 @media(orientation:portrait) and (max-width:979px){
  body.vendo .visor{grid-template-columns:calc(32px + var(--x,0px)) minmax(0,1fr) calc(36px + var(--x,0px))}
  body.vendo .visor.cheio{grid-template-columns:0 minmax(0,1fr) 0}
@@ -3453,11 +3454,15 @@ body.locked .priv{display:none}
 })();
 </script>
 <style>
-/* v28: respiro de ~1,5 mm entre o cartao e os botoes */
+/* respiro de ~1,5 mm entre o cartao e os botoes */
 @media(orientation:portrait) and (max-width:979px){
  body.vendo .visor{column-gap:6px}
  body.vendo .visor.cheio{column-gap:0}
 }
+</style>
+<style>
+#alerta-disp{margin:6px 0 0;padding:9px 11px;font-size:13px;line-height:1.4;background:#FFF4D6;color:#5C4300;border-left:4px solid #D99A00;border-radius:8px}
+body:has(#f-disp1>option:not([value=""]):checked) #alerta-disp{display:none}
 </style>
 </body>
 </html>

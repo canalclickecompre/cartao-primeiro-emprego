@@ -2586,7 +2586,6 @@ function check(d){
   if(!d.obj)miss.push('objetivo');
   if(F.fon.checked&&!d.frase)miss.push('uma frase (ou desative a frase)');
   var ci=$('f-cid');if(ci&&!ci.value.trim())miss.push('sua cidade');
-  if(!d.d1)miss.push('disponibilidade');
   if(!d.zap&&!d.mail)miss.push('um contato (WhatsApp ou e-mail)');
   if(d.zap&&!validPhone(d.zap))bad.push('Confira o WhatsApp: celular tem 9 dígitos e começa com 9 (além do DDD).');
   if(d.mail&&!validMail(d.mail))bad.push('Confira o e-mail: parece estar incompleto.');
@@ -2834,6 +2833,7 @@ function render(){
 }
 function sem(v){return v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function avisos(d,sample){
+  setTimeout(function(){var el=$('avisos');if(sample||d.d1||!el)return;el.hidden=false;if(el.textContent.indexOf('Recomendado:')<0)el.textContent=('Recomendado: informe a disponibilidade para começar. O recrutador já sabe de início quando você pode assumir a vaga. '+el.textContent).trim()},0);
   var a=[];
   if(!sample){
     var nm=sem(d.nome).split(' '),lc=sem(d.mail.split('@')[0]).split(/[^a-z]+/).filter(function(p){return p.length>2});
@@ -3283,7 +3283,7 @@ input.ruim{border-color:#c62828!important;background:#fff5f5}
   copia($('swatches').children,cores,atualiza);
   var exemplo=!$('chip').hidden,falta=$('b-dl').disabled;
   var semFrase=$('f-frase-on').checked&&!$('f-frase').value.trim();
-  aviso.textContent=exemplo?'Este é um exemplo. Preencha seus dados.':falta?$('status').textContent:semFrase?'A frase está vazia e não aparece no cartão.':'';
+  aviso.textContent=exemplo?'Este é um exemplo. Preencha seus dados.':falta?$('status').textContent:semFrase?'A frase está vazia e não aparece no cartão.':!$('f-disp1').value?'Recomendado: informe a disponibilidade para começar. O recrutador já sabe de início quando você pode assumir a vaga.':'';
   enviar.textContent=falta?'Completar meus dados':$('b-share').hidden?'⬇ Baixar cartão':'Enviar ou compartilhar';
   requestAnimationFrame(ajusta);setTimeout(function(){im.src=$('stage').querySelector('canvas').toDataURL()},500);
  }
@@ -3446,7 +3446,6 @@ body.locked .priv{display:none}
 <script>
 (function(){
  var v=document.querySelector('.visor'),p=v.querySelector('.vpalco'),d=v.querySelector('.vdica');
- d.textContent+=' · v28';
  function sobra(){var c=document.querySelector('#stage canvas');if(!p.clientHeight||!c)return;
   var x=Math.max(0,Math.min(14,Math.floor((v.clientWidth-80-p.clientHeight*c.width/c.height)/2)));
   if(v.style.getPropertyValue('--x')!==x+'px'){v.style.setProperty('--x',x+'px');window.dispatchEvent(new Event('resize'))}}

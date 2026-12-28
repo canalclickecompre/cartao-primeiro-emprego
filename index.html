@@ -3421,5 +3421,18 @@ body.locked .priv{display:none}
 })();
 </script>
 <style>@media(orientation:landscape){.vtopo .vdica{display:none}}</style>
+<style>
+/* v26: cores na lateral e mais grossas, botão verde menor (celular em pé) */
+@media(orientation:portrait) and (max-width:979px){
+ body.vendo .visor{grid-template-columns:32px minmax(0,1fr) 36px;column-gap:0}
+ body.vendo .visor.cheio{grid-template-columns:0 minmax(0,1fr) 0}
+ .visor .vcores button{width:32px}
+ .visor .vlado button{width:36px}
+ .visor .vtopo{padding-top:0;padding-bottom:0}
+ .visor .vtopo button{min-height:34px}
+ .visor>.vaviso{padding:2px 8px;font-size:12px}
+ .visor>.venviar{justify-self:center;width:52%;min-width:200px;min-height:42px;margin:0 0 4px;font-size:16px}
+}
+</style>
 </body>
 </html>

@@ -2744,7 +2744,7 @@ function drawH(d,t,qrUrl,qrCap){
     if(k==='zap'){icoZap(ix+4,882,28,t.acc);text('WhatsApp',tx,857,'600',31,t.acc,'left');var s=fit(d.zap,mw,42,26,'800');text(d.zap,tx,900,'800',s,t.navy,'left')}
     if(k==='mail'){icoMail(ix+4,882,28,t.acc);text('E-mail',tx,857,'600',31,t.acc,'left');var e=mailLinhas(d.mail,mw+(col?0:60),38,34);e.l.forEach(function(l,j){text(l,tx,(e.l.length>1?895:900)+j*38,'400',e.s,t.txt,'left')})}
   });
-  if(hasQR)drawQR(qrUrl,1630,790,152,t,qrCap,21);
+  if(hasQR)drawQR(qrUrl,1595,752,215,t,qrCap,21);
   text('Agradeço a atenção e estou à disposição.',960,1018,'600',37,t.navy,'center',true);
 }
 

@@ -2625,6 +2625,12 @@ function fit(text,maxW,size,min,w,it){
   while(ctx.measureText(text).width>maxW&&s>min){s-=2;ctx.font=font(w,s,it)}
   return s;
 }
+function mailLinhas(m,mw,size,bom){
+  var s=fit(m,mw,size,bom,'400'),i=m.indexOf('@');ctx.font=font('400',s);
+  if(ctx.measureText(m).width<=mw||i<1)return{l:[m],s:fit(m,mw,size,12,'400')};
+  var a=m.slice(0,i),b=m.slice(i);
+  return{l:[a,b],s:Math.min(fit(a,mw,size,12,'400'),fit(b,mw,size,12,'400'))};
+}
 function wrap(text,maxW,maxLines,size,min,w,it){
   var s=size,lines;
   for(;;){
@@ -2733,7 +2739,7 @@ function drawH(d,t,qrUrl,qrCap){
     if(k==='reg'){icoPin(ix-4,882,24,t.acc);text('Região de interesse',tx,858,'600',25,t.acc,'left');
       var w=wrap(d.reg,mw,2,31,22,'400');w.lines.forEach(function(l,j){text(l,tx,893+j*35,'400',w.size,t.txt,'left')})}
     if(k==='zap'){icoZap(ix+4,882,28,t.acc);text('WhatsApp',tx,858,'600',25,t.acc,'left');var s=fit(d.zap,mw,42,26,'800');text(d.zap,tx,900,'800',s,t.navy,'left')}
-    if(k==='mail'){icoMail(ix+4,882,28,t.acc);text('E-mail',tx,858,'600',25,t.acc,'left');var s2=fit(d.mail,mw,32,18,'400');text(d.mail,tx,898,'400',s2,t.txt,'left')}
+    if(k==='mail'){icoMail(ix+4,882,28,t.acc);text('E-mail',tx,858,'600',25,t.acc,'left');var e=mailLinhas(d.mail,mw,32,28);e.l.forEach(function(l,j){text(l,tx,(e.l.length>1?893:898)+j*35,'400',e.s,t.txt,'left')})}
   });
   if(hasQR)drawQR(qrUrl,1630,790,152,t,qrCap,21);
   text('Agradeço a atenção e estou à disposição.',960,1015,'600',31,t.navy,'center',true);
@@ -2765,11 +2771,12 @@ function drawV(d,t,qrUrl,qrCap){
   });
   var hasQR=!!qrUrl,mw=(hasQR?770:960)-206;
   var rg=d.reg?wrap(d.reg,mw,2,40,26,'400'):null;
-  var ch=(d.zap?112:0)+(d.mail?108:0)+(rg?48+rg.lines.length*46:0);
+  var em=d.mail?mailLinhas(d.mail,mw,40,32):null,ex=em&&em.l.length>1?44:0;
+  var ch=(d.zap?112:0)+(d.mail?108+ex:0)+(rg?48+rg.lines.length*46:0);
   bloco('cont',30+Math.max(ch,hasQR?215:0),function(y){
     ctx.fillStyle=t.light;ctx.fillRect(90,y,900,3);var cy=y+56;
     if(d.zap){icoZap(122,cy+26,34,t.acc);text('WhatsApp',200,cy,'600',31,t.acc,'left');text(d.zap,200,cy+48,'800',fit(d.zap,mw,60,34,'800'),t.navy,'left');cy+=112}
-    if(d.mail){icoMail(122,cy+24,34,t.acc);text('E-mail',200,cy,'600',31,t.acc,'left');text(d.mail,200,cy+44,'400',fit(d.mail,mw,40,22,'400'),t.txt,'left');cy+=108}
+    if(d.mail){icoMail(122,cy+24,34,t.acc);text('E-mail',200,cy,'600',31,t.acc,'left');em.l.forEach(function(l,j){text(l,200,cy+44+j*44,'400',em.s,t.txt,'left')});cy+=108+ex}
     if(rg){icoPin(122,cy+28,32,t.acc);text('Região de interesse',200,cy,'600',31,t.acc,'left');rg.lines.forEach(function(l,k){text(l,200,cy+44+k*46,'400',rg.size,t.txt,'left')})}
     if(hasQR)drawQR(qrUrl,785,y+30,205,t,qrCap,24);
   });
@@ -2800,7 +2807,7 @@ function render(){
   var c=$('f-cid')?$('f-cid').value.trim():'',pt=c.split('/'),cn=pt[0];
   if(!sample&&cn){var want=$('f-uf').checked&&pt[1]?cn+'/'+pt[1]:cn,re=new RegExp(cn.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\/[A-Za-z]{2})?','i');
     data.reg=re.test(data.reg)?data.reg.replace(re,want):(data.reg?data.reg+' – '+want:want)}
-  data=Object.assign({},data);data.frase=F.fon.checked?d.frase:null;
+  data=Object.assign({},data);data.frase=F.fon.checked&&(d.frase||!window.__exp)?d.frase:null;
   avisos(d,sample);
   if(!sample&&F.qr.checked&&!url){var av=$('avisos');av.hidden=false;av.textContent='O QR code está marcado, mas não apareceu: '+(F.qrt.value==='zap'?'confira o número do WhatsApp (DDD + 9 dígitos).':'preencha um link válido.')+' '+av.textContent}
   $('vms').hidden=state.model!=='v';
@@ -2883,7 +2890,7 @@ $('msg').addEventListener('input',function(){this.dataset.touched='1'});
 /* ---------- Exportação ---------- */
 function toBlob(model){
   return new Promise(function(res){
-    var prev=state.model;state.model=model;render();
+    var prev=state.model;state.model=model;window.__exp=true;render();window.__exp=false;
     cv.toBlob(function(b){state.model=prev;render();res(b)},'image/png');
   });
 }
@@ -2996,7 +3003,7 @@ function sha256(ascii){
   for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?0:'')+b.toString(16)}
   return result;
 }
-var SALT="pecp26:",OK_KEY='cartaoPE_acesso',CODES=["1c5d4108bfbc633a9e996b0604580a7cdf822db725462a9252975011774f4235"];
+var SALT='pecp26:',OK_KEY='cartaoPE_acesso',CODES=["1c5d4108bfbc633a9e996b0604580a7cdf822db725462a9252975011774f4235"];
 function codeHash(s){return sha256(SALT+(s||'').toUpperCase().replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[^A-Z0-9-]/g,''))}
 function unlock(){document.body.classList.remove('locked');render()}
 // TESTE TEMPORÁRIO: liberar o gerador sem login
@@ -3222,6 +3229,61 @@ input.ruim{border-color:#c62828!important;background:#fff5f5}
  /* concordancia: tambem corrige qualidades digitadas */
  var ADJ=/^(proativ|disciplinad|dedicad|organizad|comunicativ|comprometid|focad|esforçad|determinad|criativ|atent|atencios|cuidados|honest)[oa]$/i;
  setInterval(function(){var g=$('f-gen').value;if(g!=='f'&&g!=='m')return;['f-h1','f-h2','f-h3'].forEach(function(id){var el=$(id),v=el.value;if(document.activeElement===el||!ADJ.test(v))return;var n=v.slice(0,-1)+(g==='f'?'a':'o');if(n!==v)por(id,n)})},500);
+})();
+</script>
+<style>
+.vercartao,.fechar{display:none}
+@media(max-width:979px){
+ body:not(.locked){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ body:not(.locked) .vercartao{display:block;position:fixed;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;min-height:52px;border:0;border-radius:14px;background:#12263f;color:#fff;font:700 17px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+ .wrap button,.wrap select,.wrap summary{min-height:44px}
+ .wrap .ch button{padding:8px 14px;font-size:14px}
+ #swatches .swatch{width:44px;height:44px}
+ .nav{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+ body.vendo{overflow:hidden}
+ body.vendo #previa{position:fixed;inset:0;z-index:50;overflow:auto;border-radius:0;margin:0;padding-bottom:90px}
+ body.vendo .stage.v canvas{max-height:calc(100dvh - 340px)}
+}
+</style>
+<script>
+(function(){
+ var p=document.getElementById('h-prev').closest('section,.panel'),b=document.createElement('button'),y=0;
+ p.id=p.id||'previa';if(p.id!=='previa')p.setAttribute('data-id',p.id),p.id='previa';
+ b.type='button';b.className='vercartao';b.textContent='👁 Ver cartão';document.body.appendChild(b);
+ function mostra(v){if(v)y=window.scrollY;document.body.classList.toggle('vendo',v);b.textContent=v?'← Voltar ao preenchimento':'👁 Ver cartão';if(v)p.scrollTop=0;else window.scrollTo(0,y)}
+ b.onclick=function(){mostra(!document.body.classList.contains('vendo'))};
+ window.addEventListener('resize',function(){if(innerWidth>=980&&document.body.classList.contains('vendo'))mostra(false)});
+})();
+</script>
+<style>
+.conf{position:fixed;inset:0;z-index:100;background:rgba(10,20,40,.85);overflow:auto;padding:16px}
+.conf>div{max-width:520px;margin:auto;background:#fff;border-radius:16px;padding:16px;color:#12263f}
+.conf img{display:block;max-width:100%;max-height:60vh;margin:0 auto 10px;border:1px solid #ccd}
+.conf button{width:100%;min-height:48px;margin-top:8px;border-radius:12px;border:1.5px solid #0f6b73;background:#fff;color:#0f6b73;font-weight:700;font-size:16px}
+.conf button.ok{background:#0f6b73;color:#fff}
+.priv{max-width:1180px;margin:0 auto;padding:0 18px 24px;font-size:13px}
+body.locked .priv{display:none}
+</style>
+<details class="priv"><summary>Privacidade: o que acontece com seus dados</summary><p>O que você digita fica salvo neste navegador, para não precisar preencher de novo. O gerador não envia esses dados pela internet. Eles só saem do aparelho quando você baixa, copia ou compartilha o cartão ou a mensagem. O QR code leva o contato ou link que você escolheu. Em computador ou celular emprestado, limpe os dados do navegador para este site ao terminar.</p></details>
+<script>
+(function(){
+ function $(i){return document.getElementById(i)}
+ function abre(seguir,todos){
+  window.__exp=true;window.__render();var img=$('stage').querySelector('canvas').toDataURL();window.__exp=false;window.__render();
+  var p=[];
+  if($('f-fon')&&$('f-fon').checked&&!$('f-frase').value.trim())p.push('A frase está ligada, mas vazia. O cartão sairá sem frase.');
+  if(!$('f-zap').value)p.push('Sem WhatsApp.');
+  if(!$('f-mail').value)p.push('Sem e-mail.');
+  if(!$('avisos').hidden)p.push($('avisos').textContent);
+  var d=document.createElement('div');d.className='conf';
+  d.innerHTML='<div role="dialog" aria-modal="true"><h3>Confira antes de continuar</h3><img alt="Seu cartão"><p>Leia o nome, o telefone e o e-mail, letra por letra.</p><ul></ul><button class="ok" type="button">Está certo, continuar</button><button type="button">Voltar e corrigir</button></div>';
+  d.querySelector('img').src=img;
+  if(todos)d.querySelector('p').textContent+=' Serão baixados os 5 modelos; aqui aparece o escolhido.';
+  p.forEach(function(t){var l=document.createElement('li');l.textContent=t;d.querySelector('ul').appendChild(l)});
+  var b=d.querySelectorAll('button');b[0].onclick=function(){d.remove();seguir()};b[1].onclick=function(){d.remove()};
+  document.body.appendChild(d);b[0].focus();
+ }
+ ['b-dl','b-dl2','b-share'].forEach(function(id){var x=$(id),o=x&&x.onclick;if(o)x.onclick=function(){abre(o,id==='b-dl2')}});
 })();
 </script>
 </body>

@@ -166,7 +166,7 @@ section .tab{font-size:14px;padding:6px}
   <input id="f-mail" type="email" maxlength="60" autocomplete="email" placeholder="Ex.: seunome@email.com">
 
   <label for="f-reg">Região de interesse <span class="opt">(opcional)</span></label>
-  <input id="f-reg" type="text" maxlength="60" placeholder="Ex.: Centro e bairros próximos, São Paulo/SP">
+  <input id="f-reg" type="text" maxlength="60" placeholder="Ex.: Centro e proximidades, São Paulo/SP">
   <div class="hint">Use bairro ou cidade. Não coloque endereço completo, CPF ou RG.</div>
 
   <h2>QR code</h2>
@@ -2549,7 +2549,7 @@ var THEMES=[
 ];
 var SAMPLE={nome:'Lucas Moraes',tipo:'Primeiro Emprego',obj:'Atendimento e apoio administrativo',esc:'Ensino médio completo',
   d1:'Início imediato',d2:'Integral ou 1/2 período',h:['Atendimento e comunicação','Informática básica','Dedicação e comprometimento para aprender rápido'],
-  zap:'(11) 98765-4321',mail:'lucas.moraes@email.com',reg:'Centro e bairros próximos São Paulo/SP'};
+  zap:'(11) 98765-4321',mail:'lucas.moraes@email.com',reg:'Centro e proximidades São Paulo/SP'};
 var KEY='cartaoPE_v1';
 window.qrKey=u=>/wa\.me|whatsapp/.test(u)?"whats":/linkedin/.test(u)?"linkedin":/youtu/.test(u)?"youtube":/github/.test(u)?"github":/instagram/.test(u)?"instagram":/facebook/.test(u)?"facebook":"globo";
 var $=function(id){return document.getElementById(id)};
@@ -2689,6 +2689,14 @@ function drawQR(url,x,y,size,t,caption,capSize){
 }
 
 /* ---------- Cartão horizontal 1920x1080 ---------- */
+/* bairro em até duas linhas; cidade/UF sempre na última */
+function regiaoLinhas(r,larg){var t=String(r||'').trim(),cid='',m=/^(.*?)\s*(?:[,;|\n–—]| - )\s*([^,;|–—]+\/[A-Za-z]{2})$/.exec(t);
+  if(m){t=m[1];cid=m[2]}else if(/\/[A-Za-z]{2}$/.test(t)){var p=t.split(/\s+/),k=p.length-1;while(k>0&&/^([A-ZÀ-Ú]|d[aeo]s?$)/.test(p[k-1]))k--;cid=p.slice(k).join(' ');t=p.slice(0,k).join(' ')}
+  var w=t.split(/\s+/).filter(Boolean),out=[];
+  /* uma linha sempre que couber; só quebra se o texto for longo. Cidade na 2ª linha, ou na 3ª se o texto ocupar duas */
+  ctx.font=font('400',36);
+  if(w.length>1&&ctx.measureText(t).width>(larg||420)){var best=1,dif=1e9;for(var n=1;n<w.length;n++){var x=Math.abs(w.slice(0,n).join(' ').length-w.slice(n).join(' ').length);if(x<dif){dif=x;best=n}}out=[w.slice(0,best).join(' '),w.slice(best).join(' ')]}else out=t?[t]:[];
+  if(cid)out.push(cid);return out}
 function drawH(d,t,qrUrl,qrCap){
   var W=1920,H=1080;cv.width=W;cv.height=H;
   ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
@@ -2739,12 +2747,17 @@ function drawH(d,t,qrUrl,qrCap){
   segs.forEach(function(k,i){
     var col=segs.length===3?[440,430,x1-x0-870]:null,sx=col?x0+col.slice(0,i).reduce(function(a,b){return a+b},0):x0+i*sw,ix=sx+(i?30:10),tx=ix+52,mw=(col?col[i]:sw)-(tx-sx)-12;
     if(i){ctx.fillStyle=t.light;ctx.fillRect(sx-2,842,2.5,102)}
-    if(k==='reg'){icoPin(ix-4,882,24,t.acc);text('Região de interesse',tx,857,'600',37,t.acc,'left');
-      var w=wrap(d.reg,mw,3,43,24,'400');w.lines.forEach(function(l,j){text(l,tx,900+j*Math.min(44,w.size+4),'400',w.size,t.txt,'left')})}
-    if(k==='zap'){icoZap(ix+4,882,28,t.acc);text('WhatsApp',tx,857,'600',37,t.acc,'left');var s=fit(d.zap,mw,48,32,'800');text(d.zap,tx,904,'800',s,t.navy,'left')}
-    if(k==='mail'){icoMail(ix+4,882,28,t.acc);text('E-mail',tx,857,'600',37,t.acc,'left');var e=mailLinhas(d.mail,mw+(col?0:60),44,40);e.l.forEach(function(l,j){text(l,tx,(e.l.length>1?897:904)+j*(e.l.length>2?40:44),'400',e.s,t.txt,'left')})}
+    var lx=ix-{reg:18,zap:28,mail:22}[k],lw=(col?col[i]:sw)-(lx-sx)-12; /* linha de baixo começa sob o ícone */
+    if(k==='reg'){icoPin(ix,857,22,t.acc);text('Região de interesse',tx,857,'600',37,t.acc,'left');
+      var rc=regiaoLinhas(d.reg,lw),rs=Math.min.apply(null,rc.filter(Boolean).map(function(l){return fit(l,lw,42,28,'400')}));
+      rc.forEach(function(l,j){text(l,lx,903+j*43,'400',rs,t.txt,'left')})}
+    if(k==='zap'){icoZap(ix,857,24,t.acc);text('WhatsApp',tx,857,'600',37,t.acc,'left');
+      var z=/^(\(\d{2}\))\s*(.+)$/.exec(d.zap),dd=z?z[1]:'',num=z?z[2]:d.zap,dw=0;
+      if(dd){ctx.font=font('600',42);dw=ctx.measureText(dd).width+12;text(dd,lx,926,'600',42,t.navy,'left')}
+      text(num,lx+dw,924,'800',fit(num,lw-dw,70,32,'800'),t.navy,'left')}
+    if(k==='mail'){icoMail(ix,857,24,t.acc);text('E-mail',tx,857,'600',37,t.acc,'left');var e=mailLinhas(d.mail,lw,54,46);e.l.forEach(function(l,j){text(l,lx,(e.l.length>1?910:922)+j*(e.l.length>2?40:48),'500',e.s,t.txt,'left')})}
   });
-  if(hasQR)drawQR(qrUrl,1595,752,215,t,qrCap,21);
+  if(hasQR)drawQR(qrUrl,1595,782,215,t,qrCap,21);
   text('Agradeço a atenção e estou à disposição.',960,1026,'600',43,t.navy,'center',true);
 }
 
@@ -2773,7 +2786,9 @@ function drawV(d,t,qrUrl,qrCap){
     else text(a||b,575,y+66,'700',fit(a||b,500,46,28,'700'),t.navy,'center');
   });
   var hasQR=!!qrUrl,mw=(hasQR?770:960)-206;
-  var rg=d.reg?wrap(d.reg,mw,2,40,26,'400'):null;
+  /* bairro em uma ou duas linhas; cidade/UF sempre em linha própria */
+  var rg=null;if(d.reg){var ls=regiaoLinhas(d.reg,mw).filter(Boolean);ctx.font=font('400',40);
+    rg={lines:ls,size:Math.min.apply(null,ls.map(function(l){return fit(l,mw,40,26,'400')}))}}
   var em=d.mail?mailLinhas(d.mail,mw,40,32):null,ex=em?(em.l.length-1)*44:0;
   var ch=(d.zap?112:0)+(d.mail?108+ex:0)+(rg?48+rg.lines.length*46:0);
   bloco('cont',30+Math.max(ch,hasQR?215:0),function(y){
@@ -2821,6 +2836,14 @@ function render(){
     if(!data.nome)data.nome='Seu nome';
     if(!data.obj)data.obj='Sua área de interesse';
     if(!data.d1&&!data.d2){data.d1='';}
+    /* enquanto faltar algo obrigatório, o que está vazio mostra onde vai entrar (nunca sai no cartão baixado) */
+    var pre=check(d);if(pre.miss.length||pre.bad.length){
+      if(!data.esc)data.esc='Sua escolaridade';
+      if(!data.zap)data.zap='(00) 00000-0000';
+      if(!data.mail)data.mail='seu.email@exemplo.com';
+      if(!data.reg)data.reg='Seu bairro, Sua Cidade/UF';
+      if(!data.h.length)data.h=['Sua 1ª qualidade','Sua 2ª qualidade','Sua 3ª qualidade'];
+    }
   }
   var url='',cap='';
   if(sample){url='https://wa.me/5511987654321';cap=''}
@@ -3167,7 +3190,7 @@ section .barra .tab{font-size:14px;padding:9px 18px;flex:none}
   function p(){b.textContent='';[].forEach.call(el.options,function(o){if(o.value)bt(b,o.text,el.value===o.value,function(){el.value=el.value===o.value&&id.indexOf('disp')>0?'':o.value;ev(el);ev(el,'change');p();frases()})})}p();el.__p=p});
  function sug(id,lista){var el=$(id),b=box(el);function p(){var v=no(el.value),sel=lista.indexOf(el.value)>=0,r=sel?lista:lista.filter(function(x){return no(x).indexOf(v)>=0});if(!r.length)r=lista;var m=r.slice(0,5);if(sel&&m.indexOf(el.value)<0)m[4]=el.value;b.textContent='';m.forEach(function(x){bt(b,x,el.value===x,function(){el.value=el.value===x?'':x;ev(el);p()});b.lastChild.setAttribute('aria-pressed',el.value===x)})}el.addEventListener('input',p);p()}
   sug('f-esc',['Fundamental completo','Ensino médio completo','Ensino médio cursando','Ensino técnico cursando','Ensino técnico completo','Graduação cursando','Tecnólogo cursando','Graduação completa']);
- sug('f-reg',['Centro e bairros próximos','Toda a cidade','Região central','Região Sul','Região Norte','Região Leste','Região Oeste']);
+ sug('f-reg',['Centro e proximidades','Toda a cidade','Região central','Região Sul','Região Norte','Região Leste','Região Oeste']);
  /* e-mail: provedores depois do @ */
  var m=$('f-mail'),mb=box(m);m.addEventListener('input',function(){mb.textContent='';var p=m.value.split('@');if(p.length!==2||!p[0])return;
   ['gmail.com','hotmail.com','outlook.com','yahoo.com.br','icloud.com','live.com','uol.com.br','bol.com.br'].filter(function(d){return d.indexOf(p[1].toLowerCase())===0&&d!==p[1]}).slice(0,6).forEach(function(d){bt(mb,'@'+d,false,function(){m.value=p[0]+'@'+d;ev(m)})})});
@@ -3217,7 +3240,7 @@ input.ruim{border-color:#c62828!important;background:#fff5f5}
  function completa(el,lista){el.setAttribute('autocomplete','off');el.addEventListener('input',function(e){if(!e.inputType||e.inputType.indexOf('insert')!==0||el.selectionStart!==el.value.length)return;var t=el.value;if(t.length<2)return;var r=lista(t);if(r&&r.length>t.length){el.value=t+r.slice(t.length);el.setSelectionRange(t.length,el.value.length);el.dispatchEvent(new Event('input'))}})}
  function no(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
  function de(a){return function(t){return a.filter(function(x){return no(x).indexOf(no(t))===0})[0]}}
- completa($('f-reg'),de(['Centro e bairros próximos','Toda a cidade','Região central','Região Sul','Região Norte','Região Leste','Região Oeste']));
+ completa($('f-reg'),de(['Centro e proximidades','Toda a cidade','Região central','Região Sul','Região Norte','Região Leste','Região Oeste']));
  var m=$('f-mail');m.type='text';m.inputMode='email';m.autocapitalize='off';
  var P=['gmail.com','hotmail.com','outlook.com','yahoo.com.br','icloud.com','live.com','uol.com.br','bol.com.br'];
  completa(m,function(t){var a=t.split('@');if(a.length!==2||!a[0]||!a[1])return;var d=P.filter(function(x){return x.indexOf(a[1].toLowerCase())===0})[0];return d&&a[0]+'@'+d});

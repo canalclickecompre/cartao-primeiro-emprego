@@ -2996,9 +2996,13 @@ function sha256(ascii){
   for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?0:'')+b.toString(16)}
   return result;
 }
-var SALT="pxsa85:",OK_KEY='cartaoPE_acesso',CODES=["1c5d4108bfbc633a9e996b0604580a7cdf822db725462a9252975011774f4235"];
+var SALT="pecp26:",OK_KEY='cartaoPE_acesso',CODES=["1c5d4108bfbc633a9e996b0604580a7cdf822db725462a9252975011774f4235"];
 function codeHash(s){return sha256(SALT+(s||'').toUpperCase().replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[^A-Z0-9-]/g,''))}
 function unlock(){document.body.classList.remove('locked');render()}
+// TESTE TEMPORÁRIO: liberar o gerador sem login
+document.addEventListener('DOMContentLoaded', function() {
+  unlock();
+});
 function tryCode(){
   var h=codeHash($('f-code').value);
   if(h&&CODES.indexOf(h)>=0){try{localStorage.setItem(OK_KEY,h)}catch(e){}$('gate-msg').textContent='';unlock()}

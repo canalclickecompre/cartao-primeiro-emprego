@@ -3620,5 +3620,20 @@ const P=window.PRE;if(P){for(const k in P){const el=$("f-"+k);if(el&&P[k])set(el
  aplica();setTimeout(aplica,800);document.addEventListener('click',function(){setTimeout(aplica,0)});
 })();
 </script>
+<style>
+/* ===== Seleção: cor com ✓ e anel; modelos diferentes dos formatos ===== */
+.swatch{position:relative!important}
+.swatch[aria-pressed=true]::after,.swatch[aria-checked=true]::after,.swatch[aria-selected=true]::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 18px/1 system-ui,sans-serif;text-shadow:0 0 3px #000,0 1px 2px #000}
+#swatches .swatch[aria-pressed=true],#swatches .swatch[aria-checked=true],#swatches .swatch[aria-selected=true]{box-shadow:0 0 0 2px #fff,0 0 0 5px #12263f!important;transform:scale(1.08)}
+#swatches{padding:4px 6px}
+.visor .swatch[aria-pressed=true]{box-shadow:0 0 0 2px #0d1626,0 0 0 5px #fff!important}
+.visor .swatch[aria-pressed=false]{opacity:.7;transform:scale(.86)}
+/* formatos: botão cheio. modelos: contorno e ✓ */
+body .tab[data-v],body .tab[data-hm]{background:transparent!important;border:1.5px dashed #9fb0ba!important;color:var(--navy)!important}
+body .tab[data-v][aria-selected=true],body .tab[data-hm][aria-selected=true]{background:#FFF1C2!important;border:3px solid #D99A00!important;color:#12263f!important}
+body .tab[data-v][aria-selected=true]::before,body .tab[data-hm][aria-selected=true]::before{content:'✓ '}
+body .visor .tab[data-v],body .visor .tab[data-hm]{white-space:nowrap;height:auto;min-height:82px!important}
+body .visor .tab[data-v]:not([aria-selected=true]),body .visor .tab[data-hm]:not([aria-selected=true]){color:#fff!important;border-color:#6b7c99!important}
+</style>
 </body>
 </html>

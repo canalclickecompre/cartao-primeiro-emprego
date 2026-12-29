@@ -399,6 +399,8 @@ body:has(#f-disp1>option:not([value=""]):checked) #alerta-disp{display:none}
   <div class="actions">
     <button class="btn share wide" id="b-share" hidden disabled>📤 Enviar o cartão com a mensagem (WhatsApp e redes)</button>
     <button class="btn primary" id="b-dl" disabled>⬇ Baixar este cartão (PNG)</button>
+    <button class="btn" id="b-dlv" disabled>⬇ Baixar em pé</button>
+    <button class="btn" id="b-dlh" disabled>⬇ Baixar deitados</button>
     <button class="btn" id="b-dl2" disabled>⬇ Baixar todos</button>
   </div>
   <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -3119,7 +3121,7 @@ function render(){
   var ck=sample?{miss:[],bad:[]}:check(d);
   lastProblems=sample?['Preencha seus dados para liberar o download.']:ck.bad.concat(ck.miss.length?['Para liberar o download, falta: '+ck.miss.join(', ')+'.']:[]);
   var ok=lastProblems.length===0&&!sample;
-  $('b-dl').disabled=!ok;$('b-dl2').disabled=!ok;$('b-share').disabled=!ok;
+  ['b-dl','b-dlv','b-dlh','b-dl2','b-share'].forEach(function(id){$(id).disabled=!ok});
   var st=$('status');
   if(!sample&&!ok){var isBad=ck.bad.length>0;st.className='status '+(isBad?'err':'wait');st.textContent=lastProblems[0]}
   else if(ok){st.className='status';st.textContent='Tudo certo! Confira o cartão acima e baixe a imagem.'}
@@ -3199,16 +3201,21 @@ function saveBlob(blob,name){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
 }
 function say(m,err){var s=$('status');s.className='status'+(err?' err':'');s.textContent=m}
-$('b-dl').onclick=function(){toBlob(state.model).then(function(b){saveBlob(b,fname(state.model));say('Imagem baixada. Procure na pasta Downloads ou Arquivos do celular.')})};
+function baixarAtual(){toBlob(state.model).then(function(b){saveBlob(b,fname(state.model));say('Imagem baixada. Procure na pasta Downloads ou Arquivos do celular.')})};
 /* FONTE ÚNICA: os botões de modelo. Contagens, textos e "baixar todos" saem daqui */
 function listaModelos(){return [['v','#vms [data-v]','v'],['h','#hms [data-hm]','hm']].reduce(function(l,f){return l.concat([].map.call(document.querySelectorAll(f[1]),function(b){return [f[0],+b.dataset[f[2]]]}))},[])}
 function quantos(f){return listaModelos().filter(function(m){return m[0]===f}).length}
 window.__total=function(){return listaModelos().length};
-$('b-dl2').textContent='⬇ Baixar todos ('+window.__total()+' cartões)';
-$('b-dl2').onclick=function(){
-  var av=state.vm,ah=state.hm,fila=listaModelos(),i=0;
+/* COMANDOS: cada botão de baixar ou enviar é definido só aqui. filtro: 'v', 'h', '' (todos) ou nenhum (um cartão) */
+var COMANDOS={'b-dl':{faz:baixarAtual},'b-dlv':{filtro:'v',texto:'Baixar em pé'},'b-dlh':{filtro:'h',texto:'Baixar deitados'},'b-dl2':{filtro:'',texto:'Baixar todos'},'b-share':{faz:enviarCartao}};
+function escolhidos(f){return listaModelos().filter(function(m){return !f||m[0]===f})}
+Object.keys(COMANDOS).forEach(function(id){var c=COMANDOS[id],n=0;
+  if(c.filtro!==undefined){n=escolhidos(c.filtro).length;$(id).textContent='⬇ '+c.texto+' ('+n+' cartões)';c.faz=function(){baixarVarios(c.filtro)}}
+  $(id).onclick=function(){if(window.__confirma)window.__confirma(c.faz,n);else c.faz()}});
+function baixarVarios(filtro){
+  var av=state.vm,ah=state.hm,fila=escolhidos(filtro),i=0;
   (function prox(){
-    if(i===fila.length){state.vm=av;state.hm=ah;render();say('Os '+fila.length+' cartões foram baixados ('+quantos('v')+' em pé e '+quantos('h')+' deitados). Se o navegador pedir, permita vários downloads.');return}
+    if(i===fila.length){state.vm=av;state.hm=ah;render();var v=fila.filter(function(m){return m[0]==='v'}).length;say(fila.length+' cartões baixados ('+v+' em pé e '+(fila.length-v)+' deitados). Se o navegador pedir, permita vários downloads.');return}
     var m=fila[i++];if(m[0]==='v')state.vm=m[1];else state.hm=m[1];var nome=fname(m[0]);
     toBlob(m[0]).then(function(bl){saveBlob(bl,nome);setTimeout(prox,600)});
   })();
@@ -3217,7 +3224,7 @@ var canFiles=false;
 try{canFiles=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.png',{type:'image/png'})]}))}catch(e){registra(e)}
 $('b-share').hidden=!canFiles;
 $('shareHint').textContent=canFiles?'Toque em “Enviar o cartão” e escolha o WhatsApp: a imagem e a mensagem seguem juntas.':'Este aparelho não envia a imagem direto. Baixe o cartão e anexe no WhatsApp pelo clipe (ou pelo botão +), depois cole a mensagem.';
-$('b-share').onclick=function(){
+function enviarCartao(){
   if(lastProblems.length){say(lastProblems[0],true);return}
   toBlob(state.model).then(function(b){
     var f=new File([b],fname(state.model),{type:'image/png'});
@@ -3586,12 +3593,12 @@ const P=window.PRE;if(P){for(const k in P){const el=$("f-"+k);if(el&&P[k])set(el
   var d=document.createElement('div');d.className='conf';
   d.innerHTML='<div role="dialog" aria-modal="true"><h3>Confira antes de continuar</h3><img alt="Seu cartão"><p>Leia o nome, o telefone e o e-mail, letra por letra.</p><ul></ul><button class="ok" type="button">Está certo, continuar</button><button type="button">Voltar e corrigir</button></div>';
   d.querySelector('img').src=img;
-  if(todos)d.querySelector('p').textContent+=' Serão baixados os '+window.__total()+' modelos; aqui aparece o escolhido.';
+  if(todos)d.querySelector('p').textContent+=' Serão baixados '+todos+' cartões; aqui aparece o escolhido.';
   p.forEach(function(t){var l=document.createElement('li');l.textContent=t;d.querySelector('ul').appendChild(l)});
   var b=d.querySelectorAll('button');b[0].onclick=function(){d.remove();seguir()};b[1].onclick=function(){d.remove()};
   document.body.appendChild(d);b[0].focus();
  }
- ['b-dl','b-dl2','b-share'].forEach(function(id){var x=$(id),o=x&&x.onclick;if(o)x.onclick=function(){abre(o,id==='b-dl2')}});
+ window.__confirma=abre; /* usado pelos COMANDOS */
 })();
 </script>
 <script>

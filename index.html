@@ -399,7 +399,7 @@ body:has(#f-disp1>option:not([value=""]):checked) #alerta-disp{display:none}
   <div class="actions">
     <button class="btn share wide" id="b-share" hidden disabled>📤 Enviar o cartão com a mensagem (WhatsApp e redes)</button>
     <button class="btn primary" id="b-dl" disabled>⬇ Baixar este cartão (PNG)</button>
-    <button class="btn" id="b-dl2" disabled>⬇ Baixar todos (6 cartões)</button>
+    <button class="btn" id="b-dl2" disabled>⬇ Baixar todos</button>
   </div>
   <div class="status" id="status" role="status" aria-live="polite"></div>
   <div class="note warn" id="avisos" hidden></div>
@@ -3200,10 +3200,15 @@ function saveBlob(blob,name){
 }
 function say(m,err){var s=$('status');s.className='status'+(err?' err':'');s.textContent=m}
 $('b-dl').onclick=function(){toBlob(state.model).then(function(b){saveBlob(b,fname(state.model));say('Imagem baixada. Procure na pasta Downloads ou Arquivos do celular.')})};
+/* FONTE ÚNICA: os botões de modelo. Contagens, textos e "baixar todos" saem daqui */
+function listaModelos(){return [['v','#vms [data-v]','v'],['h','#hms [data-hm]','hm']].reduce(function(l,f){return l.concat([].map.call(document.querySelectorAll(f[1]),function(b){return [f[0],+b.dataset[f[2]]]}))},[])}
+function quantos(f){return listaModelos().filter(function(m){return m[0]===f}).length}
+window.__total=function(){return listaModelos().length};
+$('b-dl2').textContent='⬇ Baixar todos ('+window.__total()+' cartões)';
 $('b-dl2').onclick=function(){
-  var av=state.vm,ah=state.hm,fila=[['v',1],['v',2],['v',3],['h',1],['h',2],['h',3],['h',4],['h',5]],i=0;
+  var av=state.vm,ah=state.hm,fila=listaModelos(),i=0;
   (function prox(){
-    if(i===fila.length){state.vm=av;state.hm=ah;render();say('Os 8 cartões foram baixados (3 em pé e 5 deitados). Se o navegador pedir, permita vários downloads.');return}
+    if(i===fila.length){state.vm=av;state.hm=ah;render();say('Os '+fila.length+' cartões foram baixados ('+quantos('v')+' em pé e '+quantos('h')+' deitados). Se o navegador pedir, permita vários downloads.');return}
     var m=fila[i++];if(m[0]==='v')state.vm=m[1];else state.hm=m[1];var nome=fname(m[0]);
     toBlob(m[0]).then(function(bl){saveBlob(bl,nome);setTimeout(prox,600)});
   })();
@@ -3581,7 +3586,7 @@ const P=window.PRE;if(P){for(const k in P){const el=$("f-"+k);if(el&&P[k])set(el
   var d=document.createElement('div');d.className='conf';
   d.innerHTML='<div role="dialog" aria-modal="true"><h3>Confira antes de continuar</h3><img alt="Seu cartão"><p>Leia o nome, o telefone e o e-mail, letra por letra.</p><ul></ul><button class="ok" type="button">Está certo, continuar</button><button type="button">Voltar e corrigir</button></div>';
   d.querySelector('img').src=img;
-  if(todos)d.querySelector('p').textContent+=' Serão baixados os 8 modelos; aqui aparece o escolhido.';
+  if(todos)d.querySelector('p').textContent+=' Serão baixados os '+window.__total()+' modelos; aqui aparece o escolhido.';
   p.forEach(function(t){var l=document.createElement('li');l.textContent=t;d.querySelector('ul').appendChild(l)});
   var b=d.querySelectorAll('button');b[0].onclick=function(){d.remove();seguir()};b[1].onclick=function(){d.remove()};
   document.body.appendChild(d);b[0].focus();

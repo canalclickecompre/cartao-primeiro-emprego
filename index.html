@@ -3580,5 +3580,30 @@ const P=window.PRE;if(P){for(const k in P){const el=$("f-"+k);if(el&&P[k])set(el
  new ResizeObserver(function(){requestAnimationFrame(sobra)}).observe(p);
 })();
 </script>
+<script>
+/* ===== Confirmar a sugestão: Enter no teclado ou um toque no botão ✓ ===== */
+(function(){
+ var ids=['f-cid','f-obj','f-esc','f-h1','f-h2','f-h3','f-reg','f-mail'];
+ var chip=document.createElement('button');chip.type='button';chip.id='aceitar';chip.hidden=true;
+ chip.style.cssText='display:block;margin:6px 0;padding:11px 16px;border:0;border-radius:999px;background:#0f6b73;color:#fff;font-weight:700;font-size:15px;cursor:pointer;max-width:100%;text-align:left';
+ var atual=null;
+ function sugerindo(el){return el.value&&el.selectionStart<el.selectionEnd&&el.selectionEnd===el.value.length}
+ function confirmar(el){
+  chip.hidden=true;el.setSelectionRange(el.value.length,el.value.length);
+  el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
+  var l=[].filter.call(document.querySelectorAll('input,textarea'),function(c){return !c.disabled&&!/^(checkbox|radio|file|hidden|button)$/.test(c.type)&&c.getClientRects().length});
+  var p=el.id==='f-cid'?document.getElementById(document.getElementById('f-ddd').value.length===2?'f-num':'f-ddd'):l[l.indexOf(el)+1];
+  if(p&&p.getClientRects().length)p.focus();else el.blur();
+ }
+ function mostra(el){if(document.activeElement===el&&sugerindo(el)){atual=el;chip.textContent='✓ '+el.value;el.after(chip);chip.hidden=false}else if(atual===el)chip.hidden=true}
+ /* não deixa o toque tirar o cursor do campo antes de confirmar */
+ ['pointerdown','mousedown'].forEach(function(t){chip.addEventListener(t,function(e){e.preventDefault()})});
+ chip.onclick=function(){if(atual)confirmar(atual)};
+ ids.forEach(function(id){var el=document.getElementById(id);if(!el)return;el.setAttribute('enterkeyhint','next');
+  el.addEventListener('input',function(){setTimeout(function(){mostra(el)},0)});
+  el.addEventListener('blur',function(){setTimeout(function(){if(atual===el&&document.activeElement!==el)chip.hidden=true},250)})});
+ window.addEventListener('keydown',function(e){var el=e.target;if(e.key!=='Enter'||e.isComposing||ids.indexOf(el.id)<0||!el.value)return;e.preventDefault();e.stopImmediatePropagation();confirmar(el)},true);
+})();
+</script>
 </body>
 </html>

@@ -198,6 +198,8 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 .vmenu{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px;background:#fff;color:#12263f;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.6);font-size:13px}
 .vmenu b{width:100%}
 .vmenu .vrelevo{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:600;cursor:pointer}
+.visor .vmenu .ch:first-child{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:0;padding:3px 0}
+.visor .vmenu .ch+.ch{gap:6px;padding:3px 0}
 .visor .vmenu .vok{border:0;border-radius:99px;padding:0 14px}
 .visor .vmenu .vok{margin-left:auto;background:#0f6b73;color:#fff}
 .visor.cheio>.vmenu{display:none}
@@ -244,7 +246,7 @@ input[type]:not(#_),select:not(#_),textarea:not(#_){font-size:16px}
 @media(orientation:landscape) and (max-height:600px){
  body.vendo .visor{grid-template-columns:96px minmax(0,1fr) 128px;grid-template-rows:auto minmax(0,1fr) auto}
  .visor>.vtopo{grid-area:1/1;flex-direction:column;gap:4px}
- .visor>.vmenu{left:auto;width:300px}
+ .visor>.vmenu{left:auto;width:320px}
  .visor .vtopo .vfundo{width:88px;padding:2px 4px;font-size:13px}
  .visor>.vpalco{grid-area:1/2/-1/3;margin:6px 0}
  .visor>.vcores{grid-area:2/1/-1/2;justify-content:center;gap:6px}
@@ -534,7 +536,7 @@ var APP={erros:[],
   estado:{hm:1,vm:1,model:'v',theme:'petroleo',fundo:'branco',letra:'',relevo:false,problemas:[],autoQ:[],tirei:[],timer:null,podeEnviar:false},
   acoes:{},
   listas:{
-    fundos:[{id:'branco',nome:'Branco',cor:'#FFFFFF'},{id:'marfim',nome:'Marfim',cor:'#FBF7EF'},{id:'gelo',nome:'Gelo azulado',cor:'#F2F6FB'},{id:'perola',nome:'Cinza pérola',cor:'#F3F3F1'},{id:'lavanda',nome:'Lavanda fosca',cor:'#969DBA',tom:'#222B5E',letra:'tom',temas:['roxo','royal','cinza']},{id:'verdef',nome:'Verde fosco',cor:'#5F9980',tom:'#0B3D29',letra:'preto',temas:['verde','petroleo','cinza']},{id:'azul',nome:'Azul fosco',cor:'#558EBB',tom:'#0A2F5C',letra:'preto',temas:['royal','petroleo','cinza']},{id:'ardosia',nome:'Ardósia fosca',cor:'#61727E',tom:'#101C26',letra:'branco',temas:['petroleo','royal','cinza']},{id:'terracota',nome:'Terracota fosca',cor:'#AD6C5E',tom:'#3A130B',letra:'branco',temas:['grafite','cinza']}],
+    fundos:[{id:'branco',nome:'Branco',cor:'#FFFFFF'},{id:'marfim',nome:'Marfim',cor:'#FBF7EF'},{id:'gelo',nome:'Gelo azulado',cor:'#F2F6FB'},{id:'perola',nome:'Cinza pérola',cor:'#F3F3F1'},{id:'lavanda',nome:'Lavanda fosca',cor:'#969DBA',corCom:{branco:'#6E7490'},tom:'#222B5E',letra:'tom',temas:['roxo','royal','cinza']},{id:'verdef',nome:'Verde fosco',cor:'#5F9980',corCom:{branco:'#4E7D69'},tom:'#0B3D29',letra:'preto',temas:['verde','petroleo','cinza']},{id:'azul',nome:'Azul fosco',cor:'#558EBB',tom:'#0A2F5C',letra:'preto',temas:['royal','petroleo','cinza']},{id:'ardosia',nome:'Ardósia fosca',cor:'#61727E',corCom:{preto:'#8495A1',tom:'#8495A1'},tom:'#101C26',letra:'branco',temas:['petroleo','royal','cinza']},{id:'terracota',nome:'Terracota fosca',cor:'#AD6C5E',tom:'#3A130B',letra:'branco',temas:['grafite','cinza']}],
     temas:[
  {id:'petroleo',nome:'Azul-petróleo',navy:'#0E2A50',acc:'#0F7C86',light:'#BFE3E3',pill:'#E4F0F3',txt:'#0E2A50'},
  {id:'royal',nome:'Azul royal',navy:'#0B2A6F',acc:'#1F63D6',light:'#BCD3F7',pill:'#E8F0FD',txt:'#0B2A6F'},
@@ -2979,7 +2981,7 @@ function wrap(text,maxW,maxLines,size,min,w,it){
 }
 
 function fundoAtual(){return APP.listas.fundos.filter(function(f){return f.id===APP.estado.fundo})[0]||APP.listas.fundos[0]}
-function fundo(){return fundoAtual().cor}
+function fundo(){var f=fundoAtual();return (f.corCom||{})[letraAtual()]||f.cor}
 /* fundo com "tinta": textos e linhas usam essa cor para continuar legíveis; cantos e QR seguem a cor do cartão */
 function letraAtual(){var f=fundoAtual();return f.temas?APP.estado.letra||f.letra:''}
 function tinta(){var l=letraAtual();return l?{branco:'#FFFFFF',preto:'#000000',tom:fundoAtual().tom}[l]:''}
@@ -3702,7 +3704,7 @@ try{
  var p=$('h-prev').closest('section,.panel');p.id='previa';
  var abrir=el('button','vercartao','👁 Ver meu cartão'),v=el('div','visor'),topo=el('div','vtopo'),voltar=el('button','','← Voltar'),girar=el('button','','⟳ Girar'),
      palco=el('div','vpalco'),im=el('img'),aviso=el('div','vaviso'),forma=el('div','vlinha'),modelos=el('div','vlinha'),cores=el('div','vlinha vcores'),enviar=el('button','venviar'),bfundo=el('button','vfundo','🎨 Personalizar fundo'),menu=el('div','vmenu'),mf=el('div','ch'),ml=el('div','ch'),mr=el('label','vrelevo'),vr=el('input'),ok=el('button','vok','Pronto'),angulo=90,cache={},atual=null;
- im.alt='Seu cartão';topo.append(voltar,bfundo,girar);menu.hidden=true;vr.type='checkbox';vr.id='v-relevo';vr.setAttribute('role','switch');mr.append(vr,el('span','','Relevo'));menu.append(el('b','','Fundo'),mf,el('b','vtl','Letra'),ml,mr,ok);palco.append(im);v.append(topo,palco,aviso,forma,modelos,cores,enviar,menu);document.body.append(abrir,v);
+ im.alt='Seu cartão';topo.append(voltar,bfundo,girar);menu.hidden=true;vr.type='checkbox';vr.id='v-relevo';vr.setAttribute('role','switch');mr.append(vr,el('span','','Relevo'));mf.setAttribute('aria-label','Cor do fundo');ml.setAttribute('aria-label','Cor da letra');menu.append(mf,ml,mr,ok);palco.append(im);v.append(topo,palco,aviso,forma,modelos,cores,enviar,menu);document.body.append(abrir,v);
  function aba(nome){return [].find.call(document.querySelectorAll('#previa .tab'),function(x){return x.textContent.trim().indexOf(nome)===0})}
  function ehH(){return $('stage').classList.contains('h')}
  function ajusta(){
@@ -3745,7 +3747,7 @@ try{
   copia($(h?'hms':'vms').children,modelos,renova);
   copia($('swatches').children,cores,renova);
    copia($('fundos').children,mf,renova);copia($('letras').children,ml,renova);
-   ml.hidden=menu.querySelector('.vtl').hidden=$('letras').hidden;
+   ml.hidden=$('letras').hidden;
    vr.checked=$('f-relevo').checked;
   var exemplo=!$('chip').hidden,falta=$('b-dl').disabled;
   var semFrase=$('f-frase-on').checked&&!$('f-frase').value.trim();

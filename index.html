@@ -152,12 +152,12 @@ section .barra .tab{flex:1 1 0;padding:9px 0}
  .topo{position:static;flex:none;border-bottom:1px solid #dde5e8}
  .rolagem{flex:1;min-height:0;overflow-y:auto;margin:0 -14px 0 -4px;padding:10px 14px 8px 4px;scrollbar-width:thin}
 }
-input#f-frase-on{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:99px;background:#b8c4ca;position:relative;cursor:pointer;transition:background .2s}
-input#f-frase-on::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
-input#f-frase-on:checked{background:#0f6b73}
-input#f-frase-on:checked::after{left:23px}
-input#f-frase-on:focus-visible{outline:3px solid #7CC4CB;outline-offset:2px}
-.check:has(#f-frase-on){align-items:center}
+input#f-frase-on,input#f-esc-on{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:99px;background:#b8c4ca;position:relative;cursor:pointer;transition:background .2s}
+input#f-frase-on::after,input#f-esc-on::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+input#f-frase-on:checked,input#f-esc-on:checked{background:#0f6b73}
+input#f-frase-on:checked::after,input#f-esc-on:checked::after{left:23px}
+input#f-frase-on:focus-visible,input#f-esc-on:focus-visible{outline:3px solid #7CC4CB;outline-offset:2px}
+.check:has(#f-frase-on),.check:has(#f-esc-on){align-items:center}
 #erros{background:#fdecec;border:2px solid #c62828;color:#a31515;border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:13px;font-weight:600}
 #erros button{all:unset;display:block;cursor:pointer;text-decoration:underline}
 .marca{position:absolute;border:3px dashed #d32f2f;border-radius:8px;background:rgba(211,47,47,.08);pointer-events:none}
@@ -328,6 +328,7 @@ body:has(#f-disp1>option:not([value=""]):checked) #alerta-disp{display:none}
   <input id="f-obj" type="text" maxlength="60" placeholder="Ex.: Atendimento e apoio administrativo">
 
   <label for="f-esc">Escolaridade <span class="opt">(opcional)</span></label>
+  <label class="check" style="margin:0 0 8px"><input type="checkbox" role="switch" id="f-esc-on" checked> <span>Mostrar a escolaridade no cartão</span></label>
   <input id="f-esc" type="text" maxlength="38" placeholder="Ex.: Ensino médio completo">
 
   <div class="row2" style="grid-template-columns:1fr">
@@ -2747,7 +2748,7 @@ var SAMPLE={nome:'Lucas Moraes',tipo:'Primeiro Emprego',obj:'Atendimento e apoio
 var KEY='cartaoPE_v1';
 window.qrKey=u=>/wa\.me|whatsapp/.test(u)?"whats":/linkedin/.test(u)?"linkedin":/youtu/.test(u)?"youtube":/github/.test(u)?"github":/instagram/.test(u)?"instagram":/facebook/.test(u)?"facebook":"globo";
 var $=function(id){return document.getElementById(id)};
-var F={fon:$('f-frase-on'),nome:$('f-nome'),tipo:$('f-tipo'),obj:$('f-obj'),esc:$('f-esc'),d1:$('f-disp1'),d2:$('f-disp2'),h1:$('f-h1'),h2:$('f-h2'),h3:$('f-h3'),zap:$('f-zap'),mail:$('f-mail'),frase:$('f-frase'),gen:$('f-gen'),cv:$('f-cv'),reg:$('f-reg'),qr:$('f-qr'),qrt:$('f-qrtipo'),link:$('f-link')};
+var F={eon:$('f-esc-on'),fon:$('f-frase-on'),nome:$('f-nome'),tipo:$('f-tipo'),obj:$('f-obj'),esc:$('f-esc'),d1:$('f-disp1'),d2:$('f-disp2'),h1:$('f-h1'),h2:$('f-h2'),h3:$('f-h3'),zap:$('f-zap'),mail:$('f-mail'),frase:$('f-frase'),gen:$('f-gen'),cv:$('f-cv'),reg:$('f-reg'),qr:$('f-qr'),qrt:$('f-qrtipo'),link:$('f-link')};
 var state={hm:1,model:'v',vm:1,theme:'petroleo'};
 var cv=$('cv'),ctx=cv.getContext('2d');
 
@@ -2780,6 +2781,7 @@ function check(d){
   if(!d.nome)miss.push('nome');
   if(!d.obj)miss.push('objetivo');
   if(F.fon.checked&&!d.frase)miss.push('uma frase (ou desative a frase)');
+  if(F.eon.checked&&!d.esc)miss.push('a escolaridade (ou desative a escolaridade)');
   var ci=$('f-cid');if(ci&&!ci.value.trim())miss.push('sua cidade');
   if(!d.zap&&!d.mail)miss.push('um contato (WhatsApp ou e-mail)');
   if(d.zap&&!validPhone(d.zap))bad.push('Confira o WhatsApp: celular tem 9 dígitos e começa com 9 (além do DDD).');
@@ -2843,7 +2845,9 @@ function wrap(text,maxW,maxLines,size,min,w,it){
   }
   return {lines:lines,size:s};
 }
-function text(t,x,y,w,s,color,align,it){ctx.font=font(w,s,it);ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(t,x,y)}
+var EXEMPLOS=['Seu nome','Sua área de interesse','Escreva sua escolaridade ou desative','(00) 00000-0000','seu.email@exemplo.com','seu.email','@exemplo.com','Seu bairro, Sua Cidade/UF','Sua 1ª qualidade','Sua 2ª qualidade','Sua 3ª qualidade'];
+function text(t,x,y,w,s,color,align,it){
+  if(window.__ph&&typeof t==='string'&&t.length>3&&EXEMPLOS.some(function(e){return e.indexOf(t)>=0})){w='400';color='#D32F2F'}ctx.font=font(w,s,it);ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(t,x,y)}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function corner(a,b,t){
   function shape(a,b,c){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(a,0);ctx.quadraticCurveTo(a*.34,b*.30,0,b);ctx.closePath();ctx.fillStyle=c;ctx.fill()}
@@ -2917,11 +2921,11 @@ function drawH(d,t,qrUrl,qrCap){
   var m2=state.hm===2,m3=state.hm===3,qy=m3?378:655;
   text(d.nome,960,m3?655:m2?478:378,'800',ns,t.navy,'center');
   // subtítulo
-  var a=d.obj,b=d.esc,sz=42;
+  var a=d.obj,semEsc=d.esc==='',b=semEsc?'Escreva sua escolaridade ou desative':d.esc,sz=42;
   for(;;){ctx.font=font('700',sz);var wa=ctx.measureText(a).width;ctx.font=font('400',sz);var wb=b?ctx.measureText(b).width:0;var gap=b?110:0;if(wa+wb+gap<=1500||sz<=30)break;sz-=2}
   var tot=wa+wb+gap,sx=960-tot/2,ly=m2?312:495;
   text(a,sx,ly,'700',sz,t.acc,'left');
-  if(b){ctx.beginPath();ctx.arc(sx+wa+30,ly+3,5,0,7);ctx.fillStyle='#8AA0AA';ctx.fill();icoCap(sx+wa+78,ly,24,t.acc);text(b,sx+wa+gap,ly,'400',sz,t.txt,'left')}
+  if(b){ctx.beginPath();ctx.arc(sx+wa+30,ly+3,5,0,7);ctx.fillStyle='#8AA0AA';ctx.fill();icoCap(sx+wa+78,ly,24,t.acc);text(b,sx+wa+gap,ly,'400',sz,semEsc?'#E57373':t.txt,'left')}
   // pílula
   if(d.h.length){
     
@@ -2967,7 +2971,7 @@ function drawV(d,t,qrUrl,qrCap){
   linhas('obj',d.obj,940,44,30,'700',t.acc,false,1.2);
   linhas('nome',d.nome,960,138,64,'800',t.navy,false,1.08);
   if(d.frase!==null)linhas('frase',d.frase||'Clique numa frase abaixo ou escreva a sua',880,d.frase?44:40,30,'500',d.frase?t.txt:'#E57373',true,1.25);
-  if(d.esc){var es=wrap(d.esc,820,2,40,26,'400');bloco('esc',es.lines.length*es.size*1.25,function(y){ctx.font=font('400',es.size);var mw=Math.max.apply(null,es.lines.map(function(l){return ctx.measureText(l).width})),x=540-(mw+62)/2;icoCap(x+24,y+es.size*.62,24,t.acc);es.lines.forEach(function(l,i){text(l,x+62,y+es.size*1.25*(i+.5),'400',es.size,t.txt,'left')})})}
+  if(d.esc!==null&&d.esc!==undefined){var es=wrap(d.esc||'Escreva sua escolaridade ou desative',820,2,40,26,'400');bloco('esc',es.lines.length*es.size*1.25,function(y){ctx.font=font('400',es.size);var mw=Math.max.apply(null,es.lines.map(function(l){return ctx.measureText(l).width})),x=540-(mw+62)/2;icoCap(x+24,y+es.size*.62,24,t.acc);es.lines.forEach(function(l,i){text(l,x+62,y+es.size*1.25*(i+.5),'400',es.size,d.esc?t.txt:'#E57373','left')})})}
   if(d.h.length){
     var qs=d.h.map(function(h){return wrap(h,700,2,40,30,'400')}),mx=0,tot=0;
     qs.forEach(function(q){ctx.font=font('400',q.size);q.lines.forEach(function(l){mx=Math.max(mx,ctx.measureText(l).width)});tot+=Math.max(72,q.lines.length*48+20)});
@@ -3024,6 +3028,7 @@ function drawV(d,t,qrUrl,qrCap){
 var lastProblems=[];
 function render(){
   var d=readForm(),sample=isEmpty(d);
+  window.__ph=!sample;
   var data=sample?Object.assign({},SAMPLE,{d1:d.d1,d2:d.d2}):d;
   if(!sample){
     data=JSON.parse(JSON.stringify(d));
@@ -3032,10 +3037,10 @@ function render(){
     if(!data.d1&&!data.d2){data.d1='';}
     /* enquanto faltar algo obrigatório, o que está vazio mostra onde vai entrar (nunca sai no cartão baixado) */
     var pre=check(d);if(pre.miss.length||pre.bad.length){
-      if(!data.esc)data.esc='Sua escolaridade';
+      if(!data.esc)data.esc='Escreva sua escolaridade ou desative';
       if(!data.zap)data.zap='(00) 00000-0000';
       if(!data.mail)data.mail='seu.email@exemplo.com';
-      if(!data.reg)data.reg='Seu bairro, Sua Cidade/UF';
+      if(!data.reg&&!($('f-cid')&&$('f-cid').value.trim()))data.reg='Seu bairro, Sua Cidade/UF';
       if(!data.h.length)data.h=['Sua 1ª qualidade','Sua 2ª qualidade','Sua 3ª qualidade'];
     }
   }
@@ -3046,6 +3051,7 @@ function render(){
   if(!sample&&cn){var want=$('f-uf').checked&&pt[1]?cn+'/'+pt[1]:cn,re=new RegExp(cn.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\/[A-Za-z]{2})?','i');
     data.reg=re.test(data.reg)?data.reg.replace(re,want):(data.reg?data.reg+' – '+want:want)}
   data=Object.assign({},data);data.frase=F.fon.checked?(d.frase||(window.__exp?null:'')):null;
+  data.esc=F.eon.checked?(data.esc||(window.__exp?null:'')):null;
   avisos(d,sample);
   if(!sample&&F.qr.checked&&!url){var av=$('avisos');av.hidden=false;av.textContent='O QR code está marcado, mas não apareceu: '+(F.qrt.value==='zap'?'confira o número do WhatsApp (DDD + 9 dígitos).':'preencha um link válido.')+' '+av.textContent}
   $('vms').hidden=state.model!=='v';
@@ -3168,14 +3174,14 @@ $('b-wa').onclick=function(){window.open('https://wa.me/?text='+encodeURICompone
 
 /* ---------- Salvar / carregar ---------- */
 function snapshot(){
-  return {v:1,fon:F.fon.checked,frase:F.frase.value,gen:F.gen.value,cv:F.cv.value,vm:state.vm,hm:state.hm,uf:$('f-uf')?$('f-uf').checked:false,gm:!!window.__gm,cid:$('f-cid')?$('f-cid').value:window.__cid,nome:F.nome.value,tipo:F.tipo.value,obj:F.obj.value,esc:F.esc.value,d1:F.d1.value,d2:F.d2.value,h1:F.h1.value,h2:F.h2.value,h3:F.h3.value,zap:F.zap.value,mail:F.mail.value,reg:F.reg.value,qr:F.qr.checked,qrt:F.qrt.value,link:F.link.value,theme:state.theme,model:state.model};
+  return {v:1,eon:F.eon.checked,fon:F.fon.checked,frase:F.frase.value,gen:F.gen.value,cv:F.cv.value,vm:state.vm,hm:state.hm,uf:$('f-uf')?$('f-uf').checked:false,gm:!!window.__gm,cid:$('f-cid')?$('f-cid').value:window.__cid,nome:F.nome.value,tipo:F.tipo.value,obj:F.obj.value,esc:F.esc.value,d1:F.d1.value,d2:F.d2.value,h1:F.h1.value,h2:F.h2.value,h3:F.h3.value,zap:F.zap.value,mail:F.mail.value,reg:F.reg.value,qr:F.qr.checked,qrt:F.qrt.value,link:F.link.value,theme:state.theme,model:state.model};
 }
 function apply(s){
   if(!s||typeof s!=='object')return;
   ['nome','obj','esc','d1','d2','h1','h2','h3','zap','mail','reg','link','frase','gen','cv'].forEach(function(k){if(typeof s[k]==='string')F[k].value=s[k].slice(0,F[k].maxLength>0?F[k].maxLength:200)});
   if(s.tipo){for(var i=0;i<F.tipo.options.length;i++)if(F.tipo.options[i].value===s.tipo)F.tipo.value=s.tipo}
   if(typeof s.qr==='boolean')F.qr.checked=s.qr;
-  F.fon.checked=s.fon!==false;
+  F.fon.checked=s.fon!==false;F.eon.checked=s.eon!==false;
   if(/^\s*em busca de (uma )?oportunidades?\.?\s*$/i.test(F.frase.value))F.frase.value='';
   if([].some.call(F.qrt.options,function(o){return o.value===s.qrt}))F.qrt.value=s.qrt;
   if(THEMES.some(function(t){return t.id===s.theme}))state.theme=s.theme;
@@ -3196,7 +3202,7 @@ $('file').onchange=function(){
 $('b-clear').onclick=function(){
   if(!window.confirm('Apagar tudo o que você digitou neste aparelho?'))return;
   ['nome','obj','esc','d1','d2','h1','h2','h3','zap','mail','reg','link','frase','gen','cv'].forEach(function(k){F[k].value=''});['f-cid','f-ddd','f-num'].forEach(function(i){$(i).value=''});window.__cid='';window.__gm=false;window.__uf=false;autoQ=[];tirei=[];state.vm=1;state.hm=1;
-  F.tipo.selectedIndex=0;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=true;F.fon.checked=true;F.qrt.value='zap';state.theme='petroleo';delete $('msg').dataset.touched;
+  F.tipo.selectedIndex=0;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=true;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';state.theme='petroleo';delete $('msg').dataset.touched;
   try{localStorage.removeItem(KEY)}catch(e){}
   syncUI();window.__refresh&&window.__refresh();chips();render();say('Tudo apagado.');
 };
@@ -3603,6 +3609,15 @@ const P=window.PRE;if(P){for(const k in P){const el=$("f-"+k);if(el&&P[k])set(el
   el.addEventListener('input',function(){setTimeout(function(){mostra(el)},0)});
   el.addEventListener('blur',function(){setTimeout(function(){if(atual===el&&document.activeElement!==el)chip.hidden=true},250)})});
  window.addEventListener('keydown',function(e){var el=e.target;if(e.key!=='Enter'||e.isComposing||ids.indexOf(el.id)<0||!el.value)return;e.preventDefault();e.stopImmediatePropagation();confirmar(el)},true);
+})();
+</script>
+<script>
+/* ===== Ligar ou desligar a escolaridade ===== */
+(function(){
+ var on=document.getElementById('f-esc-on'),el=document.getElementById('f-esc');
+ function aplica(){el.hidden=!on.checked;var n=el.nextElementSibling;while(n&&(n.classList.contains('ch')||n.id==='aceitar')){n.hidden=!on.checked;n=n.nextElementSibling}}
+ on.addEventListener('change',function(){aplica();window.__render()});
+ aplica();setTimeout(aplica,800);document.addEventListener('click',function(){setTimeout(aplica,0)});
 })();
 </script>
 </body>

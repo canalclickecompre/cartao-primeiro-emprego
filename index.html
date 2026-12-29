@@ -194,7 +194,7 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 .visor .vlinha button[aria-selected=true]{background:#fff;color:#12263f}
 .visor .vcores button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid #52627e}
 .visor .vcores button[aria-pressed=true]{border:3px solid #fff}
-.visor .vfundo{border:1.5px solid #7CE0E8;border-radius:99px;padding:0 12px;min-height:34px}
+.visor .vfundo{line-height:1.2;border:1.5px solid #7CE0E8;border-radius:14px;padding:2px 10px;min-height:34px}
 .vmenu{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px;background:#fff;color:#12263f;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.6);font-size:13px}
 .vmenu b{width:100%}
 .visor .vmenu .vrelevo,.visor .vmenu .vok{color:#12263f;border:1px solid #c9d5da;border-radius:99px;padding:0 14px}
@@ -244,6 +244,7 @@ input[type]:not(#_),select:not(#_),textarea:not(#_){font-size:16px}
  body.vendo .visor{grid-template-columns:96px minmax(0,1fr) 128px;grid-template-rows:auto minmax(0,1fr) auto}
  .visor>.vtopo{grid-area:1/1;flex-direction:column;gap:4px}
  .visor>.vmenu{left:auto;width:300px}
+ .visor .vtopo .vfundo{width:88px;padding:2px 4px;font-size:13px}
  .visor>.vpalco{grid-area:1/2/-1/3;margin:6px 0}
  .visor>.vcores{grid-area:2/1/-1/2;justify-content:center;gap:6px}
  .visor>.vlado{grid-area:1/3/3/4;justify-content:center;gap:12px}
@@ -317,7 +318,7 @@ body .tab[data-v][aria-selected=true],body .tab[data-hm][aria-selected=true]{bac
 @media (orientation:landscape) and (max-height:520px){
  .visor>.vcores{flex-direction:row;flex-wrap:wrap;align-content:center;gap:10px;padding:0 4px}
  .visor .vcores .swatch{width:34px;height:34px;min-height:34px}
- .visor>.vmenu{top:6px;bottom:6px;align-content:center;overflow:auto;gap:6px 10px;padding:8px 12px}
+ .visor>.vmenu{top:50%;bottom:auto;transform:translateY(-50%);max-height:calc(100% - 12px);overflow:auto;gap:6px 10px;padding:8px 12px}
 }
 
 
@@ -3699,14 +3700,17 @@ try{
  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(t==='button')e.type='button';return e}
  var p=$('h-prev').closest('section,.panel');p.id='previa';
  var abrir=el('button','vercartao','👁 Ver meu cartão'),v=el('div','visor'),topo=el('div','vtopo'),voltar=el('button','','← Voltar'),girar=el('button','','⟳ Girar'),
-     palco=el('div','vpalco'),im=el('img'),aviso=el('div','vaviso'),forma=el('div','vlinha'),modelos=el('div','vlinha'),cores=el('div','vlinha vcores'),enviar=el('button','venviar'),bfundo=el('button','vfundo','🎨 Fundo'),menu=el('div','vmenu'),mf=el('div','ch'),ml=el('div','ch'),mr=el('button','vrelevo'),ok=el('button','vok','Pronto'),angulo=90,cache={},atual=null;
+     palco=el('div','vpalco'),im=el('img'),aviso=el('div','vaviso'),forma=el('div','vlinha'),modelos=el('div','vlinha'),cores=el('div','vlinha vcores'),enviar=el('button','venviar'),bfundo=el('button','vfundo','🎨 Personalizar fundo'),menu=el('div','vmenu'),mf=el('div','ch'),ml=el('div','ch'),mr=el('button','vrelevo'),ok=el('button','vok','Pronto'),angulo=90,cache={},atual=null;
  im.alt='Seu cartão';topo.append(voltar,bfundo,girar);menu.hidden=true;menu.append(el('b','','Fundo'),mf,el('b','vtl','Letra'),ml,mr,ok);palco.append(im);v.append(topo,palco,aviso,forma,modelos,cores,enviar,menu);document.body.append(abrir,v);
  function aba(nome){return [].find.call(document.querySelectorAll('#previa .tab'),function(x){return x.textContent.trim().indexOf(nome)===0})}
  function ehH(){return $('stage').classList.contains('h')}
  function ajusta(){
   var h=ehH(),emPe=innerHeight>innerWidth;girar.style.visibility=h&&emPe?'visible':'hidden';
   if(!atual)return;
-  var W=palco.clientWidth,H=palco.clientHeight,r=atual.r,g=h&&emPe&&angulo!==0;
+  var W=palco.clientWidth,H=palco.clientHeight,r=atual.r,g=h&&emPe&&angulo!==0,livre=false;
+   if(!menu.hidden&&menu.offsetWidth){var a=palco.getBoundingClientRect(),m=menu.getBoundingClientRect();livre=true;
+    if(emPe)H=Math.max(80,Math.min(H,m.top-a.top-8));else W=Math.max(80,Math.min(W,m.left-a.left-8))}
+   im.style.left=livre?W/2+'px':'';im.style.top=livre?H/2+'px':'';
   var w=g?Math.min(H,W*r):Math.min(W,H*r);
   im.style.width=w+'px';im.style.height=w/r+'px';im.style.transform='translate(-50%,-50%)'+(g?' rotate('+angulo+'deg)':'');
  }
@@ -3750,8 +3754,8 @@ try{
  }
  /* refaz as imagens quando abre ou muda cor/modelo */
  function renova(){cache={};atualiza();setTimeout(function(){cache={};atualiza()},500)}
- bfundo.onclick=function(){menu.hidden=!menu.hidden};ok.onclick=function(){menu.hidden=true};
-  mr.onclick=function(){$('f-relevo').click();renova()};palco.addEventListener('click',function(e){if(!menu.hidden){menu.hidden=true;e.stopImmediatePropagation()}},true);
+ bfundo.onclick=function(){menu.hidden=!menu.hidden;ajusta()};ok.onclick=function(){menu.hidden=true;ajusta()};
+  mr.onclick=function(){$('f-relevo').click();renova()};palco.addEventListener('click',function(e){if(!menu.hidden){menu.hidden=true;ajusta();e.stopImmediatePropagation()}},true);
   function fecha(){menu.hidden=true;document.body.classList.remove('vendo')}
  var virado=false,auto=false;
  function orienta(){var p=innerWidth>innerHeight;if(p===virado)return;virado=p;

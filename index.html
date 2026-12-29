@@ -159,11 +159,11 @@ section .barra .tab{flex:1 1 0;padding:9px 0}
  .topo{position:static;flex:none;border-bottom:1px solid #dde5e8}
  .rolagem{flex:1;min-height:0;overflow-y:auto;margin:0 -14px 0 -4px;padding:10px 14px 8px 4px;scrollbar-width:thin}
 }
-input#f-frase-on,input#f-esc-on{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:99px;background:#b8c4ca;position:relative;cursor:pointer;transition:background .2s}
-input#f-frase-on::after,input#f-esc-on::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
-input#f-frase-on:checked,input#f-esc-on:checked{background:#0f6b73}
-input#f-frase-on:checked::after,input#f-esc-on:checked::after{left:23px}
-input#f-frase-on:focus-visible,input#f-esc-on:focus-visible{outline:3px solid #7CC4CB;outline-offset:2px}
+input#f-frase-on,input#f-esc-on,input#v-relevo{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:99px;background:#b8c4ca;position:relative;cursor:pointer;transition:background .2s}
+input#f-frase-on::after,input#f-esc-on::after,input#v-relevo::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+input#f-frase-on:checked,input#f-esc-on:checked,input#v-relevo:checked{background:#0f6b73}
+input#f-frase-on:checked::after,input#f-esc-on:checked::after,input#v-relevo:checked::after{left:23px}
+input#f-frase-on:focus-visible,input#f-esc-on:focus-visible,input#v-relevo:focus-visible{outline:3px solid #7CC4CB;outline-offset:2px}
 .check:has(#f-frase-on),.check:has(#f-esc-on){align-items:center}
 #erros{background:#fdecec;border:2px solid #c62828;color:#a31515;border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:13px;font-weight:600}
 #erros button{all:unset;display:block;cursor:pointer;text-decoration:underline}
@@ -197,7 +197,8 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 .visor .vfundo{line-height:1.2;border:1.5px solid #7CE0E8;border-radius:14px;padding:2px 10px;min-height:34px}
 .vmenu{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px;background:#fff;color:#12263f;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.6);font-size:13px}
 .vmenu b{width:100%}
-.visor .vmenu .vrelevo,.visor .vmenu .vok{color:#12263f;border:1px solid #c9d5da;border-radius:99px;padding:0 14px}
+.vmenu .vrelevo{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:600;cursor:pointer}
+.visor .vmenu .vok{border:0;border-radius:99px;padding:0 14px}
 .visor .vmenu .vok{margin-left:auto;background:#0f6b73;color:#fff}
 .visor.cheio>.vmenu{display:none}
 .visor .venviar{margin:6px 14px 10px;min-height:52px;border-radius:14px;background:#25a85a;font-size:17px;font-weight:800}
@@ -3700,8 +3701,8 @@ try{
  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(t==='button')e.type='button';return e}
  var p=$('h-prev').closest('section,.panel');p.id='previa';
  var abrir=el('button','vercartao','👁 Ver meu cartão'),v=el('div','visor'),topo=el('div','vtopo'),voltar=el('button','','← Voltar'),girar=el('button','','⟳ Girar'),
-     palco=el('div','vpalco'),im=el('img'),aviso=el('div','vaviso'),forma=el('div','vlinha'),modelos=el('div','vlinha'),cores=el('div','vlinha vcores'),enviar=el('button','venviar'),bfundo=el('button','vfundo','🎨 Personalizar fundo'),menu=el('div','vmenu'),mf=el('div','ch'),ml=el('div','ch'),mr=el('button','vrelevo'),ok=el('button','vok','Pronto'),angulo=90,cache={},atual=null;
- im.alt='Seu cartão';topo.append(voltar,bfundo,girar);menu.hidden=true;menu.append(el('b','','Fundo'),mf,el('b','vtl','Letra'),ml,mr,ok);palco.append(im);v.append(topo,palco,aviso,forma,modelos,cores,enviar,menu);document.body.append(abrir,v);
+     palco=el('div','vpalco'),im=el('img'),aviso=el('div','vaviso'),forma=el('div','vlinha'),modelos=el('div','vlinha'),cores=el('div','vlinha vcores'),enviar=el('button','venviar'),bfundo=el('button','vfundo','🎨 Personalizar fundo'),menu=el('div','vmenu'),mf=el('div','ch'),ml=el('div','ch'),mr=el('label','vrelevo'),vr=el('input'),ok=el('button','vok','Pronto'),angulo=90,cache={},atual=null;
+ im.alt='Seu cartão';topo.append(voltar,bfundo,girar);menu.hidden=true;vr.type='checkbox';vr.id='v-relevo';vr.setAttribute('role','switch');mr.append(vr,el('span','','Relevo'));menu.append(el('b','','Fundo'),mf,el('b','vtl','Letra'),ml,mr,ok);palco.append(im);v.append(topo,palco,aviso,forma,modelos,cores,enviar,menu);document.body.append(abrir,v);
  function aba(nome){return [].find.call(document.querySelectorAll('#previa .tab'),function(x){return x.textContent.trim().indexOf(nome)===0})}
  function ehH(){return $('stage').classList.contains('h')}
  function ajusta(){
@@ -3745,7 +3746,7 @@ try{
   copia($('swatches').children,cores,renova);
    copia($('fundos').children,mf,renova);copia($('letras').children,ml,renova);
    ml.hidden=menu.querySelector('.vtl').hidden=$('letras').hidden;
-   mr.textContent=$('f-relevo').checked?'Relevo: ligado':'Relevo: desligado';mr.setAttribute('aria-pressed',$('f-relevo').checked);
+   vr.checked=$('f-relevo').checked;
   var exemplo=!$('chip').hidden,falta=$('b-dl').disabled;
   var semFrase=$('f-frase-on').checked&&!$('f-frase').value.trim();
   aviso.textContent=exemplo?'Este é um exemplo. Preencha seus dados.':falta?$('status').textContent:semFrase?'Escolha uma frase ou escreva a sua.':!$('f-disp1').value?'Recomendado: informe a disponibilidade para começar. O recrutador já sabe de início quando você pode assumir a vaga.':'';
@@ -3755,7 +3756,7 @@ try{
  /* refaz as imagens quando abre ou muda cor/modelo */
  function renova(){cache={};atualiza();setTimeout(function(){cache={};atualiza()},500)}
  bfundo.onclick=function(){menu.hidden=!menu.hidden;ajusta()};ok.onclick=function(){menu.hidden=true;ajusta()};
-  mr.onclick=function(){$('f-relevo').click();renova()};palco.addEventListener('click',function(e){if(!menu.hidden){menu.hidden=true;ajusta();e.stopImmediatePropagation()}},true);
+  vr.onchange=function(){$('f-relevo').click();renova()};palco.addEventListener('click',function(e){if(!menu.hidden){menu.hidden=true;ajusta();e.stopImmediatePropagation()}},true);
   function fecha(){menu.hidden=true;document.body.classList.remove('vendo')}
  var virado=false,auto=false;
  function orienta(){var p=innerWidth>innerHeight;if(p===virado)return;virado=p;

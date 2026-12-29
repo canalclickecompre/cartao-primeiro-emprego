@@ -3387,7 +3387,16 @@ const P=window.PRE;if(P){for(const k in P){const el=$("f-"+k);if(el&&P[k])set(el
  var p=document.querySelector('.passos'),n=document.querySelector('.nav'),tp=document.createElement('div');tp.className='topo';p.before(tp);tp.append(p,n);
  var rl=document.createElement('div');rl.className='rolagem';while(tp.nextSibling)rl.appendChild(tp.nextSibling);tp.after(rl);
  /* completar dentro do proprio campo */
- function completa(el,lista){el.setAttribute('autocomplete','off');el.addEventListener('input',function(e){if(!e.inputType||e.inputType.indexOf('insert')!==0||el.selectionStart!==el.value.length)return;var t=el.value;if(t.length<2)return;var r=lista(t);if(r&&r.length>t.length){el.value=t+r.slice(t.length);el.setSelectionRange(t.length,el.value.length);el.dispatchEvent(new Event('input'))}})}
+ function completa(el,lista){el.setAttribute('autocomplete','off');el.addEventListener('input',function(e){if(!e.inputType||e.inputType.indexOf('insert')!==0||el.selectionStart!==el.value.length)return;var t=el.value;if(t.length<2)return;var r=lista(t);if(r&&r.length>t.length){el.value=t+r.slice(t.length);el.setSelectionRange(t.length,el.value.length);el.dispatchEvent(new Event('input'))}});
+  el.addEventListener('keydown',function(e){
+   if(e.key!=='Enter'||e.isComposing||el.selectionStart===el.selectionEnd)return;
+   if(el.selectionEnd!==el.value.length)return;
+   e.preventDefault();
+   el.setSelectionRange(el.value.length,el.value.length);
+   el.dispatchEvent(new Event('change',{bubbles:true}));
+   var campos=[].filter.call(document.querySelectorAll('.rolagem input,.rolagem select,.rolagem textarea'),function(c){return !c.disabled&&!c.hidden&&c.type!=='hidden'&&c.getClientRects().length>0});
+   var prox=campos[campos.indexOf(el)+1];if(prox)prox.focus();else el.blur();
+  });}
  function no(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
  function de(a){return function(t){return a.filter(function(x){return no(x).indexOf(no(t))===0})[0]}}
  completa($('f-reg'),de(['Centro e proximidades','Toda a cidade','Região central','Região Sul','Região Norte','Região Leste','Região Oeste']));

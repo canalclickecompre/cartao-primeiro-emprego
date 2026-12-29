@@ -200,6 +200,11 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 .vmenu .vrelevo{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:600;cursor:pointer}
 .visor .vmenu .ch:first-child{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:0;padding:3px 0}
 .visor .vmenu .ch+.ch{gap:6px;padding:3px 0}
+.visor .vmenu .ch button{width:31px;height:31px;min-height:31px}
+.vmenu .vrelevo{margin-left:10px}
+.vmenu input#v-relevo{width:52px;height:30px}
+.vmenu input#v-relevo::after{width:24px;height:24px}
+.vmenu input#v-relevo:checked::after{left:25px}
 .visor .vmenu .vok{border:0;border-radius:99px;padding:0 14px}
 .visor .vmenu .vok{margin-left:auto;background:#0f6b73;color:#fff}
 .visor.cheio>.vmenu{display:none}
@@ -246,7 +251,7 @@ input[type]:not(#_),select:not(#_),textarea:not(#_){font-size:16px}
 @media(orientation:landscape) and (max-height:600px){
  body.vendo .visor{grid-template-columns:96px minmax(0,1fr) 128px;grid-template-rows:auto minmax(0,1fr) auto}
  .visor>.vtopo{grid-area:1/1;flex-direction:column;gap:4px}
- .visor>.vmenu{left:auto;width:320px}
+ .visor>.vmenu{left:auto;width:336px}
  .visor .vtopo .vfundo{width:88px;padding:2px 4px;font-size:13px}
  .visor>.vpalco{grid-area:1/2/-1/3;margin:6px 0}
  .visor>.vcores{grid-area:2/1/-1/2;justify-content:center;gap:6px}

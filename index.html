@@ -3628,12 +3628,8 @@ const P=window.PRE;if(P){for(const k in P){const el=$("f-"+k);if(el&&P[k])set(el
 #swatches{padding:4px 6px}
 .visor .swatch[aria-pressed=true]{box-shadow:0 0 0 2px #0d1626,0 0 0 5px #fff!important}
 .visor .swatch[aria-pressed=false]{opacity:.7;transform:scale(.86)}
-/* formatos: botão cheio. modelos: contorno e ✓ */
-body .tab[data-v],body .tab[data-hm]{background:transparent!important;border:1.5px dashed #9fb0ba!important;color:var(--navy)!important}
-body .tab[data-v][aria-selected=true],body .tab[data-hm][aria-selected=true]{background:#FFF1C2!important;border:3px solid #D99A00!important;color:#12263f!important}
-body .tab[data-v][aria-selected=true]::before,body .tab[data-hm][aria-selected=true]::before{content:'✓ '}
-body .visor .tab[data-v],body .visor .tab[data-hm]{white-space:nowrap;height:auto;min-height:82px!important}
-body .visor .tab[data-v]:not([aria-selected=true]),body .visor .tab[data-hm]:not([aria-selected=true]){color:#fff!important;border-color:#6b7c99!important}
+/* modelo escolhido: muda SOMENTE as cores; tamanho e formato ficam como antes */
+body .tab[data-v][aria-selected=true],body .tab[data-hm][aria-selected=true]{background:#FFF1C2!important;border-color:#D99A00!important;color:#12263f!important}
 </style>
 </body>
 </html>

@@ -3206,12 +3206,22 @@ function baixarAtual(){toBlob(state.model).then(function(b){saveBlob(b,fname(sta
 function listaModelos(){return [['v','#vms [data-v]','v'],['h','#hms [data-hm]','hm']].reduce(function(l,f){return l.concat([].map.call(document.querySelectorAll(f[1]),function(b){return [f[0],+b.dataset[f[2]]]}))},[])}
 function quantos(f){return listaModelos().filter(function(m){return m[0]===f}).length}
 window.__total=function(){return listaModelos().length};
-/* COMANDOS: cada botão de baixar ou enviar é definido só aqui. filtro: 'v', 'h', '' (todos) ou nenhum (um cartão) */
-var COMANDOS={'b-dl':{faz:baixarAtual},'b-dlv':{filtro:'v',texto:'Baixar em pé'},'b-dlh':{filtro:'h',texto:'Baixar deitados'},'b-dl2':{filtro:'',texto:'Baixar todos'},'b-share':{faz:enviarCartao}};
+/* COMANDOS: cada botão de ação (baixar, enviar, mensagem e dados) é ligado só aqui. confere: abre a conferência antes. filtro: 'v', 'h', '' (todos) ou nenhum (um cartão) */
+var COMANDOS={
+  'b-dl':{faz:baixarAtual,confere:true},
+  'b-dlv':{filtro:'v',texto:'Baixar em pé',confere:true},
+  'b-dlh':{filtro:'h',texto:'Baixar deitados',confere:true},
+  'b-dl2':{filtro:'',texto:'Baixar todos',confere:true},
+  'b-share':{faz:enviarCartao,confere:true},
+  'b-copy':{faz:copiarMensagem},
+  'b-wa':{faz:abrirWhatsApp},
+  'b-save':{faz:salvarDados},
+  'b-load':{faz:carregarDados},
+  'b-clear':{faz:limparTudo}};
 function escolhidos(f){return listaModelos().filter(function(m){return !f||m[0]===f})}
 Object.keys(COMANDOS).forEach(function(id){var c=COMANDOS[id],n=0;
   if(c.filtro!==undefined){n=escolhidos(c.filtro).length;$(id).textContent='⬇ '+c.texto+' ('+n+' cartões)';c.faz=function(){baixarVarios(c.filtro)}}
-  $(id).onclick=function(){if(window.__confirma)window.__confirma(c.faz,n);else c.faz()}});
+  $(id).onclick=function(){if(c.confere&&window.__confirma)window.__confirma(c.faz,n);else c.faz()}});
 function baixarVarios(filtro){
   var av=state.vm,ah=state.hm,fila=escolhidos(filtro),i=0;
   (function prox(){
@@ -3232,11 +3242,11 @@ function enviarCartao(){
     saveBlob(b,fname(state.model));say('Seu aparelho não permite compartilhar direto. A imagem foi baixada.');
   }).catch(function(e){if(e&&e.name!=='AbortError')say('Não foi possível compartilhar. Baixe a imagem e envie pelo WhatsApp.',true)});
 };
-$('b-copy').onclick=function(){
+function copiarMensagem(){
   var t=$('msg');
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){say('Mensagem copiada.')},function(){t.select();try{document.execCommand('copy');say('Mensagem copiada.')}catch(e){say('Selecione o texto e copie manualmente.',true)}});
 };
-$('b-wa').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent($('msg').value),'_blank','noopener')};
+function abrirWhatsApp(){window.open('https://wa.me/?text='+encodeURIComponent($('msg').value),'_blank','noopener')}
 
 /* ---------- Salvar / carregar ---------- */
 function snapshot(){
@@ -3258,14 +3268,14 @@ function apply(s){
   syncUI();window.__refresh&&window.__refresh();
 }
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(snapshot()))}catch(e){registra(e)}}
-$('b-save').onclick=function(){saveBlob(new Blob([JSON.stringify(snapshot(),null,1)],{type:'application/json'}),'meus-dados-cartao.json');say('Dados salvos no arquivo. Guarde-o para editar o cartão depois.')};
-$('b-load').onclick=function(){$('file').click()};
+function salvarDados(){saveBlob(new Blob([JSON.stringify(snapshot(),null,1)],{type:'application/json'}),'meus-dados-cartao.json');say('Dados salvos no arquivo. Guarde-o para editar o cartão depois.')};
+function carregarDados(){$('file').click()}
 $('file').onchange=function(){
   var f=this.files[0];if(!f)return;var r=new FileReader();
   r.onload=function(){try{apply(JSON.parse(r.result));render();say('Dados carregados.')}catch(e){say('Arquivo inválido.',true)}};
   r.readAsText(f);this.value='';
 };
-$('b-clear').onclick=function(){
+function limparTudo(){
   if(!window.confirm('Apagar tudo o que você digitou neste aparelho?'))return;
   ['nome','obj','esc','d1','d2','h1','h2','h3','zap','mail','reg','link','frase','gen','cv'].forEach(function(k){F[k].value=''});['f-cid','f-ddd','f-num'].forEach(function(i){$(i).value=''});window.__cid='';window.__gm=false;window.__uf=false;autoQ=[];tirei=[];state.vm=1;state.hm=1;
   F.tipo.selectedIndex=0;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=true;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';state.theme='petroleo';delete $('msg').dataset.touched;

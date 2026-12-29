@@ -60,8 +60,8 @@ input:focus,select:focus,button:focus-visible,.swatch:focus-visible{outline:3px 
 .hint{font-size:12px;color:var(--muted);margin-top:4px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:420px){.row2{grid-template-columns:1fr}}
-.perso{margin-top:12px}
-.perso summary{cursor:pointer;font-weight:700;padding:8px 0}
+.fundobar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px;font-size:13px;font-weight:700}
+.fundobar .check{margin:0 0 0 auto}
 .swatches{display:flex;gap:10px;flex-wrap:wrap}
 .swatch{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
 .swatch[aria-pressed=true]{box-shadow:0 0 0 3px var(--navy)}
@@ -144,6 +144,9 @@ section .barra .tab{font-size:14px;padding:9px 18px;flex:none}
 .ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .ch button{border:1px solid #0f6b73;background:#fff;color:#0f6b73;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;cursor:pointer}
 .ch button.on{background:#0f6b73;color:#fff}
+.fundobar .ch{margin:0;gap:9px;padding:3px}
+.fundobar .ch button{width:28px;height:28px;padding:0;border-color:#8a97a8;color:#12263f;font:900 15px/1 system-ui,sans-serif}
+.fundobar .ch button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #12263f}
 .fl{max-height:210px;overflow:auto}.fl button{width:100%;text-align:left;border-radius:10px}
 
 /* ----- ajuste 3 ----- */
@@ -443,16 +446,11 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
   </div>
   <div class="tabs" id="hms" role="group" aria-label="Modelo horizontal" hidden><button type="button" class="tab" data-hm="1">Modelo 1</button><button type="button" class="tab" data-hm="2">Modelo 2</button><button type="button" class="tab" data-hm="3">Modelo 3</button><button type="button" class="tab" data-hm="4">Modelo 4</button><button type="button" class="tab" data-hm="5">Modelo 5</button><button type="button" class="tab" data-hm="6">Modelo 6</button></div>
   <div class="tabs" id="vms" role="group" aria-label="Modelo vertical"><button type="button" class="tab" data-v="1">Modelo 1</button><button type="button" class="tab" data-v="2">Modelo 2</button><button type="button" class="tab" data-v="3">Modelo 3</button></div>
+  <div class="fundobar"><span>Fundo</span><div class="ch" id="fundos" role="group" aria-label="Cor do fundo"></div><label class="check"><input type="checkbox" id="f-relevo"> <span>Relevo</span></label></div>
   <div class="stage" id="stage">
     <span class="chip" id="chip">Exemplo · preencha seus dados</span>
     <canvas id="cv" width="1920" height="1080" role="img" aria-label="Pré-visualização do cartão digital"></canvas>
   </div>
-
-  <details class="perso">
-    <summary>Personalizar fundo e relevo</summary>
-    <div class="ch" id="fundos" role="group" aria-label="Cor do fundo"></div>
-    <label class="check"><input type="checkbox" id="f-relevo"> <span>Relevo no nome, no tipo e na vaga</span></label>
-  </details>
 
   <div class="actions">
     <button class="btn share wide" id="b-share" hidden disabled>📤 Enviar o cartão com a mensagem (WhatsApp e redes)</button>
@@ -527,7 +525,7 @@ var APP={erros:[],
   estado:{hm:1,vm:1,model:'v',theme:'petroleo',fundo:'branco',relevo:false,problemas:[],autoQ:[],tirei:[],timer:null,podeEnviar:false},
   acoes:{},
   listas:{
-    fundos:[{id:'branco',nome:'Branco',cor:'#FFFFFF'},{id:'marfim',nome:'Marfim',cor:'#FBF7EF'},{id:'gelo',nome:'Gelo azulado',cor:'#F2F6FB'},{id:'perola',nome:'Cinza pérola',cor:'#F3F3F1'},{id:'areia',nome:'Areia suave',cor:'#F7F1E8'}],
+    fundos:[{id:'branco',nome:'Branco',cor:'#FFFFFF'},{id:'marfim',nome:'Marfim',cor:'#FBF7EF'},{id:'gelo',nome:'Gelo azulado',cor:'#F2F6FB'},{id:'perola',nome:'Cinza pérola',cor:'#F3F3F1'},{id:'lavanda',nome:'Lavanda fosca',cor:'#969DBA',tinta:'#0A1A38'},{id:'azul',nome:'Azul fosco',cor:'#558EBB',tinta:'#06142B'},{id:'ardosia',nome:'Ardósia fosca',cor:'#61727E',tinta:'#FFFFFF'},{id:'terracota',nome:'Terracota fosca',cor:'#AD6C5E',tinta:'#FFFFFF'}],
     temas:[
  {id:'petroleo',nome:'Azul-petróleo',navy:'#0E2A50',acc:'#0F7C86',light:'#BFE3E3',pill:'#E4F0F3',txt:'#0E2A50'},
  {id:'royal',nome:'Azul royal',navy:'#0B2A6F',acc:'#1F63D6',light:'#BCD3F7',pill:'#E8F0FD',txt:'#0B2A6F'},
@@ -2928,7 +2926,7 @@ function qrTarget(d){
 
 /* MEDIDAS DO DESENHO (em pixels do cartão): mude posições e tamanhos principais aqui */
 var MED={
-  relevo:{forte:.018,leve:.011,sombra:'rgba(14,42,80,.30)'},
+  relevo:{forte:.055,leve:.05,sombra:'rgba(0,0,0,.38)'},
   deitado:{larg:1920,alt:1080,meio:960,canto:[345,212],topoY:178,nomeY:{1:378,2:478,3:655},subY:{1:495,2:312,3:495},qualY:{1:655,2:655,3:378},
     agradece:{y:1018,tam:41},
     base:{x0:100,xQR:1612,xFim:1820,xLinhaQR:1850,linhaY:770,divY:794,divAlt:150,iconeY:819,textoY:903,qr:[1642,792,180]}},
@@ -2971,13 +2969,23 @@ function wrap(text,maxW,maxLines,size,min,w,it){
   return {lines:lines,size:s};
 }
 
-function fundo(){return (APP.listas.fundos.filter(function(f){return f.id===APP.estado.fundo})[0]||APP.listas.fundos[0]).cor}
+function fundoAtual(){return APP.listas.fundos.filter(function(f){return f.id===APP.estado.fundo})[0]||APP.listas.fundos[0]}
+function fundo(){return fundoAtual().cor}
+/* fundo com "tinta": textos e linhas usam essa cor para continuar legíveis; cantos e QR seguem a cor do cartão */
+function cores(t){var c=fundoAtual().tinta;if(!c)return t;var clara=c==='#FFFFFF';
+  return Object.assign({},t,{navy:c,acc:c,txt:c,light:clara?'rgba(255,255,255,.45)':'rgba(6,20,43,.35)',pill:clara?'rgba(0,0,0,.16)':'rgba(255,255,255,.30)',base:t})}
+function mistura(a,b,p){var n=function(c,i){return parseInt(c.substr(1+i*2,2),16)};return 'rgb('+[0,1,2].map(function(i){return Math.round(n(a,i)*(1-p)+n(b,i)*p)}).join(',')+')'}
 function text(t,x,y,w,s,color,align,it,rel){
   if(APP.estado.ph&&typeof t==='string'&&t.length>3&&APP.listas.textosExemplo.some(function(e){return e.indexOf(t)>=0})){w='400';color='#D32F2F'}ctx.font=font(w,s,it);ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.textBaseline='middle';
-  var k=rel&&APP.estado.relevo?Math.max(1,s*MED.relevo[rel]):0;
-  if(k){ctx.fillText(t,x,y);ctx.fillStyle='#fff';ctx.fillText(t,x-k*.8,y-k*.8);ctx.fillStyle=color;ctx.shadowColor=MED.relevo.sombra;ctx.shadowOffsetX=ctx.shadowOffsetY=ctx.shadowBlur=k}
-  ctx.fillText(t,x,y);
-  if(k){ctx.shadowColor='transparent';ctx.shadowOffsetX=ctx.shadowOffsetY=ctx.shadowBlur=0}}
+  var k=rel&&APP.estado.relevo?Math.max(2,Math.round(s*MED.relevo[rel])):0;
+  if(!k){ctx.fillText(t,x,y);return}
+  /* relevo: sombra projetada, lateral em camadas, fio de luz e face em degradê */
+  var clara=color==='#FFFFFF',lado=mistura(color,'#000000',clara?.5:.45);
+  ctx.save();ctx.fillStyle=lado;ctx.shadowColor=MED.relevo.sombra;ctx.shadowOffsetX=ctx.shadowOffsetY=k;ctx.shadowBlur=k*1.6;ctx.fillText(t,x+k*.6,y+k);ctx.restore();
+  ctx.fillStyle=lado;for(var i=k;i>0;i--)ctx.fillText(t,x+i*.6,y+i);
+  if(!clara){ctx.fillStyle='rgba(255,255,255,.95)';ctx.fillText(t,x-k*.25,y-k*.25)}
+  var g=ctx.createLinearGradient(0,y-s*.4,0,y+s*.4);g.addColorStop(0,clara?'#FFFFFF':mistura(color,'#FFFFFF',.34));g.addColorStop(1,clara?'#DDE3E8':color);
+  ctx.fillStyle=g;ctx.fillText(t,x,y)}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function corner(a,b,t){
   function shape(a,b,c){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(a,0);ctx.quadraticCurveTo(a*.34,b*.30,0,b);ctx.closePath();ctx.fillStyle=c;ctx.fill()}
@@ -3008,8 +3016,8 @@ function drawQR(url,x,y,size,t,caption,capSize){
   var n=qr.getModuleCount(),pad=Math.max(10,size*.07),cell=Math.floor((size-2*pad)/n);
   if(cell<2)cell=2; var qs=cell*n,box=qs+2*pad;
   var bx=x+(size-box)/2,by=y+(size-box)/2;
-  rr(bx,by,box,box,12);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=t.light;ctx.stroke();
-  ctx.fillStyle=t.navy;
+  rr(bx,by,box,box,12);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=(t.base||t).light;ctx.stroke();
+  ctx.fillStyle=(t.base||t).navy;
   ctx.beginPath();for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))ctx.rect(bx+pad+c*cell,by+pad+r*cell,cell,cell);ctx.fill();
   if(caption)text(caption,x+size/2,by+box+capSize*1.1,'600',capSize,t.acc,'center');
   var c=size*.22;if(window.QRIMG&&QRIMG[qrKey(url)]){ctx.fillStyle='#fff';ctx.fillRect(x+size/2-c*.6,y+size/2-c*.6,c*1.2,c*1.2);img(qrKey(url),x+size/2,y+size/2,c/2)}
@@ -3094,7 +3102,7 @@ function drawNovo(d,t,qrUrl,qrCap){
 function drawH(d,t,qrUrl,qrCap){
   var W=MED.deitado.larg,H=MED.deitado.alt;cv.width=W;cv.height=H;
   ctx.fillStyle=fundo();ctx.fillRect(0,0,W,H);
-  corners(W,H,MED.deitado.canto[0],MED.deitado.canto[1],t);
+  corners(W,H,MED.deitado.canto[0],MED.deitado.canto[1],t.base||t);
   if(APP.estado.hm>3){drawNovo(d,t,qrUrl,qrCap);return}
   // topo
   if(d.frase!==null){
@@ -3141,7 +3149,7 @@ function drawH(d,t,qrUrl,qrCap){
 function drawV(d,t,qrUrl,qrCap){
   var W=MED.emPe.larg,H=MED.emPe.alt;cv.width=W;cv.height=H;
   ctx.fillStyle=fundo();ctx.fillRect(0,0,W,H);
-  corners(W,H,MED.emPe.canto[0],MED.emPe.canto[1],t);
+  corners(W,H,MED.emPe.canto[0],MED.emPe.canto[1],t.base||t);
   var B={};
   function bloco(k,h,f){B[k]={h:h,f:f}}
   function linhas(k,v,max,size,min,w,color,it,lh){var o=wrap(v,max,2,size,min,w,it);if(k==='nome')nomeLinhas=o.lines.length;bloco(k,o.lines.length*o.size*lh,function(y){o.lines.forEach(function(l,i){text(l,540,y+o.size*lh*(i+.5),w,o.size,color,'center',it,k==='obj'?'leve':k==='frase'?null:'forte')})})}
@@ -3208,9 +3216,9 @@ function drawV(d,t,qrUrl,qrCap){
 
 function personalizar(){
   var cx=$('fundos');
-  if(!cx.children.length){APP.listas.fundos.forEach(function(f){var b=document.createElement('button');b.type='button';b.dataset.fundo=f.id;b.textContent=f.nome;b.onclick=function(){APP.estado.fundo=f.id;render()};cx.appendChild(b)});
+  if(!cx.children.length){APP.listas.fundos.forEach(function(f){var b=document.createElement('button');b.type='button';b.dataset.fundo=f.id;b.title=f.nome;b.setAttribute('aria-label',f.nome);b.style.background=f.cor;if(f.tinta==='#FFFFFF')b.style.color='#fff';b.onclick=function(){APP.estado.fundo=f.id;render()};cx.appendChild(b)});
     $('f-relevo').onchange=function(){APP.estado.relevo=this.checked;render()}}
-  [].forEach.call(cx.children,function(b){var on=b.dataset.fundo===APP.estado.fundo;b.className=on?'on':'';b.setAttribute('aria-pressed',on)});
+  [].forEach.call(cx.children,function(b){var on=b.dataset.fundo===APP.estado.fundo;b.className=on?'on':'';b.textContent=on?'✓':'';b.setAttribute('aria-pressed',on)});
   $('f-relevo').checked=APP.estado.relevo;
 }
 function render(){
@@ -3246,7 +3254,7 @@ function render(){
   $('hms').hidden=APP.estado.model!=='h';
   [].forEach.call($('hms').children,function(b){b.setAttribute('aria-selected',+b.dataset.hm===APP.estado.hm?'true':'false')});
   [].forEach.call($('vms').children,function(b){b.setAttribute('aria-selected',+b.dataset.v===APP.estado.vm?'true':'false')});
-  var t=theme();
+  var t=cores(theme());
   (APP.estado.model==='h'?drawH:drawV)(data,t,url,cap);
   $('stage').className='stage '+APP.estado.model;
   $('chip').hidden=!sample;
@@ -3364,10 +3372,13 @@ function baixarVarios(filtro){
 };
 
 try{APP.estado.podeEnviar=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.png',{type:'image/png'})]}))}catch(e){registra(e)}
-$('b-share').hidden=!APP.estado.podeEnviar;
-$('shareHint').textContent=APP.estado.podeEnviar?'Toque em “Enviar o cartão” e escolha o WhatsApp: a imagem e a mensagem seguem juntas.':'Este aparelho não envia a imagem direto. Baixe o cartão e anexe no WhatsApp pelo clipe (ou pelo botão +), depois cole a mensagem.';
+var PC=window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+$('b-share').hidden=!PC&&!APP.estado.podeEnviar;
+if(PC)$('b-share').textContent='📤 Enviar pelo WhatsApp Web';
+$('shareHint').textContent=PC?'O WhatsApp Web abre com a mensagem. Escolha a conversa e cole o cartão com Ctrl+V (no Mac, Cmd+V).':APP.estado.podeEnviar?'Toque em “Enviar o cartão” e escolha o WhatsApp: a imagem e a mensagem seguem juntas.':'Este aparelho não envia a imagem direto. Baixe o cartão e anexe no WhatsApp pelo clipe (ou pelo botão +), depois cole a mensagem.';
 function enviarCartao(){
   if(APP.estado.problemas.length){say(APP.estado.problemas[0],true);return}
+  if(PC){enviarWeb();return}
   toBlob(APP.estado.model).then(function(b){
     var f=new File([b],fname(APP.estado.model),{type:'image/png'});
     if(navigator.canShare({files:[f]}))return navigator.share({files:[f],text:$('msg').value}).then(function(){say('Compartilhado!')});
@@ -3378,7 +3389,14 @@ function copiarMensagem(){
   var t=$('msg');
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){say('Mensagem copiada.')},function(){t.select();try{document.execCommand('copy');say('Mensagem copiada.')}catch(e){say('Selecione o texto e copie manualmente.',true)}});
 };
-function abrirWhatsApp(){window.open('https://wa.me/?text='+encodeURIComponent($('msg').value),'_blank','noopener')}
+function abrirWhatsApp(){window.open((PC?'https://web.whatsapp.com/send?text=':'https://wa.me/?text=')+encodeURIComponent($('msg').value),'_blank','noopener')}
+/* computador: o link não anexa imagem, então o cartão vai para a área de transferência (ou é baixado) */
+function enviarWeb(){
+  var nome=fname(APP.estado.model),img=toBlob(APP.estado.model),copia;
+  try{copia=navigator.clipboard.write([new ClipboardItem({'image/png':img})])}catch(e){copia=Promise.reject(e)}
+  abrirWhatsApp();
+  copia.then(function(){say('Cartão copiado. No WhatsApp Web, escolha a conversa e cole com Ctrl+V.')},function(){img.then(function(b){saveBlob(b,nome);say('Cartão baixado. No WhatsApp Web, escolha a conversa e anexe o arquivo pelo botão +.')})});
+}
 
 /* ---------- Salvar / carregar ---------- */
 function snapshot(){

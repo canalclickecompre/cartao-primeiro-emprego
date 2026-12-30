@@ -205,7 +205,7 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 .vmenu .vrelevo{margin-left:4px}
 .acab{display:flex;flex-wrap:wrap;gap:6px 14px}
 .acab .chave{display:flex;align-items:center;gap:7px;min-height:32px;font-weight:600;cursor:pointer}
-#sugestoes{margin:0 0 8px}
+#sugestoes{margin:8px 0}
 #sugestoes p{margin:0 0 6px;font-size:13px;font-weight:700}
 #sugestoes div{display:grid;grid-template-columns:repeat(3,minmax(0,96px));gap:8px}
 #sugestoes button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;border:2px solid #d5dde3;border-radius:10px;background:#fff;color:#12263f;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer}
@@ -403,6 +403,7 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
     <option>Estágio</option>
     <option>Nova Oportunidade</option>
   </select>
+  <div id="sugestoes" role="group" aria-labelledby="sug-t" hidden><p id="sug-t">★ Sugestões para o primeiro emprego (modelo 5)</p><div></div></div>
 
   <label for="f-frase">Frase do cartão <span class="opt">(escolha ou escreva)</span></label>
   <label class="check" style="margin:0 0 8px"><input type="checkbox" role="switch" id="f-frase-on" checked> <span>Mostrar uma frase no cartão</span></label>
@@ -474,7 +475,6 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
     <button class="tab" role="tab" id="tab-v" aria-selected="true" data-m="v">Vertical<br><small>celular em pé e WhatsApp</small></button>
     <button class="tab" role="tab" id="tab-h" aria-selected="false" data-m="h">Horizontal<br><small>status, posts e e-mail</small></button>
   </div>
-  <div id="sugestoes" role="group" aria-labelledby="sug-t" hidden><p id="sug-t">★ Sugestões para o primeiro emprego (modelo 5)</p><div></div></div>
   <div class="tabs" id="hms" role="group" aria-label="Modelo horizontal" hidden><button type="button" class="tab" data-hm="1">Modelo 1</button><button type="button" class="tab" data-hm="2">Modelo 2</button><button type="button" class="tab" data-hm="3">Modelo 3</button><button type="button" class="tab" data-hm="4">Modelo 4</button><button type="button" class="tab" data-hm="5">Modelo 5</button><button type="button" class="tab" data-hm="6">Modelo 6</button></div>
   <div class="tabs" id="vms" role="group" aria-label="Modelo vertical"><button type="button" class="tab" data-v="1">Modelo 1</button><button type="button" class="tab" data-v="2">Modelo 2</button><button type="button" class="tab" data-v="3">Modelo 3</button><button type="button" class="tab" data-v="4">Modelo 4</button><button type="button" class="tab" data-v="5">Modelo 5</button><button type="button" class="tab" data-v="6">Modelo 6</button></div>
   <div class="fundobar"><span>Fundo</span><div class="ch" id="fundos" role="group" aria-label="Cor do fundo"></div><div class="ch" id="letras" role="group" aria-label="Cor da letra"></div><label class="check"><input type="checkbox" id="f-relevo"> <span>Relevo</span></label><div class="acab" id="acabamentos" role="group" aria-label="Acabamento"></div></div>
@@ -495,6 +495,9 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
   <div class="hint" id="shareHint"></div>
 
   <h2>Mensagem para enviar junto</h2>
+  <div id="msgs" style="display:grid;gap:6px;margin-bottom:8px"></div>
+  <details style="margin-bottom:8px"><summary>Só com muita intimidade</summary><div class="hint">Use apenas com quem é muito próximo. Não envie a empresas nem a quem você conhece pouco.</div><div id="msgs-int" style="display:grid;gap:6px;margin-top:8px"></div></details>
+  <button type="button" class="btn" id="msg-minha" style="margin-bottom:8px">✏️ Escrever a minha</button>
   <textarea class="msg" id="msg" aria-label="Mensagem para acompanhar o cartão"></textarea>
   <div class="actions">
     <button class="btn" id="b-copy">📋 Copiar mensagem</button>
@@ -554,9 +557,21 @@ ANTES DE ENTREGAR
 /* BASE: um só relógio para tarefas repetidas e registro de falhas */
 /* PONTO CENTRAL: listas oficiais, estado da tela e ações usadas entre as partes */
 var APP={erros:[],
-  estado:{hm:1,vm:1,model:'v',theme:'petroleo',fundo:'branco',letra:'',relevo:false,borda:false,prensado:false,papel:false,problemas:[],autoQ:[],tirei:[],timer:null,podeEnviar:false},
+  estado:{msgSel:'c0',hm:1,vm:1,model:'v',theme:'petroleo',fundo:'branco',letra:'',relevo:false,borda:false,prensado:false,papel:false,problemas:[],autoQ:[],tirei:[],timer:null,podeEnviar:false},
   acoes:{},
   listas:{
+    /* mensagens: c = cordiais (c0 é a padrão), i = só com muita intimidade. {busco} {atras} {comeco} seguem o tipo; {obg} {aten} seguem o gênero */
+    mensagens:{
+      c0:'Olá, tudo bem? Busco {busco}. Veja meu cartão. {obg}',
+      c1:'Olá! Se souber de alguma vaga, meu cartão está aqui. {obg}',
+      c2:'Oi, tudo bem? Pode me indicar para uma vaga? {aten}',
+      c3:'Olá! Sua indicação pode me ajudar muito. Veja meu cartão. {obg}',
+      c4:'Olá! Pode compartilhar meu cartão? Vai me ajudar muito. {obg}',
+      i0:'Oi! Tô atrás {atras}. Olha meu cartão? Valeu!',
+      i1:'E aí! Sabe de alguma vaga? Dá uma olhada no meu cartão. Valeu!',
+      i2:'Me ajuda a divulgar meu cartão? Valeu demais!',
+      i3:'{comeco} pode começar com você. Veja meu cartão. Valeu!'
+    },
     sugestoes:{tipo:'Primeiro Emprego',modelo:5,fundo:'branco',cores:['royal','verde','cinza']},
     acabamentos:[{id:'borda',nome:'Borda'},{id:'prensado',nome:'Prensado'},{id:'papel',nome:'Papel'}],
     fundos:[{id:'branco',nome:'Branco',cor:'#FFFFFF'},{id:'marfim',nome:'Marfim',cor:'#FBF7EF'},{id:'gelo',nome:'Gelo azulado',cor:'#F2F6FB'},{id:'perola',nome:'Cinza pérola',cor:'#F3F3F1'},{id:'lavanda',nome:'Lavanda fosca',cor:'#969DBA',corCom:{branco:'#6E7490'},tom:'#222B5E',letra:'tom',temas:['roxo','royal','cinza']},{id:'verdef',nome:'Verde fosco',cor:'#5F9980',corCom:{branco:'#4E7D69'},tom:'#0B3D29',letra:'preto',temas:['verde','petroleo','cinza']},{id:'azul',nome:'Azul fosco',cor:'#558EBB',tom:'#0A2F5C',letra:'preto',temas:['royal','petroleo','cinza']},{id:'ardosia',nome:'Ardósia fosca',cor:'#61727E',corCom:{preto:'#8495A1',tom:'#8495A1'},tom:'#101C26',letra:'branco',temas:['petroleo','royal','cinza']},{id:'terracota',nome:'Terracota fosca',cor:'#AD6C5E',tom:'#3A130B',letra:'branco',temas:['grafite','cinza']}],
@@ -3337,7 +3352,7 @@ function render(){
   if(!sample&&!ok){var isBad=ck.bad.length>0;st.className='status '+(isBad?'err':'wait');st.textContent=APP.estado.problemas[0]}
   else if(ok){st.className='status';st.textContent='Tudo certo! Confira o cartão acima e baixe a imagem.'}
   else{st.className='status';st.textContent=''}
-  $('msg').dataset.touched||buildMsg(d);
+  buildMsg(d);
   persist();
 }
 function sem(v){return v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
@@ -3385,19 +3400,39 @@ function chips(){
     box.appendChild(b);
   });
 }
-F.gen.addEventListener('change',function(){campos().forEach(function(c){APP.listas.qualidades.forEach(function(q){if(q.slice(0,3).indexOf(c.value)>=0)c.value=forma(q)})});$('genHint').textContent='';delete $('msg').dataset.touched;chips()});
+F.gen.addEventListener('change',function(){campos().forEach(function(c){APP.listas.qualidades.forEach(function(q){if(q.slice(0,3).indexOf(c.value)>=0)c.value=forma(q)})});$('genHint').textContent='';chips()});
 F.cv.addEventListener('input',doTexto);
 [F.h1,F.h2,F.h3].forEach(function(c){c.addEventListener('input',chips)});
 [].forEach.call(document.querySelectorAll('#hms button'),function(b){b.onclick=function(){APP.estado.hm=+b.dataset.hm;APP.estado.vm=APP.estado.hm;render()}});
 [].forEach.call(document.querySelectorAll('#vms button'),function(b){b.onclick=function(){APP.estado.vm=APP.estado.hm=+b.dataset.v;render()}});
 function schedule(){clearTimeout(APP.estado.timer);APP.estado.timer=setTimeout(render,90)}
 
-function buildMsg(d){
-  var nome=d.nome?'Meu nome é '+d.nome+'. ':'';
-  var alvo={'Primeiro Emprego':'minha primeira oportunidade profissional','Jovem Aprendiz':'uma vaga de Jovem Aprendiz','Estágio':'uma vaga de estágio','Nova Oportunidade':'uma nova oportunidade profissional'}[d.tipo]||'uma oportunidade profissional';
-  $('msg').value='Olá! '+nome+'Estou em busca d'+(alvo.indexOf('minha')===0?'a ':'e ')+alvo+'. Se souber de alguma vaga ou puder compartilhar meu cartão, agradeço muito. Meu currículo também está disponível para envio. '+({f:'Obrigada!',m:'Obrigado!'}[F.gen.value]||'Agradeço!');
+function montarMsg(id,d){
+  var t={'Primeiro Emprego':['meu primeiro emprego','do meu primeiro emprego','Meu primeiro emprego'],'Jovem Aprendiz':['uma vaga de Jovem Aprendiz','de uma vaga de Jovem Aprendiz','Minha vaga de Jovem Aprendiz'],'Estágio':['uma vaga de estágio','de uma vaga de estágio','Meu estágio'],'Nova Oportunidade':['uma nova oportunidade','de uma nova oportunidade','Minha nova oportunidade']}[d.tipo]||['uma oportunidade','de uma oportunidade','Minha oportunidade'];
+  var obg={f:'Obrigada',m:'Obrigado'}[F.gen.value];
+  return APP.listas.mensagens[id].replace('{busco}',t[0]).replace('{atras}',t[1]).replace('{comeco}',t[2]).replace('{obg}',obg?obg+'!':'Agradeço!').replace('{aten}',(obg||'Agradeço')+' pela atenção!');
 }
-$('msg').addEventListener('input',function(){this.dataset.touched='1'});
+/* atualiza os botões de mensagem e, se o jovem não escreveu a própria, o texto da caixa */
+function buildMsg(d){
+  Object.keys(APP.listas.mensagens).forEach(function(id){
+    var b=$('msg-'+id);
+    if(!b){
+      b=document.createElement('button');b.type='button';b.id='msg-'+id;b.style.cssText='padding:9px 12px;font-size:14px;text-align:left';
+      b.onclick=function(){APP.estado.msgSel=id;delete $('msg').dataset.touched;render()};
+      $(id.charAt(0)==='i'?'msgs-int':'msgs').appendChild(b);
+    }
+    b.textContent=montarMsg(id,d);
+    b.className='btn'+(APP.estado.msgSel===id?' primary':'');
+    b.setAttribute('aria-pressed',APP.estado.msgSel===id);
+  });
+  if(APP.estado.msgSel)$('msg').value=montarMsg(APP.estado.msgSel,d);
+}
+function msgPropria(texto){
+  APP.estado.msgSel='';$('msg').value=texto;$('msg').dataset.touched='1';
+  [].forEach.call(document.querySelectorAll('#msgs button,#msgs-int button'),function(b){b.className='btn';b.setAttribute('aria-pressed','false')});
+}
+$('msg-minha').onclick=function(){msgPropria('');persist();$('msg').focus()};
+$('msg').addEventListener('input',function(){msgPropria(this.value);persist()});
 
 /* ---------- Exportação ---------- */
 function toBlob(model){
@@ -3471,10 +3506,12 @@ function enviarWeb(){
 
 /* ---------- Salvar / carregar ---------- */
 function snapshot(){
-  return {v:1,fundo:APP.estado.fundo,letra:APP.estado.letra,relevo:APP.estado.relevo,borda:APP.estado.borda,prensado:APP.estado.prensado,papel:APP.estado.papel,eon:F.eon.checked,fon:F.fon.checked,frase:F.frase.value,gen:F.gen.value,cv:F.cv.value,vm:APP.estado.vm,hm:APP.estado.hm,uf:$('f-uf')?$('f-uf').checked:false,gm:!!APP.estado.gm,cid:$('f-cid')?$('f-cid').value:APP.estado.cid,nome:F.nome.value,tipo:F.tipo.value,obj:F.obj.value,esc:F.esc.value,d1:F.d1.value,d2:F.d2.value,h1:F.h1.value,h2:F.h2.value,h3:F.h3.value,zap:F.zap.value,mail:F.mail.value,reg:F.reg.value,qr:F.qr.checked,qrt:F.qrt.value,link:F.link.value,theme:APP.estado.theme,model:APP.estado.model};
+  return {v:1,msgSel:APP.estado.msgSel,msg:APP.estado.msgSel?'':$('msg').value,fundo:APP.estado.fundo,letra:APP.estado.letra,relevo:APP.estado.relevo,borda:APP.estado.borda,prensado:APP.estado.prensado,papel:APP.estado.papel,eon:F.eon.checked,fon:F.fon.checked,frase:F.frase.value,gen:F.gen.value,cv:F.cv.value,vm:APP.estado.vm,hm:APP.estado.hm,uf:$('f-uf')?$('f-uf').checked:false,gm:!!APP.estado.gm,cid:$('f-cid')?$('f-cid').value:APP.estado.cid,nome:F.nome.value,tipo:F.tipo.value,obj:F.obj.value,esc:F.esc.value,d1:F.d1.value,d2:F.d2.value,h1:F.h1.value,h2:F.h2.value,h3:F.h3.value,zap:F.zap.value,mail:F.mail.value,reg:F.reg.value,qr:F.qr.checked,qrt:F.qrt.value,link:F.link.value,theme:APP.estado.theme,model:APP.estado.model};
 }
 function apply(s){
   if(!s||typeof s!=='object')return;
+  if(s.msgSel===''&&typeof s.msg==='string')msgPropria(s.msg.slice(0,500));
+  else{APP.estado.msgSel=APP.listas.mensagens.hasOwnProperty(s.msgSel)?s.msgSel:'c0';delete $('msg').dataset.touched}
   ['nome','obj','esc','d1','d2','h1','h2','h3','zap','mail','reg','link','frase','gen','cv'].forEach(function(k){if(typeof s[k]==='string')F[k].value=s[k].slice(0,F[k].maxLength>0?F[k].maxLength:200)});
   if(s.tipo){for(var i=0;i<F.tipo.options.length;i++)if(F.tipo.options[i].value===s.tipo)F.tipo.value=s.tipo}
   APP.estado.fundo=APP.listas.fundos.some(function(f){return f.id===s.fundo})?s.fundo:'branco';APP.estado.relevo=s.relevo===true;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=s[a.id]===true});APP.estado.letra=['branco','preto','tom'].indexOf(s.letra)>=0?s.letra:'';
@@ -3500,7 +3537,7 @@ $('file').onchange=function(){
 function limparTudo(){
   if(!window.confirm('Apagar tudo o que você digitou neste aparelho?'))return;
   ['nome','obj','esc','d1','d2','h1','h2','h3','zap','mail','reg','link','frase','gen','cv'].forEach(function(k){F[k].value=''});['f-cid','f-ddd','f-num'].forEach(function(i){$(i).value=''});APP.estado.cid='';APP.estado.gm=false;APP.estado.uf=false;APP.estado.autoQ=[];APP.estado.tirei=[];APP.estado.vm=1;APP.estado.hm=1;
-  F.tipo.selectedIndex=0;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=true;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';APP.estado.theme='petroleo';APP.estado.fundo='branco';APP.estado.letra='';APP.estado.relevo=false;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=false});delete $('msg').dataset.touched;
+  F.tipo.selectedIndex=0;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=true;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';APP.estado.theme='petroleo';APP.estado.fundo='branco';APP.estado.letra='';APP.estado.relevo=false;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=false});APP.estado.msgSel='c0';delete $('msg').dataset.touched;
   try{localStorage.removeItem(KEY)}catch(e){registra(e)}
   syncUI();APP.acoes.refresh&&APP.acoes.refresh();chips();render();say('Tudo apagado.');
 };
@@ -3738,7 +3775,14 @@ try{
  var i=document.createElement('input'),b=document.createElement('button'),m=document.createElement('div'),l=document.querySelector('label[for="f-nome"]');
  i.type='file';i.accept='.json';i.hidden=true;b.type='button';b.className='btn';b.textContent='📥 Importar dados da entrevista';m.className='hint';l.before(b,i,m);
  b.onclick=function(){i.click()};
- i.onchange=function(){var r=new FileReader();r.onload=function(){try{var c=JSON.parse(r.result).cartao;if(!c)throw 0;por('f-tipo',c.tipo);por('f-obj',c.obj);por('f-esc',c.esc);(c.h||c.qualidades||[]).slice(0,3).forEach(function(q,n){if(typeof q==='string')por('f-h'+(n+1),q)});if(typeof c.cv==='string')por('f-cv',c.cv);m.textContent='Importado. Confira os campos.'}catch(e){m.textContent='Este arquivo não tem os dados do cartão. Gere de novo na entrevista V7.'}i.value=''};if(i.files[0])r.readAsText(i.files[0])};
+ /* ENTRADA DE DADOS DE FORA (entrevista ou gerador de currículo): campo ausente ou vazio não apaga o que já existe */
+ APP.acoes.receber=function(c){
+  ['nome','tipo','obj','esc','zap','mail','reg','link','frase','cv'].forEach(function(n){if(typeof c[n]==='string'&&c[n].trim())por('f-'+n,c[n].trim())});
+  [['d1','f-disp1'],['d2','f-disp2']].forEach(function(d){if(typeof c[d[0]]==='string'&&c[d[0]])por(d[1],c[d[0]])});
+  (c.h||c.qualidades||[]).slice(0,3).forEach(function(q,n){if(typeof q==='string'&&q.trim())por('f-h'+(n+1),q)});
+  APP.acoes.refresh&&APP.acoes.refresh();APP.acoes.render();
+ };
+ i.onchange=function(){var r=new FileReader();r.onload=function(){try{var c=JSON.parse(r.result).cartao;if(!c)throw 0;APP.acoes.receber(c);m.textContent='Importado. Confira os campos.'}catch(e){m.textContent='Este arquivo não tem os dados do cartão. Gere de novo na entrevista V7.'}i.value=''};if(i.files[0])r.readAsText(i.files[0])};
  /* concordancia: tambem corrige qualidades digitadas */
  var ADJ=/^(proativ|disciplinad|dedicad|organizad|comunicativ|comprometid|focad|esforçad|determinad|criativ|atent|atencios|cuidados|honest)[oa]$/i;
  aCada(500,function(){var g=$('f-gen').value;if(g!=='f'&&g!=='m')return;['f-h1','f-h2','f-h3'].forEach(function(id){var el=$(id),v=el.value;if(document.activeElement===el||!ADJ.test(v))return;var n=v.slice(0,-1)+(g==='f'?'a':'o');if(n!==v)por(id,n)})});

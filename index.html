@@ -194,7 +194,7 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 .visor .vlinha button[aria-selected=true]{background:#fff;color:#12263f}
 .visor .vcores button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid #52627e}
 .visor .vcores button[aria-pressed=true]{border:3px solid #fff}
-.visor .vfundo{line-height:1.2;border:1.5px solid #7CE0E8;border-radius:14px;padding:2px 10px;min-height:34px}
+.visor .vfundo{line-height:1.2;background:#FFC247;color:#12263f;font-weight:800;border-radius:10px;padding:2px 12px;min-height:34px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .vmenu{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px;background:#fff;color:#12263f;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.6);font-size:13px}
 .vmenu b{width:100%}
 .vmenu .vrelevo{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:600;cursor:pointer}
@@ -210,8 +210,8 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 .vmenu input#v-relevo,.vmenu .acab input{width:50px;height:32px}
 .vmenu input#v-relevo::after,.vmenu .acab input::after{width:26px;height:26px}
 .vmenu input#v-relevo:checked::after,.vmenu .acab input:checked::after{left:21px}
-.visor .vmenu .vok{border:0;border-radius:99px;padding:0 12px}
-.visor .vmenu .vok{margin-left:auto;background:#0f6b73;color:#fff}
+.visor .vmenu .vok{border:0;border-radius:10px;padding:0 26px;min-height:44px}
+.visor .vmenu .vok{margin-left:auto;background:#0f6b73;color:#fff;font-size:16px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .visor.cheio>.vmenu{display:none}
 .visor .venviar{margin:6px 14px 10px;min-height:52px;border-radius:14px;background:#25a85a;font-size:17px;font-weight:800}
 .conf{z-index:100}
@@ -257,7 +257,7 @@ input[type]:not(#_),select:not(#_),textarea:not(#_){font-size:16px}
  body.vendo .visor{grid-template-columns:96px minmax(0,1fr) 128px;grid-template-rows:auto minmax(0,1fr) auto}
  .visor>.vtopo{grid-area:1/1;flex-direction:column;gap:4px}
  .visor>.vmenu{left:auto;width:346px}
- .visor .vtopo .vfundo{width:88px;padding:2px 4px;font-size:13px}
+ .visor .vtopo .vfundo{width:88px;padding:2px 4px;font-size:13px;white-space:normal}
  .visor>.vpalco{grid-area:1/2/-1/3;margin:6px 0}
  .visor>.vcores{grid-area:2/1/-1/2;justify-content:center;gap:6px}
  .visor>.vlado{grid-area:1/3/3/4;justify-content:center;gap:12px}
@@ -2953,8 +2953,8 @@ var MED={
   aviso:{fundo:'#FFF3BF',texto:'#8A1C1C'},
   /* frações do lado menor do cartão */
   acab:{borda:.014,friso:.024,fio:.006,canto:.022,grao:.35},
-  relevo:{forte:.055,leve:.05,sombra:'rgba(0,0,0,.38)'},
-  deitado:{larg:1920,alt:1080,meio:960,canto:[345,212],topoY:178,nomeY:{1:378,2:478,3:655},subY:{1:495,2:312,3:495},qualY:{1:655,2:655,3:378},
+  relevo:{forte:.055,leve:.05,escFundo:.35,sombra:'rgba(0,0,0,.38)'},
+  deitado:{larg:1920,alt:1080,meio:960,canto:[345,212],topoY:178,fraseCanto:{x:104,larg:478,tam:46,min2:34},nomeY:{1:378,2:478,3:655},subY:{1:495,2:312,3:495},qualY:{1:655,2:655,3:378},
     agradece:{y:1018,tam:41},
     base:{x0:100,xQR:1612,xFim:1820,xLinhaQR:1850,linhaY:770,divY:794,divAlt:150,iconeY:819,textoY:903,qr:[1642,792,180]}},
   qualidades:{tam:49,min:44,passo:54,icone:19,recuo:52},
@@ -3014,7 +3014,8 @@ function text(t,x,y,w,s,color,align,it,rel){
   var k=rel&&APP.estado.relevo?Math.max(2,Math.round(s*MED.relevo[rel])):0;
   if(!k){ctx.fillText(t,x,y);return}
   /* relevo: sombra projetada, lateral em camadas, fio de luz e face em degradê */
-  var clara=color==='#FFFFFF',lado=mistura(color,'#000000',clara?.5:.45);
+  /* letra branca em fundo fosco: a lateral é a cor do cartão escurecida (cinza puro parecia chapado) */
+  var clara=color==='#FFFFFF',lado=clara&&fundoAtual().temas&&APP.estado.fundo!=='ardosia'?mistura(fundo(),'#000000',MED.relevo.escFundo):mistura(color,'#000000',clara?.5:.45);
   ctx.save();ctx.fillStyle=lado;ctx.shadowColor=MED.relevo.sombra;ctx.shadowOffsetX=ctx.shadowOffsetY=k;ctx.shadowBlur=k*1.6;ctx.fillText(t,x+k*.6,y+k);ctx.restore();
   ctx.fillStyle=lado;for(var i=k;i>0;i--)ctx.fillText(t,x+i*.6,y+i);
   if(!clara){ctx.fillStyle='rgba(255,255,255,.95)';ctx.fillText(t,x-k*.25,y-k*.25)}
@@ -3140,9 +3141,16 @@ function drawH(d,t,qrUrl,qrCap){
   if(APP.estado.hm>3){drawNovo(d,t,qrUrl,qrCap);return}
   // topo
   if(d.frase!==null){
-    var tw,fz=46;for(;;){tw=wrap(d.frase||'Clique numa frase abaixo ou escreva a sua',440,2,fz,24,'500',true);ctx.font=font('500',tw.size,true);if((tw.lines.length<=2&&tw.lines.every(function(l){return ctx.measureText(l).width<=452}))||fz<=24)break;fz-=2}
-    var ty=MED.deitado.topoY-(tw.lines.length-1)*28;
-    tw.lines.forEach(function(l,i){text(l,140,ty+i*56,'500',tw.size,d.frase?t.txt:'#E57373','left',true)});
+    /* frase de canto: até 2 linhas enquanto a letra fica grande; frase longa usa 3 linhas em vez de diminuir */
+    var FC=MED.deitado.fraseCanto,ft=d.frase||'Clique numa frase abaixo ou escreva a sua';
+    var quebra=function(linhas,fz){for(;;){var w=wrap(ft,FC.larg,linhas,fz,24,'500',true);ctx.font=font('500',w.size,true);
+      if(w.lines.every(function(l){return ctx.measureText(l).width<=FC.larg})||fz<=24)return w;fz-=2}};
+    var tw=quebra(2,FC.tam);if(tw.size<FC.min2)tw=quebra(3,FC.min2);
+    /* equilibra as linhas: estreita a caixa enquanto o tamanho e o número de linhas não mudam */
+    for(var lg=FC.larg-10;lg>240;lg-=10){var eq=wrap(ft,lg,tw.lines.length,tw.size,24,'500',true);ctx.font=font('500',tw.size,true);
+      if(eq.size!==tw.size||eq.lines.length!==tw.lines.length||eq.lines.some(function(l){return ctx.measureText(l).width>lg}))break;tw=eq}
+    var passo=Math.min(56,Math.round(tw.size*1.25)),ty=MED.deitado.topoY-(tw.lines.length-1)*passo/2;
+    tw.lines.forEach(function(l,i){text(l,FC.x,ty+i*passo,'500',tw.size,d.frase?t.txt:'#E57373','left',true)});
     ctx.fillStyle=t.acc;ctx.fillRect(606,120,4,116);
   }
   ctx.fillStyle=t.acc;ctx.fillRect(1310,120,4,116);
@@ -3748,7 +3756,7 @@ try{
  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(t==='button')e.type='button';return e}
  var p=$('h-prev').closest('section,.panel');p.id='previa';
  var abrir=el('button','vercartao','👁 Ver meu cartão'),v=el('div','visor'),topo=el('div','vtopo'),voltar=el('button','','← Voltar'),girar=el('button','','⟳ Girar'),
-     palco=el('div','vpalco'),im=el('img'),aviso=el('div','vaviso'),forma=el('div','vlinha'),modelos=el('div','vlinha'),cores=el('div','vlinha vcores'),enviar=el('button','venviar'),bfundo=el('button','vfundo','🎨 Personalizar fundo'),menu=el('div','vmenu'),mf=el('div','ch'),ml=el('div','ch'),mr=el('label','vrelevo'),vr=el('input'),ok=el('button','vok','Pronto'),ma=el('div','acab'),angulo=90,cache={},atual=null;
+     palco=el('div','vpalco'),im=el('img'),aviso=el('div','vaviso'),forma=el('div','vlinha'),modelos=el('div','vlinha'),cores=el('div','vlinha vcores'),enviar=el('button','venviar'),bfundo=el('button','vfundo','🎨 Personalizar Fundo'),menu=el('div','vmenu'),mf=el('div','ch'),ml=el('div','ch'),mr=el('label','vrelevo'),vr=el('input'),ok=el('button','vok','Pronto'),ma=el('div','acab'),angulo=90,cache={},atual=null;
  im.alt='Seu cartão';topo.append(voltar,bfundo,girar);menu.hidden=true;vr.type='checkbox';vr.id='v-relevo';vr.setAttribute('role','switch');mr.append(vr,el('span','','Relevo'));mf.setAttribute('aria-label','Cor do fundo');ml.setAttribute('aria-label','Cor da letra');APP.acoes.chaves(ma,function(){renova()});menu.append(mf,ml,mr,ok,ma);palco.append(im);v.append(topo,palco,aviso,forma,modelos,cores,enviar,menu);document.body.append(abrir,v);
  function aba(nome){return [].find.call(document.querySelectorAll('#previa .tab'),function(x){return x.textContent.trim().indexOf(nome)===0})}
  function ehH(){return $('stage').classList.contains('h')}
@@ -3771,6 +3779,10 @@ try{
    });
   });
  }
+ /* uma imagem guardada por formato e modelo */
+ function chave(h){return h?'h'+APP.estado.hm:'v'+APP.estado.vm}
+ /* de pé a frase fica abaixo do nome: ao virar, os deitados com a frase acima (1, 2, 3 e 6) dão lugar ao 4 */
+ function hmAoVirar(){var m=APP.estado.hm;return !$('f-frase-on').checked||m===4||m===5?m:4}
  function foto(){var c=$('stage').querySelector('canvas');return{src:c.toDataURL(),r:c.width/c.height}}
  /* troca a imagem escondida, para a anterior não aparecer esticada ou girada */
  function mostra(o){
@@ -3782,12 +3794,13 @@ try{
  /* deixa o outro formato pronto antes de o celular virar */
  function prepara(){
   if(!document.body.classList.contains('vendo'))return;
-  var h=ehH(),outro=h?'v':'h';if(cache[outro])return;
-  aba(h?'Vertical':'Horizontal').click();cache[outro]=foto();aba(h?'Horizontal':'Vertical').click();
+  var h=ehH(),antes=APP.estado.hm;if(!h)APP.estado.hm=hmAoVirar();
+  var outro=chave(!h);if(cache[outro]){APP.estado.hm=antes;return}
+  aba(h?'Vertical':'Horizontal').click();cache[outro]=foto();APP.estado.hm=antes;aba(h?'Horizontal':'Vertical').click();
  }
  function copia(origem,destino,depois){destino.textContent='';[].forEach.call(origem,function(o){var b=o.cloneNode(true);b.removeAttribute('id');b.onclick=function(){o.click();depois()};destino.appendChild(b)})}
  function atualiza(){
-  var h=ehH(),f=h?'h':'v';if(!cache[f])cache[f]=foto();mostra(cache[f]);
+  var h=ehH(),f=chave(h);if(!cache[f])cache[f]=foto();mostra(cache[f]);
   copia([aba('Vertical'),aba('Horizontal')],forma,atualiza);
   copia($(h?'hms':'vms').children,modelos,renova);
   copia($('swatches').children,cores,renova);
@@ -3805,9 +3818,10 @@ try{
  bfundo.onclick=function(){menu.hidden=!menu.hidden;ajusta()};ok.onclick=function(){menu.hidden=true;ajusta()};
   vr.onchange=function(){$('f-relevo').click();renova()};palco.addEventListener('click',function(e){if(!menu.hidden){menu.hidden=true;ajusta();e.stopImmediatePropagation()}},true);
   function fecha(){menu.hidden=true;document.body.classList.remove('vendo')}
- var virado=false,auto=false;
+ var virado=false,auto=false,hmAntes=0,hmGirado=0;
  function orienta(){var p=innerWidth>innerHeight;if(p===virado)return;virado=p;
-  if(p&&!ehH()){auto=true;aba('Horizontal').click()}else if(!p&&auto){auto=false;aba('Vertical').click()}}
+  if(p&&!ehH()){auto=true;hmAntes=APP.estado.hm;hmGirado=APP.estado.hm=hmAoVirar();aba('Horizontal').click()}
+  else if(!p&&auto){auto=false;if(APP.estado.hm===hmGirado)APP.estado.hm=hmAntes;aba('Vertical').click()}}
  forma.addEventListener('click',function(){auto=false});
  abrir.onclick=function(){document.body.classList.add('vendo');virado=false;orienta();renova()};
  voltar.onclick=fecha;
@@ -3816,6 +3830,8 @@ try{
  window.addEventListener('resize',function(){if(innerWidth>=980&&!(innerHeight<=600&&matchMedia('(pointer:coarse)').matches))fecha();else vira()});
  function vira(){if(!document.body.classList.contains('vendo'))return;var antes=ehH();orienta();if(ehH()!==antes){atualiza();agendaAjuste()}else agendaAjuste()}
  matchMedia('(orientation: landscape)').addEventListener('change',vira);
+ /* alguns celulares só terminam de virar depois: reajusta sempre que o espaço do cartão mudar */
+ if(window.ResizeObserver)new ResizeObserver(agendaAjuste).observe(palco);
 })();
 }catch(e){registra(e)}
 

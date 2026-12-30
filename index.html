@@ -159,11 +159,11 @@ section .barra .tab{flex:1 1 0;padding:9px 0}
  .topo{position:static;flex:none;border-bottom:1px solid #dde5e8}
  .rolagem{flex:1;min-height:0;overflow-y:auto;margin:0 -14px 0 -4px;padding:10px 14px 8px 4px;scrollbar-width:thin}
 }
-input#f-frase-on,input#f-esc-on,input#v-relevo{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:99px;background:#b8c4ca;position:relative;cursor:pointer;transition:background .2s}
-input#f-frase-on::after,input#f-esc-on::after,input#v-relevo::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
-input#f-frase-on:checked,input#f-esc-on:checked,input#v-relevo:checked{background:#0f6b73}
-input#f-frase-on:checked::after,input#f-esc-on:checked::after,input#v-relevo:checked::after{left:23px}
-input#f-frase-on:focus-visible,input#f-esc-on:focus-visible,input#v-relevo:focus-visible{outline:3px solid #7CC4CB;outline-offset:2px}
+input#f-frase-on,input#f-esc-on,input#v-relevo,.acab input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:99px;background:#b8c4ca;position:relative;cursor:pointer;transition:background .2s}
+input#f-frase-on::after,input#f-esc-on::after,input#v-relevo::after,.acab input::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+input#f-frase-on:checked,input#f-esc-on:checked,input#v-relevo:checked,.acab input:checked{background:#0f6b73}
+input#f-frase-on:checked::after,input#f-esc-on:checked::after,input#v-relevo:checked::after,.acab input:checked::after{left:23px}
+input#f-frase-on:focus-visible,input#f-esc-on:focus-visible,input#v-relevo:focus-visible,.acab input:focus-visible{outline:3px solid #7CC4CB;outline-offset:2px}
 .check:has(#f-frase-on),.check:has(#f-esc-on){align-items:center}
 #erros{background:#fdecec;border:2px solid #c62828;color:#a31515;border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:13px;font-weight:600}
 #erros button{all:unset;display:block;cursor:pointer;text-decoration:underline}
@@ -202,6 +202,9 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 .visor .vmenu .ch+.ch{gap:6px;padding:3px 0}
 .visor .vmenu .ch button{width:31px;height:31px;min-height:31px}
 .vmenu .vrelevo{margin-left:10px}
+.acab{display:flex;flex-wrap:wrap;gap:6px 14px}
+.acab .chave{display:flex;align-items:center;gap:7px;min-height:32px;font-weight:600;cursor:pointer}
+.vmenu .acab{width:100%;justify-content:space-between;gap:6px}
 .vmenu input#v-relevo{width:52px;height:30px}
 .vmenu input#v-relevo::after{width:24px;height:24px}
 .vmenu input#v-relevo:checked::after{left:25px}
@@ -462,7 +465,7 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
   </div>
   <div class="tabs" id="hms" role="group" aria-label="Modelo horizontal" hidden><button type="button" class="tab" data-hm="1">Modelo 1</button><button type="button" class="tab" data-hm="2">Modelo 2</button><button type="button" class="tab" data-hm="3">Modelo 3</button><button type="button" class="tab" data-hm="4">Modelo 4</button><button type="button" class="tab" data-hm="5">Modelo 5</button><button type="button" class="tab" data-hm="6">Modelo 6</button></div>
   <div class="tabs" id="vms" role="group" aria-label="Modelo vertical"><button type="button" class="tab" data-v="1">Modelo 1</button><button type="button" class="tab" data-v="2">Modelo 2</button><button type="button" class="tab" data-v="3">Modelo 3</button></div>
-  <div class="fundobar"><span>Fundo</span><div class="ch" id="fundos" role="group" aria-label="Cor do fundo"></div><div class="ch" id="letras" role="group" aria-label="Cor da letra"></div><label class="check"><input type="checkbox" id="f-relevo"> <span>Relevo</span></label></div>
+  <div class="fundobar"><span>Fundo</span><div class="ch" id="fundos" role="group" aria-label="Cor do fundo"></div><div class="ch" id="letras" role="group" aria-label="Cor da letra"></div><label class="check"><input type="checkbox" id="f-relevo"> <span>Relevo</span></label><div class="acab" id="acabamentos" role="group" aria-label="Acabamento"></div></div>
   <div class="stage" id="stage">
     <span class="chip" id="chip">Exemplo · preencha seus dados</span>
     <canvas id="cv" width="1920" height="1080" role="img" aria-label="Pré-visualização do cartão digital"></canvas>
@@ -510,6 +513,7 @@ ONDE MEXER (procure pelo nome, não pelo número da linha)
 - Posição ou tamanho principal no cartão: MED
 - Botão de ação: COMANDOS
 - Cor de fundo: APP.listas.fundos (o primeiro é o padrão); relevo: MED.relevo e o 9º valor de text()
+- Acabamento (borda, prensado, papel): APP.listas.acabamentos, MED.acab e o bloco "ACABAMENTO DO CARTÃO"
 - Aparência da tela: estilo de id "tela", editando a regra que já existe
 - Modelo novo: botão em #hms ou #vms, desenho, medidas em MED e limite em apply()
 
@@ -538,9 +542,10 @@ ANTES DE ENTREGAR
 /* BASE: um só relógio para tarefas repetidas e registro de falhas */
 /* PONTO CENTRAL: listas oficiais, estado da tela e ações usadas entre as partes */
 var APP={erros:[],
-  estado:{hm:1,vm:1,model:'v',theme:'petroleo',fundo:'branco',letra:'',relevo:false,problemas:[],autoQ:[],tirei:[],timer:null,podeEnviar:false},
+  estado:{hm:1,vm:1,model:'v',theme:'petroleo',fundo:'branco',letra:'',relevo:false,borda:false,prensado:false,papel:false,problemas:[],autoQ:[],tirei:[],timer:null,podeEnviar:false},
   acoes:{},
   listas:{
+    acabamentos:[{id:'borda',nome:'Borda'},{id:'prensado',nome:'Prensado'},{id:'papel',nome:'Papel'}],
     fundos:[{id:'branco',nome:'Branco',cor:'#FFFFFF'},{id:'marfim',nome:'Marfim',cor:'#FBF7EF'},{id:'gelo',nome:'Gelo azulado',cor:'#F2F6FB'},{id:'perola',nome:'Cinza pérola',cor:'#F3F3F1'},{id:'lavanda',nome:'Lavanda fosca',cor:'#969DBA',corCom:{branco:'#6E7490'},tom:'#222B5E',letra:'tom',temas:['roxo','royal','cinza']},{id:'verdef',nome:'Verde fosco',cor:'#5F9980',corCom:{branco:'#4E7D69'},tom:'#0B3D29',letra:'preto',temas:['verde','petroleo','cinza']},{id:'azul',nome:'Azul fosco',cor:'#558EBB',tom:'#0A2F5C',letra:'preto',temas:['royal','petroleo','cinza']},{id:'ardosia',nome:'Ardósia fosca',cor:'#61727E',corCom:{preto:'#8495A1',tom:'#8495A1'},tom:'#101C26',letra:'branco',temas:['petroleo','royal','cinza']},{id:'terracota',nome:'Terracota fosca',cor:'#AD6C5E',tom:'#3A130B',letra:'branco',temas:['grafite','cinza']}],
     temas:[
  {id:'petroleo',nome:'Azul-petróleo',navy:'#0E2A50',acc:'#0F7C86',light:'#BFE3E3',pill:'#E4F0F3',txt:'#0E2A50'},
@@ -2942,6 +2947,8 @@ function qrTarget(d){
 
 /* MEDIDAS DO DESENHO (em pixels do cartão): mude posições e tamanhos principais aqui */
 var MED={
+  /* frações do lado menor do cartão */
+  acab:{borda:.014,friso:.024,fio:.006,canto:.022,grao:.35},
   relevo:{forte:.055,leve:.05,sombra:'rgba(0,0,0,.38)'},
   deitado:{larg:1920,alt:1080,meio:960,canto:[345,212],topoY:178,nomeY:{1:378,2:478,3:655},subY:{1:495,2:312,3:495},qualY:{1:655,2:655,3:378},
     agradece:{y:1018,tam:41},
@@ -3121,7 +3128,7 @@ function drawNovo(d,t,qrUrl,qrCap){
 
 function drawH(d,t,qrUrl,qrCap){
   var W=MED.deitado.larg,H=MED.deitado.alt;cv.width=W;cv.height=H;
-  ctx.fillStyle=fundo();ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=fundo();ctx.fillRect(0,0,W,H);acabamentoFundo(W,H);
   corners(W,H,MED.deitado.canto[0],MED.deitado.canto[1],t.base||t);
   if(APP.estado.hm>3){drawNovo(d,t,qrUrl,qrCap);return}
   // topo
@@ -3168,7 +3175,7 @@ function drawH(d,t,qrUrl,qrCap){
 /* ---------- Cartão vertical 1080x1920 ---------- */
 function drawV(d,t,qrUrl,qrCap){
   var W=MED.emPe.larg,H=MED.emPe.alt;cv.width=W;cv.height=H;
-  ctx.fillStyle=fundo();ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=fundo();ctx.fillRect(0,0,W,H);acabamentoFundo(W,H);
   corners(W,H,MED.emPe.canto[0],MED.emPe.canto[1],t.base||t);
   var B={};
   function bloco(k,h,f){B[k]={h:h,f:f}}
@@ -3238,7 +3245,7 @@ function personalizar(){
   var cx=$('fundos');
   if(!cx.children.length){APP.listas.fundos.forEach(function(f){var b=document.createElement('button');b.type='button';b.dataset.fundo=f.id;b.title=f.nome;b.setAttribute('aria-label',f.nome);b.style.background=f.cor;b.onclick=function(){APP.estado.fundo=f.id;APP.estado.letra='';render()};cx.appendChild(b)});
     [['branco','Letra branca'],['preto','Letra preta'],['tom','Letra no tom do fundo']].forEach(function(o){var b=document.createElement('button');b.type='button';b.dataset.letra=o[0];b.title=o[1];b.setAttribute('aria-label',o[1]);b.onclick=function(){APP.estado.letra=o[0];render()};$('letras').appendChild(b)});
-    $('f-relevo').onchange=function(){APP.estado.relevo=this.checked;render()}}
+    $('f-relevo').onchange=function(){APP.estado.relevo=this.checked;render()};chavesAcabamento($('acabamentos'))}
   var f=fundoAtual(),l=letraAtual();
   /* cada fundo fosco aceita só os contornos que combinam com ele */
   if(f.temas&&f.temas.indexOf(APP.estado.theme)<0)APP.estado.theme=f.temas[0];
@@ -3247,7 +3254,31 @@ function personalizar(){
   [].forEach.call($('letras').children,function(b){var on=b.dataset.letra===l,c={branco:'#FFFFFF',preto:'#000000',tom:f.tom||'#000000'}[b.dataset.letra];b.className=on?'on':'';b.style.background=c;b.style.color=b.dataset.letra==='branco'?'#12263f':'#fff';b.textContent=on?'✓':'A';b.setAttribute('aria-pressed',on)});
   [].forEach.call(cx.children,function(b){var on=b.dataset.fundo===APP.estado.fundo;b.className=on?'on':'';b.textContent=on?'✓':'';b.setAttribute('aria-pressed',on)});
   $('f-relevo').checked=APP.estado.relevo;
+  [].forEach.call(document.querySelectorAll('input[data-acab]'),function(i){i.checked=APP.estado[i.dataset.acab]});
 }
+/* ===== ACABAMENTO DO CARTÃO: papel e prensado vão sobre o fundo (atrás das curvas e do texto); borda vai por cima ===== */
+var graoCache=null;
+function grao(){if(graoCache)return graoCache;var c=document.createElement('canvas');c.width=c.height=256;var g=c.getContext('2d'),n=7;
+  /* grão em blocos de 3x3 e poucos tons: mantém o arquivo leve */
+  for(var y=0;y<256;y+=3)for(var x=0;x<256;x+=3){n=(n*16807)%2147483647;var v=96+(n&3)*22;g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(x,y,3,3)}
+  graoCache=c;return c}
+function acabamentoFundo(W,H){var M=MED.acab,s=Math.min(W,H);
+  if(APP.estado.papel){ctx.save();ctx.globalAlpha=M.grao;ctx.globalCompositeOperation='soft-light';ctx.fillStyle=ctx.createPattern(grao(),'repeat');ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='multiply';ctx.globalAlpha=M.grao*.4;ctx.fillRect(0,0,W,H);ctx.restore()}
+  if(APP.estado.prensado){var m=s*M.friso,e=s*M.fio;ctx.save();ctx.lineWidth=e;
+    [[0,'rgba(20,30,45,.28)'],[e,'rgba(255,255,255,.9)']].forEach(function(p){ctx.strokeStyle=p[1];rr(m+p[0],m+p[0],W-2*m,H-2*m,s*M.canto);ctx.stroke()});ctx.restore()}}
+function bordaCartao(W,H){if(!APP.estado.borda)return;var e=Math.min(W,H)*MED.acab.borda;ctx.save();
+  function faixa(x0,y0,x1,y1,cor,x,y,w,h){var g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,cor+'.85)');g.addColorStop(1,cor+'0)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}
+  var luz='rgba(255,255,255,',som='rgba(20,30,45,';
+  faixa(0,0,0,e,luz,0,0,W,e);faixa(0,0,e,0,luz,0,0,e,H);
+  ctx.globalAlpha=.6;faixa(0,H,0,H-e*1.4,som,0,H-e*1.4,W,e*1.4);faixa(W,0,W-e,0,som,W-e,0,e,H);
+  ctx.globalAlpha=1;ctx.strokeStyle=som+'.28)';ctx.lineWidth=Math.max(2,e*.18);ctx.strokeRect(ctx.lineWidth/2,ctx.lineWidth/2,W-ctx.lineWidth,H-ctx.lineWidth);ctx.restore()}
+/* chaves liga/desliga: servem para a barra do computador e para o menu da tela cheia */
+function chavesAcabamento(onde,aoMudar){APP.listas.acabamentos.forEach(function(a){var l=document.createElement('label'),i=document.createElement('input'),s=document.createElement('span');
+  l.className='chave';i.type='checkbox';i.setAttribute('role','switch');i.dataset.acab=a.id;i.checked=APP.estado[a.id];s.textContent=a.nome;
+  i.onchange=function(){APP.estado[a.id]=i.checked;render();if(aoMudar)aoMudar()};l.append(i,s);onde.appendChild(l)})}
+APP.acoes.chaves=chavesAcabamento;
+
 function render(){
   personalizar();
   var d=readForm(),sample=isEmpty(d);
@@ -3283,6 +3314,7 @@ function render(){
   [].forEach.call($('vms').children,function(b){b.setAttribute('aria-selected',+b.dataset.v===APP.estado.vm?'true':'false')});
   var t=cores(theme());
   (APP.estado.model==='h'?drawH:drawV)(data,t,url,cap);
+  bordaCartao(ctx.canvas.width,ctx.canvas.height);
   $('stage').className='stage '+APP.estado.model;
   $('chip').hidden=!sample;
   var ck=sample?{miss:[],bad:[]}:check(d);
@@ -3427,13 +3459,13 @@ function enviarWeb(){
 
 /* ---------- Salvar / carregar ---------- */
 function snapshot(){
-  return {v:1,fundo:APP.estado.fundo,letra:APP.estado.letra,relevo:APP.estado.relevo,eon:F.eon.checked,fon:F.fon.checked,frase:F.frase.value,gen:F.gen.value,cv:F.cv.value,vm:APP.estado.vm,hm:APP.estado.hm,uf:$('f-uf')?$('f-uf').checked:false,gm:!!APP.estado.gm,cid:$('f-cid')?$('f-cid').value:APP.estado.cid,nome:F.nome.value,tipo:F.tipo.value,obj:F.obj.value,esc:F.esc.value,d1:F.d1.value,d2:F.d2.value,h1:F.h1.value,h2:F.h2.value,h3:F.h3.value,zap:F.zap.value,mail:F.mail.value,reg:F.reg.value,qr:F.qr.checked,qrt:F.qrt.value,link:F.link.value,theme:APP.estado.theme,model:APP.estado.model};
+  return {v:1,fundo:APP.estado.fundo,letra:APP.estado.letra,relevo:APP.estado.relevo,borda:APP.estado.borda,prensado:APP.estado.prensado,papel:APP.estado.papel,eon:F.eon.checked,fon:F.fon.checked,frase:F.frase.value,gen:F.gen.value,cv:F.cv.value,vm:APP.estado.vm,hm:APP.estado.hm,uf:$('f-uf')?$('f-uf').checked:false,gm:!!APP.estado.gm,cid:$('f-cid')?$('f-cid').value:APP.estado.cid,nome:F.nome.value,tipo:F.tipo.value,obj:F.obj.value,esc:F.esc.value,d1:F.d1.value,d2:F.d2.value,h1:F.h1.value,h2:F.h2.value,h3:F.h3.value,zap:F.zap.value,mail:F.mail.value,reg:F.reg.value,qr:F.qr.checked,qrt:F.qrt.value,link:F.link.value,theme:APP.estado.theme,model:APP.estado.model};
 }
 function apply(s){
   if(!s||typeof s!=='object')return;
   ['nome','obj','esc','d1','d2','h1','h2','h3','zap','mail','reg','link','frase','gen','cv'].forEach(function(k){if(typeof s[k]==='string')F[k].value=s[k].slice(0,F[k].maxLength>0?F[k].maxLength:200)});
   if(s.tipo){for(var i=0;i<F.tipo.options.length;i++)if(F.tipo.options[i].value===s.tipo)F.tipo.value=s.tipo}
-  APP.estado.fundo=APP.listas.fundos.some(function(f){return f.id===s.fundo})?s.fundo:'branco';APP.estado.relevo=s.relevo===true;APP.estado.letra=['branco','preto','tom'].indexOf(s.letra)>=0?s.letra:'';
+  APP.estado.fundo=APP.listas.fundos.some(function(f){return f.id===s.fundo})?s.fundo:'branco';APP.estado.relevo=s.relevo===true;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=s[a.id]===true});APP.estado.letra=['branco','preto','tom'].indexOf(s.letra)>=0?s.letra:'';
   if(typeof s.qr==='boolean')F.qr.checked=s.qr;
   F.fon.checked=s.fon!==false;F.eon.checked=s.eon!==false;
   if(/^\s*em busca de (uma )?oportunidades?\.?\s*$/i.test(F.frase.value))F.frase.value='';
@@ -3456,7 +3488,7 @@ $('file').onchange=function(){
 function limparTudo(){
   if(!window.confirm('Apagar tudo o que você digitou neste aparelho?'))return;
   ['nome','obj','esc','d1','d2','h1','h2','h3','zap','mail','reg','link','frase','gen','cv'].forEach(function(k){F[k].value=''});['f-cid','f-ddd','f-num'].forEach(function(i){$(i).value=''});APP.estado.cid='';APP.estado.gm=false;APP.estado.uf=false;APP.estado.autoQ=[];APP.estado.tirei=[];APP.estado.vm=1;APP.estado.hm=1;
-  F.tipo.selectedIndex=0;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=true;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';APP.estado.theme='petroleo';APP.estado.fundo='branco';APP.estado.letra='';APP.estado.relevo=false;delete $('msg').dataset.touched;
+  F.tipo.selectedIndex=0;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=true;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';APP.estado.theme='petroleo';APP.estado.fundo='branco';APP.estado.letra='';APP.estado.relevo=false;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=false});delete $('msg').dataset.touched;
   try{localStorage.removeItem(KEY)}catch(e){registra(e)}
   syncUI();APP.acoes.refresh&&APP.acoes.refresh();chips();render();say('Tudo apagado.');
 };
@@ -3708,8 +3740,8 @@ try{
  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(t==='button')e.type='button';return e}
  var p=$('h-prev').closest('section,.panel');p.id='previa';
  var abrir=el('button','vercartao','👁 Ver meu cartão'),v=el('div','visor'),topo=el('div','vtopo'),voltar=el('button','','← Voltar'),girar=el('button','','⟳ Girar'),
-     palco=el('div','vpalco'),im=el('img'),aviso=el('div','vaviso'),forma=el('div','vlinha'),modelos=el('div','vlinha'),cores=el('div','vlinha vcores'),enviar=el('button','venviar'),bfundo=el('button','vfundo','🎨 Personalizar fundo'),menu=el('div','vmenu'),mf=el('div','ch'),ml=el('div','ch'),mr=el('label','vrelevo'),vr=el('input'),ok=el('button','vok','Pronto'),angulo=90,cache={},atual=null;
- im.alt='Seu cartão';topo.append(voltar,bfundo,girar);menu.hidden=true;vr.type='checkbox';vr.id='v-relevo';vr.setAttribute('role','switch');mr.append(vr,el('span','','Relevo'));mf.setAttribute('aria-label','Cor do fundo');ml.setAttribute('aria-label','Cor da letra');menu.append(mf,ml,mr,ok);palco.append(im);v.append(topo,palco,aviso,forma,modelos,cores,enviar,menu);document.body.append(abrir,v);
+     palco=el('div','vpalco'),im=el('img'),aviso=el('div','vaviso'),forma=el('div','vlinha'),modelos=el('div','vlinha'),cores=el('div','vlinha vcores'),enviar=el('button','venviar'),bfundo=el('button','vfundo','🎨 Personalizar fundo'),menu=el('div','vmenu'),mf=el('div','ch'),ml=el('div','ch'),mr=el('label','vrelevo'),vr=el('input'),ok=el('button','vok','Pronto'),ma=el('div','acab'),angulo=90,cache={},atual=null;
+ im.alt='Seu cartão';topo.append(voltar,bfundo,girar);menu.hidden=true;vr.type='checkbox';vr.id='v-relevo';vr.setAttribute('role','switch');mr.append(vr,el('span','','Relevo'));mf.setAttribute('aria-label','Cor do fundo');ml.setAttribute('aria-label','Cor da letra');APP.acoes.chaves(ma,function(){renova()});menu.append(mf,ml,mr,ok,ma);palco.append(im);v.append(topo,palco,aviso,forma,modelos,cores,enviar,menu);document.body.append(abrir,v);
  function aba(nome){return [].find.call(document.querySelectorAll('#previa .tab'),function(x){return x.textContent.trim().indexOf(nome)===0})}
  function ehH(){return $('stage').classList.contains('h')}
  function ajusta(){

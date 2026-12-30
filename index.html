@@ -205,6 +205,14 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 .vmenu .vrelevo{margin-left:4px}
 .acab{display:flex;flex-wrap:wrap;gap:6px 14px}
 .acab .chave{display:flex;align-items:center;gap:7px;min-height:32px;font-weight:600;cursor:pointer}
+#sugestoes{margin:0 0 8px}
+#sugestoes p{margin:0 0 6px;font-size:13px;font-weight:700}
+#sugestoes div{display:grid;grid-template-columns:repeat(3,minmax(0,96px));gap:8px}
+#sugestoes button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;border:2px solid #d5dde3;border-radius:10px;background:#fff;color:#12263f;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer}
+#sugestoes button[aria-pressed=true]{border-color:#0f6b73;background:#DCEFF0}
+#sugestoes img{width:100%;height:auto;aspect-ratio:9/16}
+#vms.rec>[data-v="5"]::before,#hms.rec>[data-hm="5"]::before{content:'★';position:absolute;top:1px;right:4px;font-size:11px}
+#vms.rec>[data-v="5"],#hms.rec>[data-hm="5"]{position:relative}
 @media (max-width:500px){.fundobar .acab{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.fundobar .acab .chave{flex-direction:column;gap:3px}}
 .vmenu .acab{width:100%;flex-wrap:wrap;justify-content:space-between;gap:4px}
 .vmenu .acab .chave{gap:5px}
@@ -466,6 +474,7 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
     <button class="tab" role="tab" id="tab-v" aria-selected="true" data-m="v">Vertical<br><small>celular em pé e WhatsApp</small></button>
     <button class="tab" role="tab" id="tab-h" aria-selected="false" data-m="h">Horizontal<br><small>status, posts e e-mail</small></button>
   </div>
+  <div id="sugestoes" role="group" aria-labelledby="sug-t" hidden><p id="sug-t">★ Sugestões para o primeiro emprego (modelo 5)</p><div></div></div>
   <div class="tabs" id="hms" role="group" aria-label="Modelo horizontal" hidden><button type="button" class="tab" data-hm="1">Modelo 1</button><button type="button" class="tab" data-hm="2">Modelo 2</button><button type="button" class="tab" data-hm="3">Modelo 3</button><button type="button" class="tab" data-hm="4">Modelo 4</button><button type="button" class="tab" data-hm="5">Modelo 5</button><button type="button" class="tab" data-hm="6">Modelo 6</button></div>
   <div class="tabs" id="vms" role="group" aria-label="Modelo vertical"><button type="button" class="tab" data-v="1">Modelo 1</button><button type="button" class="tab" data-v="2">Modelo 2</button><button type="button" class="tab" data-v="3">Modelo 3</button><button type="button" class="tab" data-v="4">Modelo 4</button><button type="button" class="tab" data-v="5">Modelo 5</button><button type="button" class="tab" data-v="6">Modelo 6</button></div>
   <div class="fundobar"><span>Fundo</span><div class="ch" id="fundos" role="group" aria-label="Cor do fundo"></div><div class="ch" id="letras" role="group" aria-label="Cor da letra"></div><label class="check"><input type="checkbox" id="f-relevo"> <span>Relevo</span></label><div class="acab" id="acabamentos" role="group" aria-label="Acabamento"></div></div>
@@ -548,6 +557,7 @@ var APP={erros:[],
   estado:{hm:1,vm:1,model:'v',theme:'petroleo',fundo:'branco',letra:'',relevo:false,borda:false,prensado:false,papel:false,problemas:[],autoQ:[],tirei:[],timer:null,podeEnviar:false},
   acoes:{},
   listas:{
+    sugestoes:{tipo:'Primeiro Emprego',modelo:5,fundo:'branco',cores:['royal','verde','cinza']},
     acabamentos:[{id:'borda',nome:'Borda'},{id:'prensado',nome:'Prensado'},{id:'papel',nome:'Papel'}],
     fundos:[{id:'branco',nome:'Branco',cor:'#FFFFFF'},{id:'marfim',nome:'Marfim',cor:'#FBF7EF'},{id:'gelo',nome:'Gelo azulado',cor:'#F2F6FB'},{id:'perola',nome:'Cinza pérola',cor:'#F3F3F1'},{id:'lavanda',nome:'Lavanda fosca',cor:'#969DBA',corCom:{branco:'#6E7490'},tom:'#222B5E',letra:'tom',temas:['roxo','royal','cinza']},{id:'verdef',nome:'Verde fosco',cor:'#5F9980',corCom:{branco:'#4E7D69'},tom:'#0B3D29',letra:'preto',temas:['verde','petroleo','cinza']},{id:'azul',nome:'Azul fosco',cor:'#558EBB',tom:'#0A2F5C',letra:'preto',temas:['royal','petroleo','cinza']},{id:'ardosia',nome:'Ardósia fosca',cor:'#61727E',corCom:{preto:'#8495A1',tom:'#8495A1'},tom:'#101C26',letra:'branco',temas:['petroleo','royal','cinza']},{id:'terracota',nome:'Terracota fosca',cor:'#AD6C5E',tom:'#3A130B',letra:'branco',temas:['grafite','cinza']}],
     temas:[
@@ -3258,8 +3268,31 @@ function chavesAcabamento(onde,aoMudar){APP.listas.acabamentos.forEach(function(
   i.onchange=function(){APP.estado[a.id]=i.checked;render();if(aoMudar)aoMudar()};l.append(i,s);onde.appendChild(l)})}
 APP.acoes.chaves=chavesAcabamento;
 
+/* sugestões: miniaturas desenhadas uma vez, com os dados de exemplo; quem chama redesenha o cartão depois */
+function sugestoes(){
+  var S=APP.listas.sugestoes,cx=$('sugestoes'),lista=cx.lastElementChild,mostra=F.tipo.value===S.tipo;
+  cx.hidden=!mostra;$('vms').classList.toggle('rec',mostra);$('hms').classList.toggle('rec',mostra);
+  if(!mostra)return;
+  if(!lista.children.length)S.cores.forEach(function(id){var b=document.createElement('button'),t=APP.listas.temas.filter(function(x){return x.id===id})[0];
+    b.type='button';b.dataset.cor=id;b.appendChild(document.createElement('img')).alt='';b.appendChild(document.createElement('span')).textContent=t.nome;
+    b.onclick=function(){APP.estado.vm=APP.estado.hm=S.modelo;APP.estado.theme=id;APP.estado.fundo=S.fundo;APP.estado.letra='';render()};lista.appendChild(b)});
+  [].forEach.call(lista.children,function(b){var atual=APP.estado.model==='h'?APP.estado.hm:APP.estado.vm;
+    b.setAttribute('aria-pressed',atual===S.modelo&&APP.estado.theme===b.dataset.cor&&APP.estado.fundo===S.fundo)});
+}
+function miniaturas(){
+  var S=APP.listas.sugestoes,E=APP.estado,antes={vm:E.vm,fundo:E.fundo,letra:E.letra,relevo:E.relevo,borda:E.borda,prensado:E.prensado,papel:E.papel,ph:E.ph};
+  E.vm=S.modelo;E.fundo=S.fundo;E.letra='';E.relevo=E.borda=E.prensado=E.papel=E.ph=false;
+  [].forEach.call($('sugestoes').lastElementChild.children,function(b){
+    var t=APP.listas.temas.filter(function(x){return x.id===b.dataset.cor})[0];
+    drawV(Object.assign({frase:'Disponível para começar e aprender na prática'},APP.listas.exemplo),cores(t),'https://wa.me/5511987654321','');
+    var c=document.createElement('canvas');c.width=216;c.height=384;c.getContext('2d').drawImage(cv,0,0,216,384);b.firstChild.src=c.toDataURL()});
+  Object.assign(E,antes);
+}
 function render(){
   personalizar();
+  sugestoes();
+  var im=$('sugestoes').querySelector('img');
+  if(im&&!im.src&&!$('sugestoes').hidden)miniaturas();
   var d=readForm(),sample=isEmpty(d);
   APP.estado.ph=!sample;
   var data=sample?Object.assign({},APP.listas.exemplo,{d1:d.d1,d2:d.d2}):d;

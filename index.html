@@ -2960,7 +2960,7 @@ var MED={
     base:{x0:100,xQR:1612,xFim:1820,xLinhaQR:1850,linhaY:770,divY:794,divAlt:150,iconeY:819,textoY:903,qr:[1642,792,180]}},
   qualidades:{tam:49,min:44,passo:54,icone:19,recuo:52},
   contatoMaior:{ddd:48,num:70,numMax:72,email:52},
-  modelos456:{qualTam:46,qualMais:3,qualVao:70,qualLarg:1760,qualIcone:20,qualRecuo:56},
+  modelos456:{qualTam:49,qualDuas:40,qualVao:70,qualLarg:1760,qualIcone:20,qualRecuo:56},
   emPe:{larg:1080,alt:1920,meio:540,canto:[310,238],agradece:{y:1812,tam:39},fimBlocoBaixo:1722,qr:{x:785,dy:30,tam:205},disp:{x:220,larg:640,alt:132},
     ordem:{1:['nome','esc','tipo','obj','frase'],2:['tipo','obj','nome','frase','esc'],3:['tipo','obj','esc','nome','frase'],
       4:['tipo','nome','obj','esc','frase'],5:['tipo','nome','obj','esc','quals','frase'],6:['tipo','obj','esc','frase','nome']}}
@@ -3115,18 +3115,19 @@ function drawH(d,t,qrUrl,qrCap){
   function frases(k,v,larg,size,min,w,cor,it,rel){var o=wrap(v,larg,2,size,min,w,it),p=o.size*1.15;
     B[k]={h:o.lines.length*p,f:function(y){o.lines.forEach(function(l,i){text(l,960,y+p*(i+.5),w,o.size,cor,'center',it,rel)})}}}
   frases('tipo',d.tipo,1100,64,40,'800',t.acc,true,'forte');
-  frases('obj',d.obj,1500,44,30,'700',t.acc,false,'leve');
+  frases('obj',d.obj,1500,52,38,'700',t.acc,false,'leve');
   frases('nome',d.nome,1600,140,64,'800',t.navy,false,'forte');
   if(d.frase!==null)frases('frase',d.frase||'Clique numa frase abaixo ou escreva a sua',1500,44,30,'500',d.frase?t.txt:'#E57373',true);
-  if(d.esc!==null&&d.esc!==undefined){var es=d.esc||'Escreva sua escolaridade ou desative',ez=fit(es,1400,40,26,'400');
+  if(d.esc!==null&&d.esc!==undefined){var es=d.esc||'Escreva sua escolaridade ou desative',ez=fit(es,1400,48,34,'400');
     B.esc={h:ez*1.25,f:function(y){var x=960-(largura(es,'400',ez)+62)/2,m=y+ez*.62;icoCap(x+24,m,24,t.acc);text(es,x+62,m,'400',ez,d.esc?t.txt:'#E57373','left')}}}
   if(d.h.length){
-    /* letra: a que caberia em uma linha só, mais o aumento; faltando largura, as qualidades passam para a linha de baixo */
-    var M4=MED.modelos456,r=M4.qualRecuo,z=M4.qualTam;
-    var medeFila=function(l,vao){return l.reduce(function(n,h){return n+largura(h,'400',z)+r},0)+(vao||M4.qualVao)*(l.length-1)};
-    while(medeFila(d.h,90)>1640&&z>26)z-=2;
-    z+=M4.qualMais;
-    var filas=[[]];d.h.forEach(function(h){var f=filas[filas.length-1];if(f.length&&medeFila(f.concat(h))>M4.qualLarg)filas.push([h]);else f.push(h)});
+    /* letra grande: uma linha só se couber sem ficar menor que qualDuas; senão, duas linhas */
+    var M4=MED.modelos456,r=M4.qualRecuo,z=M4.qualTam,filas;
+    var medeFila=function(l){return l.reduce(function(n,h){return n+largura(h,'400',z)+r},0)+M4.qualVao*(l.length-1)};
+    var divide=function(){filas=[[]];d.h.forEach(function(h){var f=filas[filas.length-1];if(f.length&&medeFila(f.concat(h))>M4.qualLarg)filas.push([h]);else f.push(h)})};
+    while(medeFila(d.h)>M4.qualLarg&&z>M4.qualDuas)z-=1;
+    divide();
+    while(z>26&&(filas.length>2||filas.some(function(f){return medeFila(f)>M4.qualLarg}))){z-=1;divide()}
     B.quals={h:56*filas.length,f:function(y){filas.forEach(function(f,n){var x=960-medeFila(f)/2,m=y+56*n;
       f.forEach(function(h){icoCheck(x+M4.qualIcone,m+27,M4.qualIcone,'#1B8A3E');text(h,x+r,m+28,'400',z,t.txt,'left');x+=largura(h,'400',z)+r+M4.qualVao})})}};
   }
@@ -3136,7 +3137,11 @@ function drawH(d,t,qrUrl,qrCap){
   var F1=MED.deitado.faixa,soma=ordem.reduce(function(n,k){return n+B[k].h},0);
   var gap=Math.max(4,Math.min(44,(F1.fim-F1.ini-soma)/(ordem.length-1||1)));
   var y=F1.ini+Math.max(0,(F1.fim-F1.ini-soma-gap*(ordem.length-1))/2);
+  /* textos muito longos: encolhe o bloco de cima por igual para não passar da linha dos contatos */
+  var enc=Math.min(1,(F1.fim-F1.ini)/(soma+gap*(ordem.length-1)));
+  ctx.save();ctx.translate(960,F1.ini);ctx.scale(enc,enc);ctx.translate(-960,-F1.ini);
   ordem.forEach(function(k){B[k].f(y);y+=B[k].h+gap});
+  ctx.restore();
   rodape(d,t,qrUrl,qrCap,['reg','zap','mail']);
   text('Agradeço a atenção e estou à disposição.',MED.deitado.meio,MED.deitado.agradece.y,'600',MED.deitado.agradece.tam,t.navy,'center',true);
 }
@@ -3150,10 +3155,10 @@ function drawV(d,t,qrUrl,qrCap){
   function bloco(k,h,f){B[k]={h:h,f:f}}
   function linhas(k,v,max,size,min,w,color,it,lh){var o=wrap(v,max,2,size,min,w,it);if(k==='nome')nomeLinhas=o.lines.length;bloco(k,o.lines.length*o.size*lh,function(y){o.lines.forEach(function(l,i){text(l,540,y+o.size*lh*(i+.5),w,o.size,color,'center',it,k==='obj'?'leve':k==='frase'?null:'forte')})})}
   linhas('tipo',d.tipo,860,84,48,'800',t.acc,true,1.15);
-  linhas('obj',d.obj,940,44,30,'700',t.acc,false,1.2);
+  linhas('obj',d.obj,940,52,38,'700',t.acc,false,1.2);
   var nomeLinhas=1;linhas('nome',d.nome.replace(/ (de|da|do|das|dos) /gi,' $1\u00a0').replace(/ e /gi,' e\u00a0'),960,138,64,'800',t.navy,false,1.08);
   if(d.frase!==null)linhas('frase',d.frase||'Clique numa frase abaixo ou escreva a sua',880,d.frase?44:40,30,'500',d.frase?t.txt:'#E57373',true,1.25);
-  if(d.esc!==null&&d.esc!==undefined){var es=wrap(d.esc||'Escreva sua escolaridade ou desative',820,2,40,26,'400');bloco('esc',es.lines.length*es.size*1.25,function(y){ctx.font=font('400',es.size);var mw=Math.max.apply(null,es.lines.map(function(l){return ctx.measureText(l).width})),x=540-(mw+62)/2;icoCap(x+24,y+es.size*.62,24,t.acc);es.lines.forEach(function(l,i){text(l,x+62,y+es.size*1.25*(i+.5),'400',es.size,d.esc?t.txt:'#E57373','left')})})}
+  if(d.esc!==null&&d.esc!==undefined){var es=wrap(d.esc||'Escreva sua escolaridade ou desative',820,2,48,34,'400');bloco('esc',es.lines.length*es.size*1.25,function(y){ctx.font=font('400',es.size);var mw=Math.max.apply(null,es.lines.map(function(l){return ctx.measureText(l).width})),x=540-(mw+62)/2;icoCap(x+24,y+es.size*.62,24,t.acc);es.lines.forEach(function(l,i){text(l,x+62,y+es.size*1.25*(i+.5),'400',es.size,d.esc?t.txt:'#E57373','left')})})}
   if(d.h.length){
     var qs=d.h.map(function(h){return wrap(h,700,2,40,30,'400')}),mx=0,tot=0;
     qs.forEach(function(q){ctx.font=font('400',q.size);q.lines.forEach(function(l){mx=Math.max(mx,ctx.measureText(l).width)});tot+=Math.max(72,q.lines.length*48+20)});

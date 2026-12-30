@@ -207,7 +207,6 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 .acab .chave{display:flex;align-items:center;gap:7px;min-height:32px;font-weight:600;cursor:pointer}
 .vmenu .acab{width:100%;flex-wrap:wrap;justify-content:space-between;gap:4px}
 .vmenu .acab .chave{gap:5px}
-.vmenu .acab .chave:nth-child(4){width:100%}
 .vmenu input#v-relevo,.vmenu .acab input{width:50px;height:32px}
 .vmenu input#v-relevo::after,.vmenu .acab input::after{width:26px;height:26px}
 .vmenu input#v-relevo:checked::after,.vmenu .acab input:checked::after{left:21px}
@@ -516,7 +515,7 @@ ONDE MEXER (procure pelo nome, não pelo número da linha)
 - Posição ou tamanho principal no cartão: MED
 - Botão de ação: COMANDOS
 - Cor de fundo: APP.listas.fundos (o primeiro é o padrão); relevo: MED.relevo e o 9º valor de text()
-- Acabamento (borda, prensado, papel, unir cantos): APP.listas.acabamentos, MED.acab e o bloco "ACABAMENTO DO CARTÃO"
+- Acabamento (borda, prensado, papel): APP.listas.acabamentos, MED.acab e o bloco "ACABAMENTO DO CARTÃO"
 - Aparência da tela: estilo de id "tela", editando a regra que já existe
 - Modelo novo: botão em #hms ou #vms, desenho, medidas em MED e limite em apply()
 
@@ -545,10 +544,10 @@ ANTES DE ENTREGAR
 /* BASE: um só relógio para tarefas repetidas e registro de falhas */
 /* PONTO CENTRAL: listas oficiais, estado da tela e ações usadas entre as partes */
 var APP={erros:[],
-  estado:{hm:1,vm:1,model:'v',theme:'petroleo',fundo:'branco',letra:'',relevo:false,borda:false,prensado:false,papel:false,unir:false,problemas:[],autoQ:[],tirei:[],timer:null,podeEnviar:false},
+  estado:{hm:1,vm:1,model:'v',theme:'petroleo',fundo:'branco',letra:'',relevo:false,borda:false,prensado:false,papel:false,problemas:[],autoQ:[],tirei:[],timer:null,podeEnviar:false},
   acoes:{},
   listas:{
-    acabamentos:[{id:'borda',nome:'Borda'},{id:'prensado',nome:'Prensado'},{id:'papel',nome:'Papel'},{id:'unir',nome:'Unir cantos'}],
+    acabamentos:[{id:'borda',nome:'Borda'},{id:'prensado',nome:'Prensado'},{id:'papel',nome:'Papel'}],
     fundos:[{id:'branco',nome:'Branco',cor:'#FFFFFF'},{id:'marfim',nome:'Marfim',cor:'#FBF7EF'},{id:'gelo',nome:'Gelo azulado',cor:'#F2F6FB'},{id:'perola',nome:'Cinza pérola',cor:'#F3F3F1'},{id:'lavanda',nome:'Lavanda fosca',cor:'#969DBA',corCom:{branco:'#6E7490'},tom:'#222B5E',letra:'tom',temas:['roxo','royal','cinza']},{id:'verdef',nome:'Verde fosco',cor:'#5F9980',corCom:{branco:'#4E7D69'},tom:'#0B3D29',letra:'preto',temas:['verde','petroleo','cinza']},{id:'azul',nome:'Azul fosco',cor:'#558EBB',tom:'#0A2F5C',letra:'preto',temas:['royal','petroleo','cinza']},{id:'ardosia',nome:'Ardósia fosca',cor:'#61727E',corCom:{preto:'#8495A1',tom:'#8495A1'},tom:'#101C26',letra:'branco',temas:['petroleo','royal','cinza']},{id:'terracota',nome:'Terracota fosca',cor:'#AD6C5E',tom:'#3A130B',letra:'branco',temas:['grafite','cinza']}],
     temas:[
  {id:'petroleo',nome:'Azul-petróleo',navy:'#0E2A50',acc:'#0F7C86',light:'#BFE3E3',pill:'#E4F0F3',txt:'#0E2A50'},
@@ -3024,8 +3023,9 @@ function text(t,x,y,w,s,color,align,it,rel){
   var g=ctx.createLinearGradient(0,y-s*.4,0,y+s*.4);g.addColorStop(0,clara?'#FFFFFF':mistura(color,'#FFFFFF',.34));g.addColorStop(1,clara?'#DDE3E8':color);
   ctx.fillStyle=g;ctx.fillText(t,x,y)}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function curvaCanto(a,b){ctx.moveTo(0,0);ctx.lineTo(a,0);ctx.quadraticCurveTo(a*.34,b*.30,0,b);ctx.closePath()}
 function corner(a,b,t){
-  function shape(a,b,c){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(a,0);ctx.quadraticCurveTo(a*.34,b*.30,0,b);ctx.closePath();ctx.fillStyle=c;ctx.fill()}
+  function shape(a,b,c){ctx.beginPath();curvaCanto(a,b);ctx.fillStyle=c;ctx.fill()}
   shape(a,b,t.light);shape(a*.88,b*.79,t.acc);shape(a*.68,b*.50,t.navy);
 }
 function corners(W,H,a,b,t){
@@ -3215,23 +3215,24 @@ function personalizar(){
   [].forEach.call($('letras').children,function(b){var on=b.dataset.letra===l,c={branco:'#FFFFFF',preto:'#000000',tom:f.tom||'#000000'}[b.dataset.letra];b.className=on?'on':'';b.style.background=c;b.style.color=b.dataset.letra==='branco'?'#12263f':'#fff';b.textContent=on?'✓':'A';b.setAttribute('aria-pressed',on)});
   [].forEach.call(cx.children,function(b){var on=b.dataset.fundo===APP.estado.fundo;b.className=on?'on':'';b.textContent=on?'✓':'';b.setAttribute('aria-pressed',on)});
   $('f-relevo').checked=APP.estado.relevo;
-  [].forEach.call(document.querySelectorAll('input[data-acab]'),function(i){i.checked=APP.estado[i.dataset.acab];if(i.dataset.acab==='unir')i.parentNode.style.display=APP.estado.prensado?'':'none'});
+  [].forEach.call(document.querySelectorAll('input[data-acab]'),function(i){i.checked=APP.estado[i.dataset.acab]});
 }
-/* ===== ACABAMENTO DO CARTÃO: papel e prensado vão sobre o fundo (atrás das curvas e do texto); borda vai por cima ===== */
+/* ===== ACABAMENTO DO CARTÃO: papel e prensado vão sobre o fundo (atrás do texto); com o prensado, pegam também os cantos; borda vai por cima ===== */
 var graoCache=null;
 function grao(){if(graoCache)return graoCache;var c=document.createElement('canvas');c.width=c.height=256;var g=c.getContext('2d'),n=7;
   /* grão em blocos de 3x3 e poucos tons: mantém o arquivo leve */
   for(var y=0;y<256;y+=3)for(var x=0;x<256;x+=3){n=(n*16807)%2147483647;var v=96+(n&3)*22;g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(x,y,3,3)}
   graoCache=c;return c}
-/* "Unir cantos" só vale com o Prensado: o acabamento é desenhado por cima dos cantos */
-function unido(){return APP.estado.unir&&APP.estado.prensado}
-function cantosEAcabamento(W,H,c,t){if(!unido())acabamentoFundo(W,H);corners(W,H,c[0],c[1],t);if(unido())acabamentoFundo(W,H)}
-function acabamentoFundo(W,H){var M=MED.acab,s=Math.min(W,H);
+/* Prensado sempre pega os dois cantos coloridos: o mesmo acabamento é redesenhado só dentro deles */
+function cantosEAcabamento(W,H,c,t){acabamentoFundo(W,H);corners(W,H,c[0],c[1],t);if(!APP.estado.prensado)return;
+  ctx.save();ctx.beginPath();ctx.save();curvaCanto(c[0],c[1]);ctx.translate(W,H);ctx.rotate(Math.PI);curvaCanto(c[0],c[1]);ctx.restore();ctx.clip();
+  acabamentoFundo(W,H,true);ctx.restore()}
+function acabamentoFundo(W,H,noCanto){var M=MED.acab,s=Math.min(W,H);
   if(APP.estado.papel){ctx.save();ctx.globalAlpha=M.grao;ctx.globalCompositeOperation='soft-light';ctx.fillStyle=ctx.createPattern(grao(),'repeat');ctx.fillRect(0,0,W,H);
     ctx.globalCompositeOperation='multiply';ctx.globalAlpha=M.grao*.4;ctx.fillRect(0,0,W,H);ctx.restore()}
   if(APP.estado.prensado){var m=s*M.friso,e=s*M.fio;ctx.save();ctx.lineWidth=e;
-    var f=fundoAtual().temas?fundo():null,u=unido();
-    (f?[[0,u?'rgba(0,0,0,.3)':mistura(f,'#000000',.3)],[e,u?'rgba(255,255,255,.22)':mistura(f,'#FFFFFF',.22)]]:[[0,'rgba(20,30,45,.28)'],[e,'rgba(255,255,255,.9)']]).forEach(function(p){ctx.strokeStyle=p[1];rr(m+p[0],m+p[0],W-2*m,H-2*m,s*M.canto);ctx.stroke()});ctx.restore()}}
+    /* sombra e luz translúcidas assumem o tom de cada cor que está por baixo (cantos e fundos foscos) */
+    (noCanto||fundoAtual().temas?[[0,'rgba(0,0,0,.3)'],[e,'rgba(255,255,255,.22)']]:[[0,'rgba(20,30,45,.28)'],[e,'rgba(255,255,255,.9)']]).forEach(function(p){ctx.strokeStyle=p[1];rr(m+p[0],m+p[0],W-2*m,H-2*m,s*M.canto);ctx.stroke()});ctx.restore()}}
 function bordaCartao(W,H){if(!APP.estado.borda)return;var e=Math.min(W,H)*MED.acab.borda;ctx.save();
   function faixa(x0,y0,x1,y1,cor,x,y,w,h){var g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,cor+'.85)');g.addColorStop(1,cor+'0)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}
   var luz='rgba(255,255,255,',som='rgba(20,30,45,';
@@ -3241,7 +3242,7 @@ function bordaCartao(W,H){if(!APP.estado.borda)return;var e=Math.min(W,H)*MED.ac
 /* chaves liga/desliga: servem para a barra do computador e para o menu da tela cheia */
 function chavesAcabamento(onde,aoMudar){APP.listas.acabamentos.forEach(function(a){var l=document.createElement('label'),i=document.createElement('input'),s=document.createElement('span');
   l.className='chave';i.type='checkbox';i.setAttribute('role','switch');i.dataset.acab=a.id;i.checked=APP.estado[a.id];s.textContent=a.nome;
-  i.onchange=function(){APP.estado[a.id]=i.checked;render();if(aoMudar)aoMudar()};l.append(i,s);if(a.id==='unir'&&!APP.estado.prensado)l.style.display='none';onde.appendChild(l)})}
+  i.onchange=function(){APP.estado[a.id]=i.checked;render();if(aoMudar)aoMudar()};l.append(i,s);onde.appendChild(l)})}
 APP.acoes.chaves=chavesAcabamento;
 
 function render(){

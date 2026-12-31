@@ -140,9 +140,9 @@ section .tab{font-size:14px;padding:6px}
  .wrap>section#previa:has(.stage.h){display:flex;flex-direction:column}
  #previa:has(.stage.h) .palco{flex:none;height:min(52vh,420px)}
  #previa:has(.stage.h) .lado{flex:1}
- #previa .barra.dois #hms.tabs:not([hidden]),#previa .barra.dois #vms.tabs:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;flex:1 1 100%;width:100%;margin:0}
- #hms::before,#vms::before{content:'Modelo';grid-column:1/-1;font-size:13px;font-weight:700}
- #previa .barra #hms .tab,#previa .barra #vms .tab{min-width:0;height:54px;padding:0;font-size:23px}
+ #previa .barra.dois #hms.tabs:not([hidden]),#previa .barra.dois #vms.tabs:not([hidden]){display:grid;grid-template-columns:auto repeat(6,minmax(0,1fr));align-items:center;gap:5px;flex:1 1 100%;width:100%;margin:0}
+ #hms::before,#vms::before{content:'Modelo';margin-right:4px;font-size:13px;font-weight:700}
+ #previa .barra #hms .tab,#previa .barra #vms .tab{min-width:0;height:27px;padding:0;font-size:15px;line-height:1;border-radius:8px}
 }
 .passos,.nav{display:flex;gap:6px;position:sticky;background:#fff;z-index:5;padding:6px 0}
 .passos{top:-12px}.nav{bottom:-20px;margin-top:12px}

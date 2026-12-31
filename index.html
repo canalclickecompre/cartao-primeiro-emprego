@@ -218,7 +218,7 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 .vpalco img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:8px}
 .vaviso{text-align:center;font-size:13px;color:#ffd98a;padding:4px 16px}
 .visor>.vaviso.falta{background:#c00000;color:#fff;font-size:15px;font-weight:700;line-height:1.35;border-radius:10px;margin:4px 8px;padding:8px 12px;cursor:pointer}
-.visor .vtopo button.vvolta{justify-self:start;white-space:nowrap;min-height:46px;padding:0 16px;font-size:16px;font-weight:800;background:#1d2b45;border:2px solid #fff;border-radius:12px}
+.visor .vtopo button.vvolta{justify-self:start;white-space:nowrap;min-height:var(--alt-topo,46px);padding:0 16px;font-size:16px;font-weight:800;background:#1d2b45;border:2px solid #fff;border-radius:12px}
 .vlinha{display:flex;justify-content:center;gap:6px;padding:4px 10px;flex-wrap:wrap}
 .visor .vlinha button{background:#1d2b45;border-radius:99px;padding:0 14px}
 .visor .vlinha button[aria-selected=true]{background:#fff;color:#12263f}
@@ -328,10 +328,10 @@ input[type]:not(#_),select:not(#_),textarea:not(#_){font-size:16px}
  body.vendo .visor.cheio{grid-template-columns:0 minmax(0,1fr) 0}
  .visor .vcores button{width:32px}
  .visor .vlado button{width:36px}
- .visor .vtopo{padding-top:4px;padding-bottom:4px}
+ .visor .vtopo{padding-top:4px;padding-bottom:4px;--alt-topo:42px}
  .visor>.vtopo{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
  .visor .vtopo .vdica{justify-self:end;text-align:right;max-width:112px;line-height:1.15}
- .visor .vtopo button{min-height:34px}
+ .visor .vtopo button{min-height:var(--alt-topo)}
  .visor>.vaviso{padding:2px 8px;font-size:12px}
  .visor>.venviar{justify-self:center;width:52%;min-width:200px;min-height:42px;margin:0 0 4px;font-size:16px}
 }

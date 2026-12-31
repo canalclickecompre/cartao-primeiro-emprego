@@ -70,6 +70,7 @@ input:focus,select:focus,button:focus-visible,.swatch:focus-visible{outline:3px 
 .tabs{display:flex;gap:8px;margin-bottom:12px}
 .bloco{border:1px solid #C5D9DC;border-radius:12px;padding:0 12px 14px;margin:14px 0}
 .bloco>h3{margin:0 -12px 4px;padding:9px 12px;background:#E3EFF0;border-left:4px solid var(--teal);border-radius:11px 11px 0 0;font-size:14px;font-weight:800}
+.breve{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9999;background:#FFC247;color:#10233F;font-weight:700;padding:10px 16px;border-radius:10px;white-space:nowrap}
 #quals .escrita{border:2px dashed var(--teal);background:#fff;color:var(--navy)}
 #quals .recusada{border-color:#C00;color:#A00}
 .hint.estrela{background:#FFF6D1;border:1px solid #EBD98F;border-radius:10px;padding:8px 10px;color:#4A3F10}
@@ -251,6 +252,7 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 #sugestoes button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;border:2px solid #d5dde3;border-radius:10px;background:#fff;color:#12263f;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer}
 #sugestoes button[aria-pressed=true]{border-color:#0f6b73;background:#DCEFF0}
 #sugestoes img{width:100%;height:auto;aspect-ratio:9/16}
+@media(min-width:861px){section .barra #vms.tabs:not([hidden]),section .barra #hms.tabs:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}}
 #vms.rec>[data-v="5"]::before,#hms.rec>[data-hm="5"]::before{content:'★';position:absolute;top:1px;right:4px;font-size:11px}
 #vms.rec>[data-v="5"],#hms.rec>[data-hm="5"]{position:relative}
 @media (max-width:500px){.fundobar .acab{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.fundobar .acab .chave{flex-direction:column;gap:3px}}
@@ -334,7 +336,10 @@ input[type]:not(#_),select:not(#_),textarea:not(#_){font-size:16px}
 /* ----- ajuste 10 ----- */
 /* cores na lateral e mais grossas, botão verde menor (celular em pé) */
 @media(orientation:portrait) and (max-width:979px){
- body.vendo .visor{grid-template-columns:32px minmax(0,1fr) 36px;column-gap:0}
+ body.vendo .visor{grid-template-columns:32px minmax(0,1fr) 66px;column-gap:0}
+ html body .visor .vlado .vlinha:has([data-novo]){display:grid;grid-template-columns:repeat(2,31px);gap:4px;justify-content:center}
+ html body .visor .vlado .vlinha:has([data-novo])::before{grid-column:1/-1}
+ html body .visor .vlado .vlinha button.tab[data-v],html body .visor .vlado .vlinha button.tab[data-hm],html body .visor .vlado .vlinha button.tab[data-novo]{width:31px}
  body.vendo .visor.cheio{grid-template-columns:0 minmax(0,1fr) 0}
  .visor .vcores button{width:32px}
  .visor .vlado button{width:36px}
@@ -401,17 +406,18 @@ section .barra #hms .tab{padding:8px 6px;font-size:12.5px;white-space:nowrap}
  section .barra #hms .tab{flex:1 1 0;min-width:0;padding:9px 0}
 }
 /* visor do celular: um número grande para cada modelo (em pé: uma coluna; deitado: grade) */
-html body .visor .vlado .vlinha button.tab[data-hm],html body .visor .vlado .vlinha button.tab[data-v]{font-size:0;writing-mode:horizontal-tb;transform:none;width:calc(36px + var(--x,0px));height:44px;min-height:44px;max-height:44px;padding:0;margin:0;border-radius:12px}
-html body .visor .vlado .vlinha button.tab[data-hm]::after,html body .visor .vlado .vlinha button.tab[data-v]::after{font:800 19px/1 system-ui,sans-serif}
+html body .visor .vlado .vlinha button.tab[data-hm],html body .visor .vlado .vlinha button.tab[data-v],html body .visor .vlado .vlinha button.tab[data-novo]{font-size:0;writing-mode:horizontal-tb;transform:none;width:calc(36px + var(--x,0px));height:44px;min-height:44px;max-height:44px;padding:0;margin:0;border-radius:12px}
+html body .visor .vlado .vlinha button.tab[data-hm]::after,html body .visor .vlado .vlinha button.tab[data-v]::after,html body .visor .vlado .vlinha button.tab[data-novo]::after{font:800 19px/1 system-ui,sans-serif}
 html body .visor .vlado .vlinha button.tab[data-hm]::after{content:attr(data-hm)}
-html body .visor .vlado .vlinha button.tab[data-v]::after{content:attr(data-v)}
+html body .visor .vlado .vlinha button.tab[data-novo]::after{content:attr(data-novo)}
+html body .visor .vlado .vlinha button.tab[data-v]::after,html body .visor .vlado .vlinha button.tab[data-novo]::after{content:attr(data-v)}
 html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .vlinha:has([data-v])::before{content:'Nº';text-align:center;color:#cfe3ff;font:700 11px/1 system-ui,sans-serif}
 @media (orientation:landscape) and (max-height:520px){
  html body .visor .vlado{gap:8px}
- html body .visor .vlado .vlinha button.tab:not([data-hm]):not([data-v]){--alt:clamp(34px,calc((100dvh - 150px)/3),54px);height:var(--alt);min-height:var(--alt);max-height:var(--alt);width:120px;font-size:16px;font-weight:800}
+ html body .visor .vlado .vlinha button.tab:not([data-hm]):not([data-v]):not([data-novo]){--alt:clamp(34px,calc((100dvh - 150px)/3),54px);height:var(--alt);min-height:var(--alt);max-height:var(--alt);width:120px;font-size:16px;font-weight:800}
  html body .visor .vlado .vlinha:has([data-hm]),html body .visor .vlado .vlinha:has([data-v]){display:grid;grid-template-columns:repeat(3,38px);justify-content:center;gap:4px}
  html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .vlinha:has([data-v])::before{content:'Modelo';grid-column:1/-1}
- html body .visor .vlado .vlinha button.tab[data-hm],html body .visor .vlado .vlinha button.tab[data-v]{width:38px;height:40px;min-height:40px;max-height:40px}
+ html body .visor .vlado .vlinha button.tab[data-hm],html body .visor .vlado .vlinha button.tab[data-v],html body .visor .vlado .vlinha button.tab[data-novo]{width:38px;height:40px;min-height:40px;max-height:40px}
 }
 </style>
 </head>
@@ -531,8 +537,8 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
     <button class="tab" role="tab" id="tab-v" aria-selected="true" data-m="v">Vertical<br><small>celular em pé e WhatsApp</small></button>
     <button class="tab" role="tab" id="tab-h" aria-selected="false" data-m="h">Horizontal<br><small>status, posts e e-mail</small></button>
   </div>
-  <div class="tabs" id="hms" role="group" aria-label="Modelo horizontal" hidden><button type="button" class="tab" data-hm="1" aria-label="Modelo 1">1</button><button type="button" class="tab" data-hm="2" aria-label="Modelo 2">2</button><button type="button" class="tab" data-hm="3" aria-label="Modelo 3">3</button><button type="button" class="tab" data-hm="4" aria-label="Modelo 4">4</button><button type="button" class="tab" data-hm="5" aria-label="Modelo 5">5</button><button type="button" class="tab" data-hm="6" aria-label="Modelo 6">6</button></div>
-  <div class="tabs" id="vms" role="group" aria-label="Modelo vertical"><button type="button" class="tab" data-v="1" aria-label="Modelo 1">1</button><button type="button" class="tab" data-v="2" aria-label="Modelo 2">2</button><button type="button" class="tab" data-v="3" aria-label="Modelo 3">3</button><button type="button" class="tab" data-v="4" aria-label="Modelo 4">4</button><button type="button" class="tab" data-v="5" aria-label="Modelo 5">5</button><button type="button" class="tab" data-v="6" aria-label="Modelo 6">6</button></div>
+  <div class="tabs" id="hms" role="group" aria-label="Modelo horizontal" hidden><button type="button" class="tab" data-hm="1" aria-label="Modelo 1">1</button><button type="button" class="tab" data-hm="2" aria-label="Modelo 2">2</button><button type="button" class="tab" data-hm="3" aria-label="Modelo 3">3</button><button type="button" class="tab" data-hm="4" aria-label="Modelo 4">4</button><button type="button" class="tab" data-hm="5" aria-label="Modelo 5">5</button><button type="button" class="tab" data-hm="6" aria-label="Modelo 6">6</button><button type="button" class="tab" data-novo="7" aria-label="Modelo 7, em construção">7</button><button type="button" class="tab" data-novo="8" aria-label="Modelo 8, em construção">8</button><button type="button" class="tab" data-novo="9" aria-label="Modelo 9, em construção">9</button><button type="button" class="tab" data-novo="10" aria-label="Modelo 10, em construção">10</button><button type="button" class="tab" data-novo="11" aria-label="Modelo 11, em construção">11</button></div>
+  <div class="tabs" id="vms" role="group" aria-label="Modelo vertical"><button type="button" class="tab" data-v="1" aria-label="Modelo 1">1</button><button type="button" class="tab" data-v="2" aria-label="Modelo 2">2</button><button type="button" class="tab" data-v="3" aria-label="Modelo 3">3</button><button type="button" class="tab" data-v="4" aria-label="Modelo 4">4</button><button type="button" class="tab" data-v="5" aria-label="Modelo 5">5</button><button type="button" class="tab" data-v="6" aria-label="Modelo 6">6</button><button type="button" class="tab" data-novo="7" aria-label="Modelo 7, em construção">7</button><button type="button" class="tab" data-novo="8" aria-label="Modelo 8, em construção">8</button><button type="button" class="tab" data-novo="9" aria-label="Modelo 9, em construção">9</button><button type="button" class="tab" data-novo="10" aria-label="Modelo 10, em construção">10</button><button type="button" class="tab" data-novo="11" aria-label="Modelo 11, em construção">11</button></div>
   <div class="fundobar"><span>Fundo</span><div class="ch" id="fundos" role="group" aria-label="Cor do fundo"></div><div class="ch" id="letras" role="group" aria-label="Cor da letra"></div><label class="check"><input type="checkbox" id="f-relevo"> <span>Relevo</span></label><div class="acab" id="acabamentos" role="group" aria-label="Acabamento"></div></div>
   <div class="stage" id="stage">
     <span class="chip" id="chip">Exemplo · preencha seus dados</span>
@@ -3518,8 +3524,9 @@ function chips(){
 F.gen.addEventListener('change',function(){campos().forEach(function(c){APP.listas.qualidades.forEach(function(q){if(q.slice(0,3).indexOf(c.value)>=0)c.value=forma(q)})});$('genHint').textContent='';chips()});
 F.cv.addEventListener('input',doTexto);
 [F.h1,F.h2,F.h3].forEach(function(c){c.addEventListener('input',chips)});
-[].forEach.call(document.querySelectorAll('#hms button'),function(b){b.onclick=function(){APP.estado.hm=+b.dataset.hm;APP.estado.vm=APP.estado.hm;render()}});
-[].forEach.call(document.querySelectorAll('#vms button'),function(b){b.onclick=function(){APP.estado.vm=APP.estado.hm=+b.dataset.v;render()}});
+[].forEach.call(document.querySelectorAll('#hms button[data-hm]'),function(b){b.onclick=function(){APP.estado.hm=+b.dataset.hm;APP.estado.vm=APP.estado.hm;render()}});
+[].forEach.call(document.querySelectorAll('#vms button[data-v]'),function(b){b.onclick=function(){APP.estado.vm=APP.estado.hm=+b.dataset.v;render()}});
+[].forEach.call(document.querySelectorAll('[data-novo]'),function(b){b.onclick=function(e){e.stopPropagation();var a=document.createElement('div');a.className='breve';a.setAttribute('role','status');a.textContent='Modelo '+b.dataset.novo+' em construção';document.body.appendChild(a);setTimeout(function(){a.remove()},1800)}});
 function schedule(){clearTimeout(APP.estado.timer);APP.estado.timer=setTimeout(render,90)}
 
 function montarMsg(id,d){

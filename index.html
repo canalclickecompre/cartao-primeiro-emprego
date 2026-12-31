@@ -122,11 +122,27 @@ section .tab{font-size:14px;padding:6px}
 /* ===== AJUSTES DE TELA: a ordem importa, o último prevalece ===== */
 
 /* ----- ajuste 1 ----- */
+.palco,.lado{display:contents}
 @media(min-width:980px){
  .top{padding:6px 18px}
  .wrap{height:calc(100vh - 76px);height:calc(100dvh - 76px);padding:10px 18px;align-items:stretch;grid-template-rows:100%}
  .wrap>section{overflow-y:auto;min-height:0;padding-top:12px}
- .stage.v canvas{max-height:max(340px,calc(100vh - 220px));max-height:max(340px,calc(100dvh - 220px))}
+ /* área do cartão: o cartão fica sempre inteiro; os controles ficam ao lado (em pé) ou abaixo (deitado) */
+ .wrap,.top .in{max-width:1360px}
+ .wrap{grid-template-columns:clamp(320px,31vw,420px) minmax(0,1fr)}
+ .wrap>section#previa{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,25vw,350px);grid-template-rows:auto minmax(0,1fr);column-gap:14px;overflow:hidden}
+ #previa>.barra{grid-column:1/-1}
+ .palco{display:flex;flex-direction:column;min-height:0}
+ .palco .stage{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+ .wrap .palco .stage canvas{max-width:100%;max-height:100%;width:auto;height:auto;min-height:0}
+ .lado{display:block;min-height:0;overflow:hidden auto;scrollbar-width:thin;padding:5px 4px 0}
+ .lado .barra.dois{border-top:0;padding-top:0}
+ .wrap>section#previa:has(.stage.h){display:flex;flex-direction:column}
+ #previa:has(.stage.h) .palco{flex:none;height:min(52vh,420px)}
+ #previa:has(.stage.h) .lado{flex:1}
+ #previa .barra.dois #hms.tabs:not([hidden]),#previa .barra.dois #vms.tabs:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;flex:1 1 100%;width:100%;margin:0}
+ #hms::before,#vms::before{content:'Modelo';grid-column:1/-1;font-size:13px;font-weight:700}
+ #previa .barra #hms .tab,#previa .barra #vms .tab{min-width:0;height:54px;padding:0;font-size:23px}
 }
 .passos,.nav{display:flex;gap:6px;position:sticky;background:#fff;z-index:5;padding:6px 0}
 .passos{top:-12px}.nav{bottom:-20px;margin-top:12px}
@@ -170,7 +186,6 @@ input#f-frase-on:focus-visible,input#f-esc-on:focus-visible,input#v-relevo:focus
 .marca{position:absolute;border:3px dashed #d32f2f;border-radius:8px;background:rgba(211,47,47,.08);pointer-events:none}
 input.ruim{border-color:#c62828;background:#fff5f5}
 .stage{position:relative}
-@media(min-width:980px){#erros:not([hidden]) ~ .stage.v canvas{max-height:max(300px,calc(100vh - 270px))}}
 
 /* ----- ajuste 4 ----- */
 .vercartao,.visor{display:none}
@@ -230,7 +245,7 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 .conf>div{max-width:520px;margin:auto;background:#fff;border-radius:16px;padding:16px;color:#12263f}
 .conf img{display:block;max-width:100%;max-height:60vh;margin:0 auto 10px;border:1px solid #ccd}
 .conf button{width:100%;min-height:48px;margin-top:8px;border-radius:12px;border:1.5px solid #0f6b73;background:#fff;color:#0f6b73;font-weight:700;font-size:16px}
-.conf button.ok{background:#0f6b73;color:#fff}
+.conf button.ok{background:#25a85a;border-color:#25a85a;color:#fff}
 .priv{max-width:1180px;margin:0 auto;padding:0 18px 24px;font-size:13px}
 body.locked .priv{display:none}
 
@@ -475,8 +490,8 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
     <button class="tab" role="tab" id="tab-v" aria-selected="true" data-m="v">Vertical<br><small>celular em pé e WhatsApp</small></button>
     <button class="tab" role="tab" id="tab-h" aria-selected="false" data-m="h">Horizontal<br><small>status, posts e e-mail</small></button>
   </div>
-  <div class="tabs" id="hms" role="group" aria-label="Modelo horizontal" hidden><button type="button" class="tab" data-hm="1">Modelo 1</button><button type="button" class="tab" data-hm="2">Modelo 2</button><button type="button" class="tab" data-hm="3">Modelo 3</button><button type="button" class="tab" data-hm="4">Modelo 4</button><button type="button" class="tab" data-hm="5">Modelo 5</button><button type="button" class="tab" data-hm="6">Modelo 6</button></div>
-  <div class="tabs" id="vms" role="group" aria-label="Modelo vertical"><button type="button" class="tab" data-v="1">Modelo 1</button><button type="button" class="tab" data-v="2">Modelo 2</button><button type="button" class="tab" data-v="3">Modelo 3</button><button type="button" class="tab" data-v="4">Modelo 4</button><button type="button" class="tab" data-v="5">Modelo 5</button><button type="button" class="tab" data-v="6">Modelo 6</button></div>
+  <div class="tabs" id="hms" role="group" aria-label="Modelo horizontal" hidden><button type="button" class="tab" data-hm="1" aria-label="Modelo 1">1</button><button type="button" class="tab" data-hm="2" aria-label="Modelo 2">2</button><button type="button" class="tab" data-hm="3" aria-label="Modelo 3">3</button><button type="button" class="tab" data-hm="4" aria-label="Modelo 4">4</button><button type="button" class="tab" data-hm="5" aria-label="Modelo 5">5</button><button type="button" class="tab" data-hm="6" aria-label="Modelo 6">6</button></div>
+  <div class="tabs" id="vms" role="group" aria-label="Modelo vertical"><button type="button" class="tab" data-v="1" aria-label="Modelo 1">1</button><button type="button" class="tab" data-v="2" aria-label="Modelo 2">2</button><button type="button" class="tab" data-v="3" aria-label="Modelo 3">3</button><button type="button" class="tab" data-v="4" aria-label="Modelo 4">4</button><button type="button" class="tab" data-v="5" aria-label="Modelo 5">5</button><button type="button" class="tab" data-v="6" aria-label="Modelo 6">6</button></div>
   <div class="fundobar"><span>Fundo</span><div class="ch" id="fundos" role="group" aria-label="Cor do fundo"></div><div class="ch" id="letras" role="group" aria-label="Cor da letra"></div><label class="check"><input type="checkbox" id="f-relevo"> <span>Relevo</span></label><div class="acab" id="acabamentos" role="group" aria-label="Acabamento"></div></div>
   <div class="stage" id="stage">
     <span class="chip" id="chip">Exemplo · preencha seus dados</span>
@@ -3989,6 +4004,17 @@ try{
  function aplica(){el.hidden=!on.checked;var n=el.nextElementSibling;while(n&&(n.classList.contains('ch')||n.id==='aceitar')){n.hidden=!on.checked;n=n.nextElementSibling}}
  on.addEventListener('change',function(){aplica();APP.acoes.render()});
  aplica();setTimeout(aplica,800);document.addEventListener('click',function(){setTimeout(aplica,0)});
+})();
+}catch(e){registra(e)}
+
+/* ===== Computador: cartão de um lado, controles do outro ===== */
+try{
+(function(){
+ var p=document.getElementById('previa'),palco=document.createElement('div'),lado=document.createElement('div');
+ palco.className='palco';lado.className='lado';
+ var resto=[].filter.call(p.children,function(e){return !e.matches('.barra:not(.dois),#erros,#stage')});
+ palco.append(document.getElementById('erros'),document.getElementById('stage'));
+ lado.append.apply(lado,resto);p.append(palco,lado);
 })();
 }catch(e){registra(e)}
 </script>

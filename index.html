@@ -2960,11 +2960,27 @@ function normLink(s){s=(s||'').trim();if(!s)return '';if(!/^https?:\/\//i.test(s
 
 /* ---------- Leitura do formulário ---------- */
 function concorda(t){var g=F.gen.value;if(g!=='f'&&g!=='m')return t;return t.replace(/o\(a\)/g,g==='f'?'a':'o').replace(/r\(a\)/g,g==='f'?'ra':'r')}
+function celOn(){return !APP.estado.semCel}
+/* WhatsApp no cartão: campos, aviso vermelho e QR code que entregaria o número */
+function celUI(){
+  var on=celOn(),a=$('cel-aviso');if(!a)return;
+  a.hidden=on;var m=document.querySelector('label[for="f-mail"]'),o=m&&m.querySelector('span,small');if(o)o.textContent=on?'(opcional)':'(obrigatório)';$('f-cel-on').checked=on;$('f-ddd').disabled=$('f-num').disabled=!on;
+}
+function qrMostraNumero(){return F.qr.checked&&(F.qrt.value==='zap'||window.qrKey(normLink(F.link.value)||'')==='whats')}
+function pedeSemNumero(){
+  var d=document.createElement('div');d.className='conf';
+  d.innerHTML='<div role="dialog" aria-modal="true"><h3>Tirar o WhatsApp do cartão?</h3><p><strong style="color:#b00000">Sem o número, muita gente desiste de falar com você.</strong> Só tire por um motivo muito justo.</p><ul><li>O e-mail passa a ser obrigatório.</li><li>O QR code do WhatsApp é desligado, porque ele mostra o seu número.</li><li>O QR code é um atalho: quem vê o cartão aponta a câmera e abre um link. Se quiser manter um, escolha LinkedIn, vídeo, portfólio ou outro link.</li></ul><button class="ok" type="button">Manter meu número</button><button type="button">Tirar o número</button></div>';
+  var b=d.querySelectorAll('button');
+  b[0].onclick=function(){d.remove();APP.estado.semCel=false;$('f-cel-on').checked=true;render()};
+  b[1].onclick=function(){d.remove();APP.estado.semCel=true;if(qrMostraNumero()){APP.estado.qrDesligado=true;F.qr.click()}render()};
+  document.body.appendChild(d);b[0].focus();
+}
+APP.acoes.semNumero=pedeSemNumero;
 function readForm(){
   return {nome:nomeCartao(F.nome.value),tipo:F.tipo.value,obj:concorda(F.obj.value.trim()),esc:F.esc.value.trim(),
     d1:F.d1.value.trim(),d2:F.d2.value.trim(),
     h:[F.h1.value.trim(),F.h2.value.trim(),F.h3.value.trim()].filter(Boolean),
-    frase:concorda(F.frase.value.trim()),zap:F.zap.value.trim(),mail:F.mail.value.trim(),reg:F.reg.value.trim()};
+    frase:concorda(F.frase.value.trim()),zap:celOn()?F.zap.value.trim():'',mail:F.mail.value.trim(),reg:F.reg.value.trim()};
 }
 function isEmpty(d){return !d.nome&&!d.obj&&!d.esc&&!d.h.length&&!d.zap&&!d.mail&&!d.reg}
 function check(d){
@@ -2974,20 +2990,20 @@ function check(d){
   if(F.fon.checked&&!d.frase)miss.push('uma frase (ou desative a frase)');
   if(F.eon.checked&&!d.esc)miss.push('a escolaridade (ou desative a escolaridade)');
   var ci=$('f-cid');if(ci&&!ci.value.trim())miss.push('sua cidade');
-  if(!d.zap&&!d.mail)miss.push('um contato (WhatsApp ou e-mail)');
-  if(d.zap&&!validPhone(d.zap))bad.push('Confira o WhatsApp: celular tem 9 dígitos e começa com 9 (além do DDD).');
+  var nu=document.getElementById('f-num');
+  if(celOn()&&(!d.zap||(nu&&!nu.value)))miss.push('seu WhatsApp (DDD e número)');
+  if(!celOn()&&!d.mail)miss.push('seu e-mail (obrigatório neste caso)');
+  if(!celOn()&&qrMostraNumero())bad.push('O QR code do WhatsApp mostra o seu número: escolha outro link ou desmarque o QR code.');
+  if(d.zap&&(!nu||nu.value)&&!validPhone(d.zap))bad.push('Confira o WhatsApp: celular tem 9 dígitos e começa com 9 (além do DDD).');
   if(d.mail&&!validMail(d.mail))bad.push('Confira o e-mail: parece estar incompleto.');
   if(F.qr.checked){
     if(F.qrt.value!=='zap'){
       if(!F.link.value.trim())miss.push('link do QR code (ou desmarque o QR code)');
       else if(!normLink(F.link.value))bad.push('O link do QR code parece inválido.');
-    }else if(!d.zap&&d.mail)miss.push('WhatsApp para o QR code (ou escolha outro link, ou desmarque o QR code)');
+    }
   }
-  var dd=document.getElementById('f-ddd'),nu=document.getElementById('f-num');
-  if(dd&&dd.value&&!nu.value)miss.push('o número do telefone (só o DDD foi preenchido)');
   if(F.qr.checked){
     var t=F.qrt.value,u=F.link.value.trim()?normLink(F.link.value):'';
-    if(t==='zap'&&!d.zap&&!d.mail)miss.push('o número do WhatsApp (exigido pelo QR code)');
     if(t!=='zap'&&u){
       var k=window.qrKey(u),nomes={linkedin:'LinkedIn',youtube:'Vídeo de apresentação (YouTube)',whats:'Meu WhatsApp'},certo={link:'linkedin',video:'youtube'}[t];
       var certoNome=nomes[k]||'Portfólio ou site, ou Outro link';
@@ -2999,6 +3015,7 @@ function check(d){
 }
 function qrTarget(d){
   if(!F.qr.checked)return '';
+  if(!celOn()&&qrMostraNumero())return '';
   if(F.qrt.value!=='zap')return normLink(F.link.value);
   var n=digits(d.zap); if(!validPhone(d.zap))return '';
   if(n.length<=11)n='55'+n; return 'https://wa.me/'+n;
@@ -3352,7 +3369,7 @@ function render(){
     /* enquanto faltar algo obrigatório, o que está vazio mostra onde vai entrar (nunca sai no cartão baixado) */
     var pre=check(d);if(pre.miss.length||pre.bad.length){
       if(!data.esc)data.esc='Escreva sua escolaridade ou desative';
-      if(!data.zap)data.zap='(00) 00000-0000';
+      if(celOn()&&!data.zap)data.zap='(00) 00000-0000';
       if(!data.mail)data.mail='seu.email@exemplo.com';
       if(!data.reg&&!($('f-cid')&&$('f-cid').value.trim()))data.reg='Seu bairro, Sua Cidade/UF';
       if(!data.h.length)data.h=['Sua 1ª qualidade','Sua 2ª qualidade','Sua 3ª qualidade'];
@@ -3367,7 +3384,7 @@ function render(){
   data=Object.assign({},data);data.frase=F.fon.checked?(d.frase||(APP.estado.exp?null:'')):null;
   data.esc=F.eon.checked?(data.esc||(APP.estado.exp?null:'')):null;
   avisos(d,sample);
-  if(!sample&&F.qr.checked&&!url){var av=$('avisos');av.hidden=false;av.textContent='O QR code está marcado, mas não apareceu: '+(F.qrt.value==='zap'?'confira o número do WhatsApp (DDD + 9 dígitos).':'preencha um link válido.')+' '+av.textContent}
+  if(!sample&&F.qr.checked&&!url&&F.qrt.value!=='zap'){var av=$('avisos');av.hidden=false;av.textContent='O QR code está marcado, mas não apareceu: '+(F.qrt.value==='zap'?'confira o número do WhatsApp (DDD + 9 dígitos).':'preencha um link válido.')+' '+av.textContent}
   $('vms').hidden=APP.estado.model!=='v';
   $('hms').hidden=APP.estado.model!=='h';
   [].forEach.call($('hms').children,function(b){b.setAttribute('aria-selected',+b.dataset.hm===APP.estado.hm?'true':'false')});
@@ -3387,12 +3404,13 @@ function render(){
     (isBad?ck.bad:ck.miss).forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent='➜ '+t;b.onclick=function(){irAte(t)};st.appendChild(b)})}
   else if(ok){st.className='status';st.textContent='Tudo certo! Confira o cartão acima e baixe a imagem.'}
   else{st.className='status';st.textContent=''}
+  celUI();
   buildMsg(d);
   persist();
 }
 /* leva o jovem ao campo de que o aviso fala */
 function irAte(t){
-  var regras=[[/nome$/,'f-nome'],[/^objetivo|Auxiliar de produ/,'f-obj'],[/frase/,'f-frase'],[/escolaridade/,'f-esc'],[/cidade/,'f-cid'],[/O QR code abre/,'f-qrt'],[/WhatsApp|telefone|contato/,'f-num'],[/e-mail/,'f-mail'],[/link/i,'f-link'],[/disponibilidade/,'f-disp1'],[/Estágio costuma/,'f-d2']];
+  var regras=[[/QR code do WhatsApp mostra/,'f-qrtipo'],[/nome$/,'f-nome'],[/^objetivo|Auxiliar de produ/,'f-obj'],[/frase/,'f-frase'],[/escolaridade/,'f-esc'],[/cidade/,'f-cid'],[/O QR code abre/,'f-qrtipo'],[/WhatsApp|telefone|contato/,'f-num'],[/e-mail/,'f-mail'],[/link/i,'f-link'],[/disponibilidade/,'f-disp1'],[/Estágio costuma/,'f-d2']];
   var r=regras.filter(function(x){return x[0].test(t)})[0],el=r&&$(r[1]);if(!el)return;
   if(r[1]==='f-num'&&$('f-ddd').value.length<2)el=$('f-ddd');
   var pg=el.closest('.rolagem>div');
@@ -3552,7 +3570,7 @@ function enviarWeb(){
 
 /* ---------- Salvar / carregar ---------- */
 function snapshot(){
-  return {v:1,msgSel:APP.estado.msgSel,msg:APP.estado.msgSel?'':$('msg').value,fundo:APP.estado.fundo,letra:APP.estado.letra,relevo:APP.estado.relevo,borda:APP.estado.borda,prensado:APP.estado.prensado,papel:APP.estado.papel,eon:F.eon.checked,fon:F.fon.checked,frase:F.frase.value,gen:F.gen.value,cv:F.cv.value,vm:APP.estado.vm,hm:APP.estado.hm,uf:$('f-uf')?$('f-uf').checked:false,gm:!!APP.estado.gm,cid:$('f-cid')?$('f-cid').value:APP.estado.cid,nome:F.nome.value,tipo:F.tipo.value,obj:F.obj.value,esc:F.esc.value,d1:F.d1.value,d2:F.d2.value,h1:F.h1.value,h2:F.h2.value,h3:F.h3.value,zap:F.zap.value,mail:F.mail.value,reg:F.reg.value,qr:F.qr.checked,qrt:F.qrt.value,link:F.link.value,theme:APP.estado.theme,model:APP.estado.model};
+  return {v:1,cel:celOn(),msgSel:APP.estado.msgSel,msg:APP.estado.msgSel?'':$('msg').value,fundo:APP.estado.fundo,letra:APP.estado.letra,relevo:APP.estado.relevo,borda:APP.estado.borda,prensado:APP.estado.prensado,papel:APP.estado.papel,eon:F.eon.checked,fon:F.fon.checked,frase:F.frase.value,gen:F.gen.value,cv:F.cv.value,vm:APP.estado.vm,hm:APP.estado.hm,uf:$('f-uf')?$('f-uf').checked:false,gm:!!APP.estado.gm,cid:$('f-cid')?$('f-cid').value:APP.estado.cid,nome:F.nome.value,tipo:F.tipo.value,obj:F.obj.value,esc:F.esc.value,d1:F.d1.value,d2:F.d2.value,h1:F.h1.value,h2:F.h2.value,h3:F.h3.value,zap:F.zap.value,mail:F.mail.value,reg:F.reg.value,qr:F.qr.checked,qrt:F.qrt.value,link:F.link.value,theme:APP.estado.theme,model:APP.estado.model};
 }
 function apply(s){
   if(!s||typeof s!=='object')return;
@@ -3562,6 +3580,7 @@ function apply(s){
   if(s.tipo){for(var i=0;i<F.tipo.options.length;i++)if(F.tipo.options[i].value===s.tipo)F.tipo.value=s.tipo}
   APP.estado.fundo=APP.listas.fundos.some(function(f){return f.id===s.fundo})?s.fundo:'branco';APP.estado.relevo=s.relevo===true;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=s[a.id]===true});APP.estado.letra=['branco','preto','tom'].indexOf(s.letra)>=0?s.letra:'';
   if(typeof s.qr==='boolean')F.qr.checked=s.qr;
+  APP.estado.semCel=s.cel===false;
   F.fon.checked=s.fon!==false;F.eon.checked=s.eon!==false;
   if(/^\s*em busca de (uma )?oportunidades?\.?\s*$/i.test(F.frase.value))F.frase.value='';
   if([].some.call(F.qrt.options,function(o){return o.value===s.qrt}))F.qrt.value=s.qrt;
@@ -3583,7 +3602,7 @@ $('file').onchange=function(){
 function limparTudo(){
   if(!window.confirm('Apagar tudo o que você digitou neste aparelho?'))return;
   ['nome','obj','esc','d1','d2','h1','h2','h3','zap','mail','reg','link','frase','gen','cv'].forEach(function(k){F[k].value=''});['f-cid','f-ddd','f-num'].forEach(function(i){$(i).value=''});APP.estado.cid='';APP.estado.gm=false;APP.estado.uf=false;APP.estado.autoQ=[];APP.estado.tirei=[];APP.estado.vm=1;APP.estado.hm=1;
-  F.tipo.selectedIndex=0;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=true;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';APP.estado.theme='petroleo';APP.estado.fundo='branco';APP.estado.letra='';APP.estado.relevo=false;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=false});APP.estado.msgSel='c0';delete $('msg').dataset.touched;
+  F.tipo.selectedIndex=0;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=true;APP.estado.semCel=false;APP.estado.qrDesligado=false;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';APP.estado.theme='petroleo';APP.estado.fundo='branco';APP.estado.letra='';APP.estado.relevo=false;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=false});APP.estado.msgSel='c0';delete $('msg').dataset.touched;
   try{localStorage.removeItem(KEY)}catch(e){registra(e)}
   syncUI();APP.acoes.refresh&&APP.acoes.refresh();chips();render();say('Tudo apagado.');
 };
@@ -3667,6 +3686,18 @@ function completa(el,lista){el.setAttribute("autocomplete","off");el.addEventLis
 const zap=$("f-zap"),reg=$("f-reg");
 function chave(t){return norm(t).replace(/['’]/g,"").replace(/-/g," ")}
 zap.previousElementSibling.insertAdjacentHTML("beforebegin",'<label for="f-cid">Sua cidade</label><input id="f-cid" type="text" placeholder="Digite a cidade: o estado e o DDD vêm sozinhos"><label><input type="checkbox" id="f-uf"> Mostrar o estado no cartão</label>');
+zap.previousElementSibling.insertAdjacentHTML("beforebegin",'<label class="check"><input type="checkbox" id="f-cel-on" checked> <span>Mostrar meu WhatsApp no cartão</span></label><div id="cel-aviso" hidden style="color:#b00000;font-weight:700;font-size:13px;margin:6px 0">Sem o número, muita gente desiste de falar com você. O e-mail agora é obrigatório.<button type="button" class="btn" id="cel-qr" style="margin-top:6px">Quero um QR code com outro link</button></div>');
+$('f-cel-on').addEventListener('change',function(){
+  if(!this.checked){APP.acoes.semNumero();return}
+  APP.estado.semCel=false;
+  if(APP.estado.qrDesligado){APP.estado.qrDesligado=false;if(!$('f-qr').checked)$('f-qr').click()}
+  APP.acoes.render();
+});
+$('cel-qr').onclick=function(){
+  APP.estado.qrDesligado=false;if(!$('f-qr').checked)$('f-qr').click();
+  if($('f-qrtipo').value==='zap'){$('f-qrtipo').value='link';['input','change'].forEach(function(t){$('f-qrtipo').dispatchEvent(new Event(t,{bubbles:true}))})}
+  APP.acoes.render();document.querySelectorAll('.passos button')[3].click();$('f-qrtipo').focus();
+};
 zap.insertAdjacentHTML("afterend",'<span style="display:grid;grid-template-columns:80px 1fr;gap:8px"><input id="f-ddd" inputmode="numeric" maxlength="2" placeholder="DDD" aria-label="DDD"><input id="f-num" inputmode="tel" maxlength="10" placeholder="98765-4321" aria-label="Número"></span><small id="f-fixo" hidden>Número fixo: só funciona no cartão se tiver WhatsApp.</small>');
 zap.type="hidden";const ddd=$("f-ddd"),num=$("f-num"),cid=$("f-cid");
 const junta=()=>{const n=num.value.replace(/\D/g,"");$("f-fixo").hidden=!/^[2-5]\d{7}$/.test(n);set(zap,n?ddd.value+n:"")};
@@ -3800,7 +3831,7 @@ try{
  aCada(400,function(){
   var er=[],ob=$('f-obj').value.trim(),v=m.value.trim(),d=(v.split('@')[1]||'').toLowerCase(),z=$('f-zap').value.replace(/\D/g,'');
   if(v&&(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)||/^(gmail|hotmail|outlook)\.(c|co|cm|con)$/.test(d)))er.push(['mail','E-mail incompleto: confira o final (ex.: @gmail.com).',m]);
-  if(z&&!/^\d{2}(9\d{8}|[2-5]\d{7})$/.test(z))er.push(['zap','WhatsApp incompleto: DDD + 9 dígitos.',$('f-num')]);
+  if(celOn()&&z&&!/^\d{2}(9\d{8}|[2-5]\d{7})$/.test(z))er.push(['zap','WhatsApp incompleto: DDD + 9 dígitos.',$('f-num')]);
   if($('f-tipo').value==='Jovem Aprendiz'&&/^(jovem )?aprendiz$/i.test(ob))er.push(['obj','Diga qual vaga de aprendiz, por exemplo: Aprendiz de Estoque.',$('f-obj')]);
   m.classList.toggle('ruim',er.some(function(e){return e[0]==='mail'}));$('f-num').classList.toggle('ruim',er.some(function(e){return e[0]==='zap'}));
   var chave=er.map(function(e){return e[1]}).join();

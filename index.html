@@ -427,6 +427,12 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
  html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .vlinha:has([data-v])::before{content:'Modelo';grid-column:1/-1}
  html body .visor .vlado .vlinha button.tab[data-hm],html body .visor .vlado .vlinha button.tab[data-v],html body .visor .vlado .vlinha button.tab[data-novo]{width:32px;height:34px;min-height:34px;max-height:34px}
 }
+/* deitado: tocar no cartão deixa só o cartão na tela */
+@media(orientation:landscape){
+ html body.vendo .visor.cheio{grid-template-columns:0 minmax(0,1fr) 0;column-gap:0;padding-left:4px;padding-right:4px}
+ html body .visor.cheio>.vcores,html body .visor.cheio>.vlado,html body .visor.cheio>.vaviso,html body .visor.cheio>.venviar,html body .visor.cheio>.vtopo{display:none}
+ html body .visor.cheio>.vpalco{grid-area:1/1/-1/-1;margin:4px 0}
+}
 </style>
 </head>
 <body class="locked">
@@ -3630,7 +3636,7 @@ function render(){
   if(im&&$('sugestoes').dataset.tipo!==F.tipo.value&&!$('sugestoes').hidden)miniaturas();
   var d=readForm(),sample=isEmpty(d);
   APP.estado.ph=!sample;
-  var data=sample?Object.assign({},APP.listas.exemplo,{d1:d.d1,d2:d.d2}):d;
+  var data=sample?Object.assign({},APP.listas.exemplo,{tipo:d.tipo||APP.listas.exemplo.tipo,d1:d.d1,d2:d.d2}):d;
   if(!sample){
     data=JSON.parse(JSON.stringify(d));
     if(!data.nome)data.nome='Seu nome';

@@ -253,6 +253,11 @@ input.ruim{border-color:#c62828;background:#fff5f5}
 #sugestoes button[aria-pressed=true]{border-color:#0f6b73;background:#DCEFF0}
 #sugestoes img{width:100%;height:auto;aspect-ratio:9/16}
 @media(min-width:861px){section .barra #vms.tabs:not([hidden]),section .barra #hms.tabs:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (orientation:landscape) and (min-height:601px) and (max-width:979px){
+ html body.vendo .visor{grid-template-columns:46px minmax(0,1fr) 72px}
+ html body .visor .vlado .vlinha:has([data-novo]){display:grid;grid-template-columns:repeat(2,31px);gap:4px;justify-content:center}
+ html body .visor .vlado .vlinha:has([data-novo])::before{grid-column:1/-1}
+ body.vendo .visor .vlado .vlinha button.tab[data-v],body.vendo .visor .vlado .vlinha button.tab[data-hm],body.vendo .visor .vlado .vlinha button.tab[data-novo]{width:31px}}
 #vms.rec>[data-v="5"]::before,#hms.rec>[data-hm="5"]::before{content:'★';position:absolute;top:1px;right:4px;font-size:11px}
 #vms.rec>[data-v="5"],#hms.rec>[data-hm="5"]{position:relative}
 @media (max-width:500px){.fundobar .acab{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.fundobar .acab .chave{flex-direction:column;gap:3px}}
@@ -305,7 +310,7 @@ input[type]:not(#_),select:not(#_),textarea:not(#_){font-size:16px}
  .visor>.venviar{grid-area:4/1/5/-1}
 }
 @media(orientation:landscape) and (max-height:600px){
- body.vendo .visor{grid-template-columns:96px minmax(0,1fr) 128px;grid-template-rows:auto minmax(0,1fr) auto}
+ body.vendo .visor{grid-template-columns:96px minmax(0,1fr) 146px;grid-template-rows:auto minmax(0,1fr) auto}
  .visor>.vtopo{grid-area:1/1;flex-direction:column;gap:4px}
  .visor>.vmenu{left:auto;width:346px}
  .visor .vtopo .vfundo{width:88px;padding:2px 4px;font-size:13px;white-space:normal}
@@ -336,10 +341,10 @@ input[type]:not(#_),select:not(#_),textarea:not(#_){font-size:16px}
 /* ----- ajuste 10 ----- */
 /* cores na lateral e mais grossas, botão verde menor (celular em pé) */
 @media(orientation:portrait) and (max-width:979px){
- body.vendo .visor{grid-template-columns:32px minmax(0,1fr) 66px;column-gap:0}
+ body.vendo .visor{grid-template-columns:32px minmax(0,1fr) 36px;column-gap:0}
  html body .visor .vlado .vlinha:has([data-novo]){display:grid;grid-template-columns:repeat(2,31px);gap:4px;justify-content:center}
  html body .visor .vlado .vlinha:has([data-novo])::before{grid-column:1/-1}
- html body .visor .vlado .vlinha button.tab[data-v],html body .visor .vlado .vlinha button.tab[data-hm],html body .visor .vlado .vlinha button.tab[data-novo]{width:31px}
+ body.vendo .visor .vlado .vlinha button.tab[data-v],body.vendo .visor .vlado .vlinha button.tab[data-hm],body.vendo .visor .vlado .vlinha button.tab[data-novo]{width:31px}
  body.vendo .visor.cheio{grid-template-columns:0 minmax(0,1fr) 0}
  .visor .vcores button{width:32px}
  .visor .vlado button{width:36px}
@@ -354,7 +359,7 @@ input[type]:not(#_),select:not(#_),textarea:not(#_){font-size:16px}
 /* ----- ajuste 11 ----- */
 /* botões laterais ocupam a sobra ao lado do cartão */
 @media(orientation:portrait) and (max-width:979px){
- body.vendo .visor{grid-template-columns:calc(32px + var(--x,0px)) minmax(0,1fr) calc(36px + var(--x,0px))}
+ body.vendo .visor{grid-template-columns:calc(32px + var(--x,0px)) minmax(0,1fr) calc(66px + var(--x,0px))}
  body.vendo .visor.cheio{grid-template-columns:0 minmax(0,1fr) 0}
  .visor .vcores button{width:calc(32px + var(--x,0px))}
  .visor .vlado button{width:calc(36px + var(--x,0px))}
@@ -410,14 +415,14 @@ html body .visor .vlado .vlinha button.tab[data-hm],html body .visor .vlado .vli
 html body .visor .vlado .vlinha button.tab[data-hm]::after,html body .visor .vlado .vlinha button.tab[data-v]::after,html body .visor .vlado .vlinha button.tab[data-novo]::after{font:800 19px/1 system-ui,sans-serif}
 html body .visor .vlado .vlinha button.tab[data-hm]::after{content:attr(data-hm)}
 html body .visor .vlado .vlinha button.tab[data-novo]::after{content:attr(data-novo)}
-html body .visor .vlado .vlinha button.tab[data-v]::after,html body .visor .vlado .vlinha button.tab[data-novo]::after{content:attr(data-v)}
+html body .visor .vlado .vlinha button.tab[data-v]::after{content:attr(data-v)}
 html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .vlinha:has([data-v])::before{content:'Nº';text-align:center;color:#cfe3ff;font:700 11px/1 system-ui,sans-serif}
 @media (orientation:landscape) and (max-height:520px){
  html body .visor .vlado{gap:8px}
- html body .visor .vlado .vlinha button.tab:not([data-hm]):not([data-v]):not([data-novo]){--alt:clamp(34px,calc((100dvh - 150px)/3),54px);height:var(--alt);min-height:var(--alt);max-height:var(--alt);width:120px;font-size:16px;font-weight:800}
- html body .visor .vlado .vlinha:has([data-hm]),html body .visor .vlado .vlinha:has([data-v]){display:grid;grid-template-columns:repeat(3,38px);justify-content:center;gap:4px}
+ html body .visor .vlado .vlinha button.tab:not([data-hm]):not([data-v]):not([data-novo]){--alt:clamp(34px,calc((100dvh - 210px)/2),54px);height:var(--alt);min-height:var(--alt);max-height:var(--alt);width:120px;font-size:16px;font-weight:800}
+ html body .visor .vlado .vlinha:has([data-hm]),html body .visor .vlado .vlinha:has([data-v]){display:grid;grid-template-columns:repeat(4,32px);justify-content:center;gap:3px}
  html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .vlinha:has([data-v])::before{content:'Modelo';grid-column:1/-1}
- html body .visor .vlado .vlinha button.tab[data-hm],html body .visor .vlado .vlinha button.tab[data-v],html body .visor .vlado .vlinha button.tab[data-novo]{width:38px;height:40px;min-height:40px;max-height:40px}
+ html body .visor .vlado .vlinha button.tab[data-hm],html body .visor .vlado .vlinha button.tab[data-v],html body .visor .vlado .vlinha button.tab[data-novo]{width:32px;height:34px;min-height:34px;max-height:34px}
 }
 </style>
 </head>
@@ -4105,7 +4110,7 @@ try{
 (function(){
  var v=document.querySelector('.visor'),p=v.querySelector('.vpalco'),d=v.querySelector('.vdica');
  function sobra(){var c=document.querySelector('#stage canvas');if(!p.clientHeight||!c)return;
-  var x=Math.max(0,Math.min(14,Math.floor((v.clientWidth-80-p.clientHeight*c.width/c.height)/2)));
+  var x=Math.max(0,Math.min(14,Math.floor((v.clientWidth-110-p.clientHeight*c.width/c.height)/2)));
   if(v.style.getPropertyValue('--x')!==x+'px'){v.style.setProperty('--x',x+'px')}}
  new ResizeObserver(function(){requestAnimationFrame(sobra)}).observe(p);
 })();

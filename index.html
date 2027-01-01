@@ -527,7 +527,7 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
   <h2>QR code</h2>
   <div class="swatches" id="swatches" role="group" aria-label="Cor do cartão"></div>
 
-  <label class="check" style="margin-top:16px"><input type="checkbox" id="f-qr" checked> <span>Incluir QR code no cartão</span></label>
+  <label class="check" style="margin-top:16px"><input type="checkbox" id="f-qr"> <span>Incluir QR code no cartão</span></label>
   <div id="qrOpts">
     <label for="f-qrtipo">O QR code abre…</label>
     <select id="f-qrtipo">
@@ -3140,13 +3140,17 @@ function miolo(){return corIcone()==='#FFFFFF'?fundo():'#fff'}
 function cores(t){var c=tinta();if(!c)return t;var clara=c==='#FFFFFF';
   return Object.assign({},t,{navy:c,acc:c,txt:c,light:clara?'rgba(255,255,255,.45)':'rgba(6,20,43,.35)',pill:clara?'rgba(0,0,0,.16)':'rgba(255,255,255,.30)',base:t})}
 function mistura(a,b,p){var n=function(c,i){return parseInt(c.substr(1+i*2,2),16)};return 'rgb('+[0,1,2].map(function(i){return Math.round(n(a,i)*(1-p)+n(b,i)*p)}).join(',')+')'}
+/* celular ou e-mail com erro: o próprio texto sai vermelho e sublinhado (o download fica bloqueado) */
+function errado(t){var r=APP.estado.errado;if(!r||typeof t!=='string'||t.length<3)return false;
+  if(r.zap){var m=/^(\(\d{2}\))\s*(.+)$/.exec(r.zap);if(t===r.zap||(m&&(t===m[1]||t===m[2])))return true}
+  return !!r.mail&&(t===r.mail||t===r.mail.split('@')[0]||(t.indexOf('@')>=0&&r.mail.indexOf(t)>=0))}
 function text(t,x,y,w,s,color,align,it,rel){
-  if(APP.estado.ph&&typeof t==='string'&&t.length>3&&APP.listas.textosExemplo.some(function(e){return e.indexOf(t)>=0})){w='400';color='#D32F2F'}ctx.font=font(w,s,it);ctx.textAlign=align||'left';ctx.textBaseline='middle';
+  if(APP.estado.ph&&typeof t==='string'&&t.length>3&&APP.listas.textosExemplo.some(function(e){return e.indexOf(t)>=0})){w='400';color='#D32F2F'}var ruim=errado(t);if(ruim){color='#D32F2F';rel=false}ctx.font=font(w,s,it);ctx.textAlign=align||'left';ctx.textBaseline='middle';
   if((color==='#E57373'||color==='#D32F2F')&&fundoAtual().temas){var lw=ctx.measureText(t).width,x0=x-(align==='center'?lw/2:align==='right'?lw:0),m=s*.25;
     ctx.fillStyle=MED.aviso.fundo;rr(x0-m,y-s*.62,lw+2*m,s*1.24,s*.3);ctx.fill();color=MED.aviso.texto;rel=false}
   ctx.fillStyle=color;
   var k=rel&&APP.estado.relevo?Math.max(2,Math.round(s*MED.relevo[rel])):0;
-  if(!k){ctx.fillText(t,x,y);return}
+  if(!k){ctx.fillText(t,x,y);if(ruim){var lg=ctx.measureText(t).width;ctx.fillRect(x-(align==='center'?lg/2:align==='right'?lg:0),y+s*.48,lg,Math.max(3,s*.08))}return}
   /* relevo: sombra projetada, lateral em camadas, fio de luz e face em degradê */
   /* letra branca em fundo fosco: a lateral é a cor do cartão escurecida (cinza puro parecia chapado) */
   var clara=color==='#FFFFFF',lado=clara&&fundoAtual().temas&&APP.estado.fundo!=='ardosia'?mistura(fundo(),'#000000',MED.relevo.escFundo):mistura(color,'#000000',clara?.5:.45);
@@ -3636,6 +3640,7 @@ function render(){
   if(im&&$('sugestoes').dataset.tipo!==F.tipo.value&&!$('sugestoes').hidden)miniaturas();
   var d=readForm(),sample=isEmpty(d),cobra=window.estagio?window.estagio():true;
   APP.estado.ph=!sample;
+  APP.estado.errado=sample?null:{zap:d.zap&&!validPhone(d.zap)?d.zap:'',mail:d.mail&&!validMail(d.mail)?d.mail:''};
   var data=sample?Object.assign({},APP.listas.exemplo,{tipo:d.tipo||APP.listas.exemplo.tipo,d1:d.d1,d2:d.d2}):d;
   if(!sample){
     data=JSON.parse(JSON.stringify(d));
@@ -3903,7 +3908,7 @@ $('file').onchange=function(){
 function limparTudo(){
   if(!window.confirm('Apagar tudo o que você digitou neste aparelho?'))return;
   ['nome','obj','esc','d1','d2','h1','h2','h3','zap','mail','reg','link','frase','gen','cv'].forEach(function(k){F[k].value=''});['f-cid','f-ddd','f-num'].forEach(function(i){$(i).value=''});APP.estado.cid='';APP.estado.gm=false;APP.estado.uf=false;APP.estado.autoQ=[];APP.estado.tirei=[];APP.estado.vm=1;APP.estado.hm=1;
-  F.tipo.selectedIndex=0;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=true;APP.estado.semCel=false;APP.estado.qrAntes=null;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';APP.estado.theme='petroleo';APP.estado.fundo='branco';APP.estado.letra='';APP.estado.relevo=false;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=false});APP.estado.msgSel='c0';delete $('msg').dataset.touched;
+  F.tipo.selectedIndex=0;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=false;APP.estado.semCel=false;APP.estado.qrAntes=null;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';APP.estado.theme='petroleo';APP.estado.fundo='branco';APP.estado.letra='';APP.estado.relevo=false;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=false});APP.estado.msgSel='c0';delete $('msg').dataset.touched;
   try{localStorage.removeItem(KEY)}catch(e){registra(e)}
   syncUI();APP.acoes.refresh&&APP.acoes.refresh();chips();render();say('Tudo apagado.');
 };
@@ -4142,9 +4147,7 @@ try{
   var chave=er.map(function(e){return e[1]}).join();
   if(chave!==antes){antes=chave;cx.textContent='';cx.hidden=!er.length;er.forEach(function(e){var b=document.createElement('button');b.type='button';b.textContent='⚠ '+e[1];b.onclick=function(){ir(e[2])};cx.appendChild(b)})}
   st.querySelectorAll('.marca').forEach(function(x){x.remove()});
-  var k=cv.offsetWidth/cv.width,h=cv.width>cv.height;
-  er.forEach(function(e){var q=(APP.estado.icones||{})[e[0]];if(!q)return;var r=document.createElement('div');r.className='marca';
-   r.style.left=cv.offsetLeft+(q[0]-q[2]-10)*k+'px';r.style.top=cv.offsetTop+(q[1]-55)*k+'px';r.style.width=(h?420:650)*k+'px';r.style.height=110*k+'px';st.appendChild(r)});
+  
  });
 })();
 }catch(e){registra(e)}
@@ -4401,7 +4404,7 @@ try{
 (function(){
  var p=document.getElementById('previa'),palco=document.createElement('div'),lado=document.createElement('div');
  palco.className='palco';lado.className='lado';
- var resto=[].filter.call(p.children,function(e){return !e.matches('.barra:not(.dois),#erros,#stage')});
+ var resto=[].filter.call(p.children,function(e){return !e.matches('.barra:not(.dois),#erros,#qrconvite,#stage')});
  palco.append(document.getElementById('erros'),document.getElementById('stage'));
  lado.append.apply(lado,resto);p.append(palco,lado);
 })();
@@ -4411,6 +4414,14 @@ try{
 /* cartão em rascunho: só na tela, o arquivo baixado não muda */
 body.cinza #stage canvas,body.cinza .vpalco img{filter:grayscale(1) contrast(.72) brightness(1.12)}
 body.espera #status,body.espera #avisos,body.espera #erros,body.espera .marca{display:none!important}
+#qrconvite{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px;padding:8px 10px;border-radius:10px;background:#FFF3BF;border:2px solid #E0A800;color:#12263f;font-size:14px;font-weight:600}
+#qrconvite[hidden]{display:none}
+#qrconvite span{flex:1 1 120px}
+#qrconvite button{border:0;border-radius:8px;min-height:36px;padding:0 12px;background:#0F6B73;color:#fff;font:700 13px InterCard,sans-serif;cursor:pointer}
+#qrconvite button[aria-label]{background:transparent;color:#12263f}
+#qrconvite.ligado{background:#E8F3F4;border:1px solid #D5E3E5;font-weight:500;font-size:13px}
+@media(max-width:979px){#qrconvite{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:40;margin:0;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+body.vendo #qrconvite,body:has(input:not([type=checkbox]):focus,textarea:focus) #qrconvite{display:none}}
 .previa-msg{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:90;background:#12263f;color:#fff;font:600 13px system-ui,sans-serif;padding:9px 14px;border-radius:999px;white-space:nowrap;pointer-events:none}
 </style>
 <script>
@@ -4420,29 +4431,50 @@ try{
  function $(i){return document.getElementById(i)}
  /* o que conta em cada seção: só o que a pessoa digitou ou escolheu */
  var SECOES=[['f-nome','f-tipo','f-obj','f-frase','f-esc','f-disp1','f-disp2'],['f-h1','f-h2','f-h3'],['f-cid','f-num','f-mail','f-reg']];
- var livre=false,qr=false,previa=0,msg=document.createElement('div');
+ var livre=false,fechado=false,previa=0,msg=document.createElement('div');
  msg.className='previa-msg';msg.setAttribute('role','status');msg.textContent='Prévia das cores. Continue preenchendo';msg.hidden=true;document.body.appendChild(msg);
- function mudou(id){var e=$(id);if(!e||!e.value.trim())return false;
+ function digitando(e){return e===document.activeElement&&e.matches('input:not([type=checkbox]):not([type=radio]),textarea')&&!(e.id==='f-num'&&/^9\d{8}$/.test(e.value.replace(/\D/g,'')))}
+  function mudou(id){var e=$(id);if(!e||!e.value.trim()||digitando(e))return false;
   if(e.tagName!=='SELECT')return true;
   var o=[].find.call(e.options,function(x){return x.defaultSelected})||e.options[0];return e.value!==o.value}
  function pinta(){document.body.classList.toggle('cinza',!livre&&!previa)}
  function acaba(){clearTimeout(previa);previa=0;msg.hidden=true;pinta()}
  window.estagio=function(){
   var n=SECOES.map(function(s){return s.filter(mudou).length}),vazio=!(n[0]+n[1]+n[2]);
-  if(vazio){livre=false;qr=false}
-  var k=n.filter(function(x){return x>=2}).length;
-  if(k===3||(k===2&&qr))livre=true;
+  if(vazio&&!document.activeElement.matches('input,textarea'))livre=false;
+   /* QR marcado: campo dele preenchido e 2+2+1 itens; desmarcado: 2 em cada seção */
+   var m=n.slice().sort(),qr=$('f-qr').checked;
+   if(qr){var c=$($('f-qrtipo').value==='zap'?'f-num':'f-link');if(c.value.trim()&&!digitando(c)&&m[0]>=1&&m[1]>=2)livre=true}
+   else if(m[0]>=2)livre=true;
   var cobra=livre;APP.estado.cobra=cobra;
-  document.body.classList.toggle('espera',!cobra);pinta();return cobra};
+  document.body.classList.toggle('espera',!cobra);pinta();setTimeout(convite,0);return cobra};
  document.addEventListener('click',function(e){
   var t=e.target.closest?e.target:null;if(!t)return;
-  if(t.closest('#b-clear')){qr=false;livre=false}
+  if(t.closest('#b-clear')){livre=false;fechado=false}
   if(!livre&&t.closest('#swatches,#fundos,#letras,.vcores,.vmenu .vlinha')){
    clearTimeout(previa);previa=setTimeout(acaba,3000);msg.hidden=false;pinta()}
  },true);
  document.addEventListener('focusin',function(e){if(previa&&e.target.matches('input[type=text],input[type=tel],input[type=email],input:not([type]),textarea'))acaba()});
- /* tocar em uma opção da seção QR code */
- ['input','change'].forEach(function(t){document.addEventListener(t,function(e){if(e.isTrusted&&/^f-(qr|qrtipo|link)$/.test(e.target.id)&&!qr){qr=true;APP.acoes.render()}},true)});
+ /* o campo só conta quando a pessoa sai dele ou confirma no teclado */
+ document.addEventListener('focusout',function(e){if(e.target.matches('input,textarea'))setTimeout(APP.acoes.render,50)});
+ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('input:not([type=checkbox])'))e.target.blur()});
+ /* convite para usar o QR code e, depois, o destino dele */
+ var caixa=document.createElement('div'),feito='';caixa.id='qrconvite';caixa.hidden=true;
+ /* no celular a prévia fica fora da tela: o convite vai para cima da barra de baixo */
+ var estreita=matchMedia('(max-width:979px)');function lugar(){if(estreita.matches)document.body.appendChild(caixa);else $('stage').before(caixa)}lugar();estreita.addEventListener('change',lugar);
+ function secaoQR(){document.querySelectorAll('.passos button')[3].click();setTimeout(function(){var s=$('f-qrtipo');s.scrollIntoView({block:'center'});s.focus()},150)}
+ function botao(txt,acao){var b=document.createElement('button');b.type='button';b.textContent=txt;b.onclick=acao;caixa.appendChild(b)}
+ var NOMES={zap:'o seu WhatsApp',link:'o seu LinkedIn',video:'o seu vídeo de apresentação',port:'o seu portfólio ou site',outro:'o link que você informou'};
+ function convite(){
+  var ligado=$('f-qr').checked,estado=ligado?'on:'+$('f-qrtipo').value:livre&&!fechado?'convite':'';
+  if(estado===feito)return;feito=estado;caixa.textContent='';caixa.hidden=!estado;caixa.className=ligado?'ligado':'';
+  if(!estado)return;
+  var s=document.createElement('span');caixa.appendChild(s);
+  if(ligado){s.textContent='QR code: abre '+NOMES[$('f-qrtipo').value]+'.';botao($('f-qrtipo').value==='zap'?'Usar LinkedIn, vídeo ou site':'Trocar o destino',secaoQR);return}
+  s.textContent='Deixe o recrutador falar com você em um toque.';
+  botao('Adicionar QR Code',function(){var n=$('f-num').value.replace(/\D/g,'');$('f-qr').click();if(!n||APP.estado.semCel)secaoQR()});
+  botao('✕',function(){fechado=true;convite()});caixa.lastChild.setAttribute('aria-label','Fechar convite');
+ }
  APP.acoes.render();
 })();
 }catch(e){registra(e)}

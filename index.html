@@ -71,6 +71,7 @@ input:focus,select:focus,button:focus-visible,.swatch:focus-visible{outline:3px 
 .bloco{border:1px solid #C5D9DC;border-radius:12px;padding:0 12px 14px;margin:14px 0}
 .bloco>h3{margin:0 -12px 4px;padding:9px 12px;background:#E3EFF0;border-left:4px solid var(--teal);border-radius:11px 11px 0 0;font-size:14px;font-weight:800}
 .erro-aqui{border:3px solid #c00000!important;border-radius:12px;scroll-margin-top:76px}
+.campo-erro{border:2px solid #c00000!important;border-radius:10px;background:#fff1f1!important}.ch.campo-erro{padding:6px}
 .erro-aqui:not(.bloco){padding:0 10px 10px}
 .erro-aqui>h3,.erro-aqui>h2{background:#fde2e2!important;border-left-color:#c00000!important}
 .breve{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9999;background:#FFC247;color:#10233F;font-weight:700;padding:10px 16px;border-radius:10px;white-space:nowrap}
@@ -462,8 +463,8 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
   </div>
   <div class="bloco"><h3>Vaga que você procura</h3>
   <label for="f-tipo">Tipo de oportunidade</label>
-  <select id="f-tipo">
-    <option>Primeiro Emprego</option>
+  <select id="f-tipo"><option value="" hidden></option>
+    <option selected>Primeiro Emprego</option>
     <option>Jovem Aprendiz</option>
     <option>Estágio</option>
     <option>Nova Oportunidade</option>
@@ -665,7 +666,7 @@ var APP={erros:[],
     exemplo:{nome:'Lucas Moraes',tipo:'Primeiro Emprego',obj:'Atendimento e apoio administrativo',esc:'Ensino médio completo',
   d1:'Início imediato',d2:'Integral ou 1/2 período',h:['Comprometido','Pontual','Colaborativo'],
   zap:'(11) 98765-4321',mail:'lucas.moraes@email.com',reg:'Centro e proximidades São Paulo/SP'},
-    textosExemplo:['Seu nome','Sua área de interesse','Escreva sua escolaridade ou desative','(00) 00000-0000','seu.email@exemplo.com','seu.email','@exemplo.com','Seu bairro, Sua Cidade/UF','Sua 1ª qualidade','Sua 2ª qualidade','Sua 3ª qualidade'],
+    textosExemplo:['Tipo de vaga','Seu nome','Sua área de interesse','Escreva sua escolaridade ou desative','(00) 00000-0000','seu.email@exemplo.com','seu.email','@exemplo.com','Seu bairro, Sua Cidade/UF','Sua 1ª qualidade','Sua 2ª qualidade','Sua 3ª qualidade'],
     qualidades:[['Dedicada','Dedicado','Dedicado(a)','dedicad|dedicacao|me dedic|esforc'],['Engajada','Engajado','Engajado(a)','(?!)'],['Comprometida','Comprometido','Comprometido(a)','compromet|compromisso|responsavel por|assidu'],['Ética','Ético','Ético(a)','(?!)'],['Pontual','Pontual','Pontual','pontual|pontualidade|no horario|nunca (?:me )?atrasei|sem atrasos'],['Assídua','Assíduo','Assíduo(a)','(?!)'],['Proativa','Proativo','Proativo(a)','proativ|iniciativa|me ofereci|por conta propria'],['Resiliente','Resiliente','Resiliente','(?!)'],['Responsável','Responsável','Responsável','responsabilidade|responsavel'],['Íntegra','Íntegro','Íntegro(a)','(?!)'],['Disciplinada','Disciplinado','Disciplinado(a)','disciplin|nunca faltei|sem faltas'],['Zelosa','Zeloso','Zeloso(a)','(?!)'],['Diligente','Diligente','Diligente','(?!)'],['Meticulosa','Meticuloso','Meticuloso(a)','(?!)'],['Caprichosa','Caprichoso','Caprichoso(a)','(?!)'],['Organizada','Organizado','Organizado(a)','organiz|planej'],['Ágil','Ágil','Ágil','(?!)'],['Versátil','Versátil','Versátil','(?!)'],['Analítica','Analítico','Analítico(a)','(?!)'],['Criativa','Criativo','Criativo(a)','(?!)'],['Criteriosa','Criterioso','Criterioso(a)','(?!)'],['Precisa','Preciso','Preciso(a)','(?!)'],['Atenta','Atento','Atento(a)','(?!)'],['Inovadora','Inovador','Inovador(a)','(?!)'],['Eficiente','Eficiente','Eficiente','(?!)'],['Eficaz','Eficaz','Eficaz','(?!)'],['Produtiva','Produtivo','Produtivo(a)','(?!)'],['Assertiva','Assertivo','Assertivo(a)','(?!)'],['Objetiva','Objetivo','Objetivo(a)','(?!)'],['Estratégica','Estratégico','Estratégico(a)','(?!)'],['Resolutiva','Resolutivo','Resolutivo(a)','(?!)'],['Determinada','Determinado','Determinado(a)','(?!)'],['Pragmática','Pragmático','Pragmático(a)','(?!)'],['Competente','Competente','Competente','(?!)'],['Focada','Focado','Focado(a)','(?!)'],['Visionária','Visionário','Visionário(a)','(?!)'],['Colaborativa','Colaborativo','Colaborativo(a)','em equipe|em grupo|volunt'],['Empática','Empático','Empático(a)','(?!)'],['Respeitosa','Respeitoso','Respeitoso(a)','(?!)'],['Comunicativa','Comunicativo','Comunicativo(a)','comunicativ|boa comunicacao|atendi|atendimento|apresentei|vendi|vendas'],['Prestativa','Prestativo','Prestativo(a)','(?!)'],['Diplomática','Diplomático','Diplomático(a)','(?!)'],['Agregadora','Agregador','Agregador(a)','(?!)'],['Receptiva','Receptivo','Receptivo(a)','(?!)'],['Cordial','Cordial','Cordial','(?!)'],['Solidária','Solidário','Solidário(a)','(?!)'],['Flexível','Flexível','Flexível','(?!)']],
     frases:{'Disponibilidade':['Disponível para começar e aprender na prática','Em busca da minha primeira experiência de trabalho','Disponível para atuar e somar na equipe','Pronto(a) para começar no mercado de trabalho','Disponível para início imediato e aprendizado','Em busca de uma vaga para desenvolver meu potencial','Aberto(a) a vagas de início imediato'],
  'Aprendizado':['Disposto(a) a aprender e contribuir com o dia a dia','Muita vontade de aprender e crescer profissionalmente','Busco aprender rápido e entregar bons resultados','Comprometido(a) com o aprendizado e a rotina da empresa','Em busca de um lugar para aprender e evoluir','Disposição para aprender e ajudar no que for preciso','Dedicação e responsabilidade para minha primeira vaga','Vontade de trabalhar, aprender e conquistar meu espaço','Pronto(a) para somar com dedicação e compromisso','Foco total em aprendizado e trabalho em equipe','Pronto(a) para aprender e crescer'],
@@ -3045,7 +3046,8 @@ function isEmpty(d){return !d.nome&&!d.obj&&!d.esc&&!d.h.length&&!d.zap&&!d.mail
 function check(d){
   var miss=[],bad=[];
   if(!d.nome)miss.push('nome');
-  if(!d.obj)miss.push('objetivo');
+  if(!d.tipo)miss.push('o tipo de oportunidade');
+   if(!d.obj)miss.push('objetivo');
   if(F.fon.checked&&!d.frase)miss.push('uma frase (ou desative a frase)');
   if(F.eon.checked&&!d.esc)miss.push('a escolaridade (ou desative a escolaridade)');
   var ci=$('f-cid');if(ci&&!ci.value.trim())miss.push('sua cidade');
@@ -3649,6 +3651,7 @@ function render(){
       if(!d.reg&&$('f-cid')&&$('f-cid').value.trim())data.reg='';
       if(!celOn())data.zap=''}
     if(!data.nome)data.nome='Seu nome';
+    if(!data.tipo)data.tipo='Tipo de vaga';
     if(!data.obj)data.obj='Sua área de interesse';
     if(!data.d1&&!data.d2){data.d1='';}
     /* enquanto faltar algo obrigatório, o que está vazio mostra onde vai entrar (nunca sai no cartão baixado) */
@@ -3695,19 +3698,25 @@ function render(){
   persist();
 }
 /* tira o contorno vermelho quando o problema é resolvido */
-function limpaErro(){var m=document.querySelector('.erro-aqui');if(m&&APP.estado.problemas.join('|').indexOf(m.getAttribute('data-erro'))<0)m.classList.remove('erro-aqui')}
+function limpaErro(){var m=document.querySelector('.erro-aqui');if(m&&!marcaCampos(m)&&APP.estado.problemas.join('|').indexOf(m.getAttribute('data-erro'))<0)m.classList.remove('erro-aqui')}
+/* dentro do bloco marcado, pinta de vermelho cada campo que ainda falta */
+var REGRAS_ERRO=[[/QR code do WhatsApp mostra/,'f-qrtipo'],[/tipo de oportunidade/,'f-tipo'],[/nome$/,'f-nome'],[/^objetivo|Auxiliar de produ/,'f-obj'],[/frase/,'f-frase'],[/escolaridade/,'f-esc'],[/cidade/,'f-cid'],[/O QR code abre/,'f-qrtipo'],[/WhatsApp|telefone|contato/,'f-num'],[/e-mail/,'f-mail'],[/link/i,'f-link'],[/disponibilidade/,'f-disp1'],[/Estágio costuma/,'f-d2']];
+function alvoErro(id){return id==='f-tipo'?document.querySelector('#f-tipo ~ .ch'):$(id)}
+function marcaCampos(bl){[].forEach.call(document.querySelectorAll('.campo-erro'),function(e){e.classList.remove('campo-erro')});var n=0;
+  var q=check(readForm());q.miss.concat(q.bad).forEach(function(p){var r=REGRAS_ERRO.filter(function(x){return x[0].test(p)})[0],e=r&&alvoErro(r[1]);if(e&&bl.contains(e)){e.classList.add('campo-erro');n++}});return n}
 /* leva o jovem ao campo de que o aviso fala */
 function irAte(t){
-  var regras=[[/QR code do WhatsApp mostra/,'f-qrtipo'],[/nome$/,'f-nome'],[/^objetivo|Auxiliar de produ/,'f-obj'],[/frase/,'f-frase'],[/escolaridade/,'f-esc'],[/cidade/,'f-cid'],[/O QR code abre/,'f-qrtipo'],[/WhatsApp|telefone|contato/,'f-num'],[/e-mail/,'f-mail'],[/link/i,'f-link'],[/disponibilidade/,'f-disp1'],[/Estágio costuma/,'f-d2']];
+  var regras=REGRAS_ERRO;
   var r=regras.filter(function(x){return x[0].test(t)})[0],el=r&&$(r[1]);if(!el)return;
   if(r[1]==='f-num'&&$('f-ddd').value.length<2)el=$('f-ddd');
   var pg=el.closest('.rolagem>div');
   if(pg){var i=[].indexOf.call(pg.parentNode.querySelectorAll(':scope>div'),pg);document.querySelectorAll('.passos button')[i].click()}
   var bl=el.closest('.bloco')||pg,m=document.querySelector('.erro-aqui'),erro=(APP.estado.problemas||[]).join('|').indexOf(t)>=0;
   if(m)m.classList.remove('erro-aqui');
-  if(bl&&erro){bl.classList.add('erro-aqui');bl.setAttribute('data-erro',t)}
+  if(bl&&erro){bl.classList.add('erro-aqui');bl.setAttribute('data-erro',t);marcaCampos(bl)}
   /* na frase, mostra primeiro as opções prontas: sem cursor, o teclado não abre */
   if(r[1]==='f-frase'){if(document.activeElement)document.activeElement.blur();var rola=function(){(bl||el).scrollIntoView({block:'start'})};rola();setTimeout(rola,350);return}
+  if(r[1]==='f-tipo')el=alvoErro('f-tipo');
   var centra=function(){el.scrollIntoView({block:'center'})};centra();setTimeout(centra,350);el.focus({preventScroll:true});
 }
 APP.acoes.irAte=irAte;
@@ -3882,7 +3891,7 @@ function apply(s){
   if(s.msgSel===''&&typeof s.msg==='string')msgPropria(s.msg.slice(0,500));
   else{APP.estado.msgSel=APP.listas.mensagens.hasOwnProperty(s.msgSel)?s.msgSel:'c0';delete $('msg').dataset.touched}
   ['nome','obj','esc','d1','d2','h1','h2','h3','zap','mail','reg','link','frase','gen','cv'].forEach(function(k){if(typeof s[k]==='string')F[k].value=s[k].slice(0,F[k].maxLength>0?F[k].maxLength:200)});
-  if(s.tipo){for(var i=0;i<F.tipo.options.length;i++)if(F.tipo.options[i].value===s.tipo)F.tipo.value=s.tipo}
+  if(typeof s.tipo==='string'){for(var i=0;i<F.tipo.options.length;i++)if(F.tipo.options[i].value===s.tipo)F.tipo.value=s.tipo}
   APP.estado.fundo=APP.listas.fundos.some(function(f){return f.id===s.fundo})?s.fundo:'branco';APP.estado.relevo=s.relevo===true;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=s[a.id]===true});APP.estado.letra=['branco','preto','tom'].indexOf(s.letra)>=0?s.letra:'';
   if(typeof s.qr==='boolean')F.qr.checked=s.qr;
   APP.estado.semCel=s.cel===false;
@@ -3908,7 +3917,7 @@ $('file').onchange=function(){
 function limparTudo(){
   if(!window.confirm('Apagar tudo o que você digitou neste aparelho?'))return;
   ['nome','obj','esc','d1','d2','h1','h2','h3','zap','mail','reg','link','frase','gen','cv'].forEach(function(k){F[k].value=''});['f-cid','f-ddd','f-num'].forEach(function(i){$(i).value=''});APP.estado.cid='';APP.estado.gm=false;APP.estado.uf=false;APP.estado.autoQ=[];APP.estado.tirei=[];APP.estado.vm=1;APP.estado.hm=1;
-  F.tipo.selectedIndex=0;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=false;APP.estado.semCel=false;APP.estado.qrAntes=null;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';APP.estado.theme='petroleo';APP.estado.fundo='branco';APP.estado.letra='';APP.estado.relevo=false;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=false});APP.estado.msgSel='c0';delete $('msg').dataset.touched;
+  F.tipo.selectedIndex=1;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=false;APP.estado.semCel=false;APP.estado.qrAntes=null;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';APP.estado.theme='petroleo';APP.estado.fundo='branco';APP.estado.letra='';APP.estado.relevo=false;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=false});APP.estado.msgSel='c0';delete $('msg').dataset.touched;
   try{localStorage.removeItem(KEY)}catch(e){registra(e)}
   syncUI();APP.acoes.refresh&&APP.acoes.refresh();chips();render();say('Tudo apagado.');
 };
@@ -4088,7 +4097,7 @@ try{
  fr.addEventListener('input',function(e){if(e.isTrusted){busca=fr.value;frases()}});
  /* escolhas de um toque no lugar dos menus */
  ['f-tipo','f-disp1','f-disp2','f-qrt'].forEach(function(id){var el=$(id);if(!el||el.tagName!=='SELECT')return;var b=box(el);el.hidden=true;
-  function p(){b.textContent='';[].forEach.call(el.options,function(o){if(o.value)bt(b,o.text,el.value===o.value,function(){el.value=el.value===o.value&&id.indexOf('disp')>0?'':o.value;ev(el);ev(el,'change');p();frases()})})}p();el.__p=p});
+  function p(){b.textContent='';[].forEach.call(el.options,function(o){if(o.value)bt(b,o.text,el.value===o.value,function(){el.value=el.value===o.value&&(id.indexOf('disp')>0||id==='f-tipo')?'':o.value;ev(el);ev(el,'change');p();frases()})})}p();el.__p=p});
  function sug(id,lista){var el=$(id),b=box(el);function p(){var v=no(el.value),sel=lista.indexOf(el.value)>=0,r=sel?lista:lista.filter(function(x){return no(x).indexOf(v)>=0});if(!r.length)r=lista;var m=r.slice(0,5);if(sel&&m.indexOf(el.value)<0)m[4]=el.value;b.textContent='';m.forEach(function(x){bt(b,x,el.value===x,function(){el.value=el.value===x?'':x;ev(el);p()});b.lastChild.setAttribute('aria-pressed',el.value===x)})}el.addEventListener('input',p);p()}
   sug('f-esc',['Fundamental completo','Ensino médio completo','Ensino médio cursando','Ensino técnico cursando','Ensino técnico completo','Graduação cursando','Tecnólogo cursando','Graduação completa']);
  sug('f-reg',['Centro e proximidades','Toda a cidade','Região central','Região Sul','Região Norte','Região Leste','Região Oeste']);

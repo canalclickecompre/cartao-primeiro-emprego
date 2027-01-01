@@ -3634,7 +3634,7 @@ function render(){
   sugestoes();
   var im=$('sugestoes').querySelector('img');
   if(im&&$('sugestoes').dataset.tipo!==F.tipo.value&&!$('sugestoes').hidden)miniaturas();
-  var d=readForm(),sample=isEmpty(d);
+  var d=readForm(),sample=isEmpty(d),cobra=window.estagio?window.estagio():true;
   APP.estado.ph=!sample;
   var data=sample?Object.assign({},APP.listas.exemplo,{tipo:d.tipo||APP.listas.exemplo.tipo,d1:d.d1,d2:d.d2}):d;
   if(!sample){
@@ -3657,7 +3657,7 @@ function render(){
   var c=$('f-cid')?$('f-cid').value.trim():'',pt=c.split('/'),cn=pt[0];
   if(!sample&&cn){var want=$('f-uf').checked&&pt[1]?cn+'/'+pt[1]:cn,re=new RegExp(cn.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\/[A-Za-z]{2})?','i');
     data.reg=re.test(data.reg)?data.reg.replace(re,want):(data.reg?data.reg+' – '+want:want)}
-  data=Object.assign({},data);data.frase=F.fon.checked?(d.frase||(APP.estado.exp?null:'')):null;
+  data=Object.assign({},data);data.frase=F.fon.checked?(d.frase||(APP.estado.exp||!cobra?null:'')):null;
   data.esc=F.eon.checked?(data.esc||(APP.estado.exp?null:'')):null;
   avisos(d,sample);
   if(!sample&&F.qr.checked&&!url&&F.qrt.value!=='zap'){var av=$('avisos');av.hidden=false;av.textContent='O QR code está marcado, mas não apareceu: '+(F.qrt.value==='zap'?'confira o número do WhatsApp (DDD + 9 dígitos).':'preencha um link válido.')+' '+av.textContent}
@@ -4227,8 +4227,8 @@ try{
    vr.checked=$('f-relevo').checked;
   var exemplo=!$('chip').hidden,falta=$('b-dl').disabled;
   var semFrase=$('f-frase-on').checked&&!$('f-frase').value.trim();
-  aviso.className='vaviso'+(!exemplo&&falta?' falta':'');
-  aviso.textContent=exemplo?'Este é um exemplo. Preencha seus dados.':falta?resumo(APP.estado.problemas[0]||'')+' '+verbo()+' aqui para corrigir.':semFrase?'Escolha uma frase ou escreva a sua.':!$('f-disp1').value?'Recomendado: informe a disponibilidade para começar. O recrutador já sabe de início quando você pode assumir a vaga.':'';
+  aviso.className='vaviso'+(!exemplo&&falta&&APP.estado.cobra?' falta':'');
+  aviso.textContent=exemplo?'Este é um exemplo. Preencha seus dados.':falta&&!APP.estado.cobra?'Continue preenchendo seus dados.':falta?resumo(APP.estado.problemas[0]||'')+' '+verbo()+' aqui para corrigir.':semFrase?'Escolha uma frase ou escreva a sua.':!$('f-disp1').value?'Recomendado: informe a disponibilidade para começar. O recrutador já sabe de início quando você pode assumir a vaga.':'';
   enviar.textContent=falta?'Completar meus dados':'⬇ Baixar cartão';
   if(!falta&&!$('b-share').hidden)enviar.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px;margin-right:6px" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4l18 8-18 8 3-8z M6 12h7"/></svg>Enviar ou <span style="margin-left:6px;white-space:nowrap"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px;margin-right:6px" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 12l12-7M6 12l12 7" fill="none"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/></svg>Compartilhar</span>';
   ajusta();setTimeout(prepara,200);
@@ -4400,6 +4400,45 @@ try{
  var resto=[].filter.call(p.children,function(e){return !e.matches('.barra:not(.dois),#erros,#stage')});
  palco.append(document.getElementById('erros'),document.getElementById('stage'));
  lado.append.apply(lado,resto);p.append(palco,lado);
+})();
+}catch(e){registra(e)}
+</script>
+<style>
+/* cartão em rascunho: só na tela, o arquivo baixado não muda */
+body.cinza #stage canvas,body.cinza .vpalco img{filter:grayscale(1) contrast(.72) brightness(1.12)}
+body.espera #status,body.espera #avisos{display:none!important}
+.previa-msg{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:90;background:#12263f;color:#fff;font:600 13px system-ui,sans-serif;padding:9px 14px;border-radius:999px;white-space:nowrap;pointer-events:none}
+</style>
+<script>
+/* ===== PARTE 14: cartão cinza e avisos em espera ===== */
+try{
+(function(){
+ function $(i){return document.getElementById(i)}
+ /* o que conta em cada seção: só o que a pessoa digitou ou escolheu */
+ var SECOES=[['f-nome','f-tipo','f-obj','f-frase','f-esc','f-disp1','f-disp2'],['f-h1','f-h2','f-h3'],['f-cid','f-num','f-mail','f-reg']];
+ var livre=false,fim=false,previa=0,msg=document.createElement('div');
+ msg.className='previa-msg';msg.setAttribute('role','status');msg.textContent='Prévia das cores. Continue preenchendo';msg.hidden=true;document.body.appendChild(msg);
+ function mudou(id){var e=$(id);if(!e||!e.value.trim())return false;
+  if(e.tagName!=='SELECT')return true;
+  var o=[].find.call(e.options,function(x){return x.defaultSelected})||e.options[0];return e.value!==o.value}
+ function pinta(){document.body.classList.toggle('cinza',!livre&&!previa)}
+ function acaba(){clearTimeout(previa);previa=0;msg.hidden=true;pinta()}
+ window.estagio=function(){
+  var n=SECOES.map(function(s){return s.filter(mudou).length}),vazio=!(n[0]+n[1]+n[2]);
+  if(vazio&&!fim)livre=false;
+  if(n[0]>=2&&n[1]>=2&&n[2]>=2)livre=true;
+  var cobra=livre||fim;APP.estado.cobra=cobra;
+  document.body.classList.toggle('espera',!cobra);pinta();return cobra};
+ document.addEventListener('click',function(e){
+  var t=e.target.closest?e.target:null;if(!t)return;
+  var p=t.closest('.passos button');
+  if(p&&[].indexOf.call(p.parentNode.children,p)===3&&!fim){fim=true;APP.acoes.render()}
+  if(t.closest('#b-clear')){fim=false;livre=false}
+  if(!livre&&t.closest('#swatches,#fundos,#letras,.vcores,.vmenu .vlinha')){
+   clearTimeout(previa);previa=setTimeout(acaba,3000);msg.hidden=false;pinta()}
+ },true);
+ document.addEventListener('focusin',function(e){if(previa&&e.target.matches('input[type=text],input[type=tel],input[type=email],input:not([type]),textarea'))acaba()});
+ APP.acoes.render();
 })();
 }catch(e){registra(e)}
 </script>

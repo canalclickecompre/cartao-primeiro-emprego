@@ -70,6 +70,9 @@ input:focus,select:focus,button:focus-visible,.swatch:focus-visible{outline:3px 
 .tabs{display:flex;gap:8px;margin-bottom:12px}
 .bloco{border:1px solid #C5D9DC;border-radius:12px;padding:0 12px 14px;margin:14px 0}
 .bloco>h3{margin:0 -12px 4px;padding:9px 12px;background:#E3EFF0;border-left:4px solid var(--teal);border-radius:11px 11px 0 0;font-size:14px;font-weight:800}
+.erro-aqui{border:3px solid #c00000!important;border-radius:12px;scroll-margin-top:8px}
+.erro-aqui:not(.bloco){padding:0 10px 10px}
+.erro-aqui>h3,.erro-aqui>h2{background:#fde2e2!important;border-left-color:#c00000!important}
 .breve{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9999;background:#FFC247;color:#10233F;font-weight:700;padding:10px 16px;border-radius:10px;white-space:nowrap}
 #quals .escrita{border:2px dashed var(--teal);background:#fff;color:var(--navy)}
 #quals .recusada{border-color:#C00;color:#A00}
@@ -3311,7 +3314,7 @@ function rodape(d,t,qrUrl,qrCap,quais){
 /* ---------- Modelos 4 (título central) e 5 (região no alto) ---------- */
 function drawNovo(d,t,qrUrl,qrCap){
   var m6=HM===6,m5=HM>=5,temD=!!(d.d1||d.d2),h1=caixa(d.d1||''),h2=caixa(d.d2||'');
-  var semFrase=!d.frase,frase=d.frase===null?null:(d.frase||'Clique numa frase abaixo ou escreva a sua');
+  var semFrase=!d.frase,frase=d.frase===null?null:(d.frase||avisoFrase());
   var M4=MED.modelos456,y=M4[HM],qy0=(!m5&&temD)?y.qComDisp:y.q;
   if(!m5){var sz=fit(d.tipo,900,66,40,'800');text(d.tipo,960,135,'800',sz,t.acc,'center',true,'forte');
     var meia=largura(d.tipo,'800',sz)/2;ctx.fillStyle=t.light;ctx.fillRect(960-meia-200,133,150,4);ctx.fillRect(960+meia+50,133,150,4)}
@@ -3347,7 +3350,7 @@ function drawH(d,t,qrUrl,qrCap){
   // topo
   if(d.frase!==null){
     /* frase de canto: até 2 linhas enquanto a letra fica grande; frase longa usa 3 linhas em vez de diminuir */
-    var FC=MED.deitado.fraseCanto,ft=d.frase||'Clique numa frase abaixo ou escreva a sua';
+    var FC=MED.deitado.fraseCanto,ft=d.frase||avisoFrase();
     var quebra=function(linhas,fz){for(;;){var w=wrap(ft,FC.larg,linhas,fz,24,'500',true);ctx.font=font('500',w.size,true);
       if(w.lines.every(function(l){return ctx.measureText(l).width<=FC.larg})||fz<=24)return w;fz-=2}};
     var tw=quebra(2,FC.tam);if(tw.size<FC.min2)tw=quebra(3,FC.min2);
@@ -3396,13 +3399,18 @@ function drawH(d,t,qrUrl,qrCap){
 return function(n,d,t,u,c){HM=n;drawH(d,t,u,c)};
 })();
 
+window.verbo=function(){return matchMedia('(pointer:coarse)').matches?'Toque':'Clique'};
+function avisoFrase(){return matchMedia('(max-width:979px),(pointer:coarse)').matches?verbo()+' no alerta abaixo para selecionar, escrever ou desativar a\u00a0frase':'Selecione, escreva ou desative a\u00a0frase'}
+/* quebra equilibrada: nenhuma palavra sobra sozinha na última linha */
+function equilibra(v,larg,linhas,size,min,w,it){var o=wrap(v,larg,linhas,size,min,w,it),n=o.lines.length;
+  for(var l=larg-20;n>1&&l>larg*.5;l-=20){var p=wrap(v,l,linhas,o.size,o.size,w,it);if(p.lines.length!==n||p.lines.join(' ')!==o.lines.join(' '))break;o=p}return o}
 function drawVNovo(d,t,qrUrl,qrCap){
   var m=APP.estado.vm,B=m>=10,h1=caixa(d.d1||''),h2=caixa(d.d2||'');
-  var frase=d.frase===null?null:(d.frase||'Clique numa frase abaixo ou escreva a sua'),corF=d.frase?t.txt:'#E57373';
-  function centro(v,x,y,larg,linhas,size,min,w,cor,it,lh){var o=wrap(v,larg,linhas,size,min,w,it);o.lines.forEach(function(l,i){text(l,x,y+o.size*lh*(i-(o.lines.length-1)/2),w,o.size,cor,'center',it)})}
+  var frase=d.frase===null?null:(d.frase||avisoFrase()),corF=d.frase?t.txt:'#E57373';
+  function centro(v,x,y,larg,linhas,size,min,w,cor,it,lh){var o=equilibra(v,larg,linhas,size,min,w,it);o.lines.forEach(function(l,i){text(l,x,y+o.size*lh*(i-(o.lines.length-1)/2),w,o.size,cor,'center',it)})}
   centro(d.tipo,540,190,860,1,76,40,'800',t.acc,true,1.15);
   var esq=B?!!d.reg:frase!==null,dir=!!(h1||h2),xe=dir?295:540,xd=esq?790:540;
-  if(esq&&B){icoPin(xe-165,322,18,t.acc);text('Região de interesse',xe+18,322,'700',30,t.acc,'center');centro(d.reg,xe,412,440,3,34,22,'400',t.txt,false,1.25)}
+  if(esq&&B){icoPin(xe-165,322,18,t.acc);text('Região de interesse',xe+18,322,'700',30,t.acc,'center');var rl=semTraco(regiaoLinhas(d.reg,440)),rz=Math.min.apply(null,rl.map(function(l){return fit(l,440,34,20,'400')}));rl.forEach(function(l,i){text(l,xe,412+rz*1.25*(i-(rl.length-1)/2),'400',rz,t.txt,'center')})}
   else if(esq)centro(frase,xe,385,420,4,42,26,'500',corF,true,1.25);
   if(esq&&dir){ctx.fillStyle=t.acc;ctx.fillRect(538,310,4,150)}
   if(dir){rr(xd-220,305,440,160,30);ctx.fillStyle=t.pill;ctx.fill();icoClock(xd-180,385,22,t.acc);
@@ -3421,17 +3429,20 @@ function drawVNovo(d,t,qrUrl,qrCap){
     var fila=tot<=960;
     bl.quals=[fila?60:d.h.length*64,function(y){var x=540-tot/2,mx=Math.max.apply(null,ws);d.h.forEach(function(h,i){var px=fila?x:540-mx/2,py=y+(fila?30:i*64+32);icoCheck(px+20,py,19,'#1B8A3E');text(h,px+52,py,'400',fila?z:fit(h,880,42,26,'400'),t.txt,'left');if(fila)x+=ws[i]+44})}];
   }
-  if(B&&frase!==null){var fr=wrap(frase,900,2,44,30,'500',true);bl.frase=[fr.lines.length*fr.size*1.25,function(y){fr.lines.forEach(function(l,i){text(l,540,y+fr.size*1.25*(i+.5),'500',fr.size,corF,'center',true)})}]}
+  if(B&&frase!==null){var fr=equilibra(frase,900,2,44,30,'500',true);bl.frase=[fr.lines.length*fr.size*1.25,function(y){fr.lines.forEach(function(l,i){text(l,540,y+fr.size*1.25*(i+.5),'500',fr.size,corF,'center',true)})}]}
   var ordem={7:['nome','obj','quals'],8:['quals','obj','nome'],9:['obj','nome','quals'],10:['nome','obj','quals','frase'],11:['obj','frase','nome','quals']}[m].filter(function(k){return bl[k]});
   var soma=ordem.reduce(function(a,k){return a+bl[k][0]},0),vao=Math.max(8,Math.min(90,(1290-510-soma)/(ordem.length+1))),y=510+(1290-510-soma-vao*(ordem.length-1))/2;
   ordem.forEach(function(k){bl[k][1](y);y+=bl[k][0]+vao});
-  ctx.fillStyle=t.light;ctx.fillRect(80,1310,920,4);
-  var lado=qrUrl?590:850,cy=1345;
+  /* sem a região no rodapé (10 e 11), linha e contatos descem até o QR */
+  var desce=B?90:0;
+  ctx.fillStyle=t.light;ctx.fillRect(80,1310+desce,920,4);
+  var lado=qrUrl?590:850,cy=1345+desce;
   function item(ico,rot,v,size,linhas,peso){ico(108,cy+18,18,t.acc);text(rot,142,cy+18,'700',30,t.acc,'left');
     var o=wrap(v,lado,linhas,size,22,peso);if(linhas===2&&v.indexOf(' ')<0)o={size:fit(v,lado,size,18,peso),lines:[v]};o.lines.forEach(function(l,i){text(l,92,cy+68+i*o.size*1.15,peso,o.size,t.txt,'left')});cy+=68+o.lines.length*o.size*1.15+2}
   if(d.zap)item(icoZap,'WhatsApp',d.zap,56,1,'800');
   if(d.mail)item(icoMail,'E-mail',d.mail,38,2,'400');
-  if(!B&&d.reg)item(icoPin,'Região de interesse',d.reg,32,2,'400');
+  if(!B&&d.reg){icoPin(108,cy+18,18,t.acc);text('Região de interesse',142,cy+18,'700',30,t.acc,'left');
+    var rr2=semTraco(regiaoLinhas(d.reg,lado)),z2=Math.min.apply(null,rr2.map(function(l){return fit(l,lado,32,20,'400')}));rr2.forEach(function(l,i){text(l,92,cy+68+i*z2*1.15,'400',z2,t.txt,'left')})}
   if(qrUrl)drawQR(qrUrl,750,1420,230,t,qrCap,24);
   text('Agradeço a atenção e estou à disposição.',MED.emPe.meio,MED.emPe.agradece.y,'600',MED.emPe.agradece.tam,t.navy,'center',true);
 }
@@ -3448,7 +3459,7 @@ function drawH(d,t,qrUrl,qrCap){
   frases('tipo',d.tipo,1100,64,40,'800',t.acc,true,'forte');
   frases('obj',d.obj,1500,52,38,'700',t.acc,false,'leve');
   frases('nome',d.nome,1600,140,64,'800',t.navy,false,'forte');
-  if(d.frase!==null)frases('frase',d.frase||'Clique numa frase abaixo ou escreva a sua',1500,44,30,'500',d.frase?t.txt:'#E57373',true);
+  if(d.frase!==null)frases('frase',d.frase||avisoFrase(),1500,44,30,'500',d.frase?t.txt:'#E57373',true);
   if(d.esc!==null&&d.esc!==undefined){var es=d.esc||'Escreva sua escolaridade ou desative',ez=fit(es,1400,48,34,'400');
     B.esc={h:ez*1.25,f:function(y){var x=960-(largura(es,'400',ez)+62)/2,m=y+ez*.62;icoCap(x+24,m,24,t.acc);text(es,x+62,m,'400',ez,d.esc?t.txt:'#E57373','left')}}}
   if(d.h.length){
@@ -3489,7 +3500,7 @@ function drawV(d,t,qrUrl,qrCap){
   linhas('tipo',d.tipo,860,84,48,'800',t.acc,true,1.15);
   linhas('obj',d.obj,940,52,38,'700',t.acc,false,1.2);
   var nomeLinhas=1;linhas('nome',d.nome.replace(/ (de|da|do|das|dos) /gi,' $1\u00a0').replace(/ e /gi,' e\u00a0'),960,138,64,'800',t.navy,false,1.08);
-  if(d.frase!==null)linhas('frase',d.frase||'Clique numa frase abaixo ou escreva a sua',880,d.frase?44:40,30,'500',d.frase?t.txt:'#E57373',true,1.25);
+  if(d.frase!==null)linhas('frase',d.frase||avisoFrase(),880,d.frase?44:40,30,'500',d.frase?t.txt:'#E57373',true,1.25);
   if(d.esc!==null&&d.esc!==undefined){var es=wrap(d.esc||'Escreva sua escolaridade ou desative',820,2,48,34,'400');bloco('esc',es.lines.length*es.size*1.25,function(y){ctx.font=font('400',es.size);var mw=Math.max.apply(null,es.lines.map(function(l){return ctx.measureText(l).width})),x=540-(mw+62)/2;icoCap(x+24,y+es.size*.62,24,t.acc);es.lines.forEach(function(l,i){text(l,x+62,y+es.size*1.25*(i+.5),'400',es.size,d.esc?t.txt:'#E57373','left')})})}
   if(d.h.length){
     var qs=d.h.map(function(h){return wrap(h,700,2,40,30,'400')}),mx=0,tot=0;
@@ -3659,14 +3670,17 @@ function render(){
   ['b-dl','b-dlv','b-dlh','b-dl2','b-share'].forEach(function(id){$(id).disabled=!ok});
   var st=$('status');
   if(!sample&&!ok){var isBad=ck.bad.length>0;st.className='status '+(isBad?'err':'wait');
-    st.textContent=isBad?'Toque para corrigir:':'Para liberar o download, falta (toque para ir até o campo):';
+    st.textContent=isBad?verbo()+' para corrigir:':'Para liberar o download, falta ('+verbo().toLowerCase()+' para ir até o campo):';
     (isBad?ck.bad:ck.miss).forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent='➜ '+t;b.onclick=function(){irAte(t)};st.appendChild(b)})}
   else if(ok){st.className='status';st.textContent='Tudo certo! Confira o cartão acima e baixe a imagem.'}
   else{st.className='status';st.textContent=''}
+  limpaErro();
   celUI();
   buildMsg(d);
   persist();
 }
+/* tira o contorno vermelho quando o problema é resolvido */
+function limpaErro(){var m=document.querySelector('.erro-aqui');if(m&&APP.estado.problemas.join('|').indexOf(m.getAttribute('data-erro'))<0)m.classList.remove('erro-aqui')}
 /* leva o jovem ao campo de que o aviso fala */
 function irAte(t){
   var regras=[[/QR code do WhatsApp mostra/,'f-qrtipo'],[/nome$/,'f-nome'],[/^objetivo|Auxiliar de produ/,'f-obj'],[/frase/,'f-frase'],[/escolaridade/,'f-esc'],[/cidade/,'f-cid'],[/O QR code abre/,'f-qrtipo'],[/WhatsApp|telefone|contato/,'f-num'],[/e-mail/,'f-mail'],[/link/i,'f-link'],[/disponibilidade/,'f-disp1'],[/Estágio costuma/,'f-d2']];
@@ -3674,6 +3688,11 @@ function irAte(t){
   if(r[1]==='f-num'&&$('f-ddd').value.length<2)el=$('f-ddd');
   var pg=el.closest('.rolagem>div');
   if(pg){var i=[].indexOf.call(pg.parentNode.querySelectorAll(':scope>div'),pg);document.querySelectorAll('.passos button')[i].click()}
+  var bl=el.closest('.bloco')||pg,m=document.querySelector('.erro-aqui'),erro=(APP.estado.problemas||[]).join('|').indexOf(t)>=0;
+  if(m)m.classList.remove('erro-aqui');
+  if(bl&&erro){bl.classList.add('erro-aqui');bl.setAttribute('data-erro',t)}
+  /* na frase, mostra primeiro as opções prontas: sem cursor, o teclado não abre */
+  if(r[1]==='f-frase'){if(document.activeElement)document.activeElement.blur();(bl||el).scrollIntoView({block:'start'});return}
   el.scrollIntoView({block:'center'});el.focus({preventScroll:true});
 }
 APP.acoes.irAte=irAte;
@@ -4203,7 +4222,7 @@ try{
   var exemplo=!$('chip').hidden,falta=$('b-dl').disabled;
   var semFrase=$('f-frase-on').checked&&!$('f-frase').value.trim();
   aviso.className='vaviso'+(!exemplo&&falta?' falta':'');
-  aviso.textContent=exemplo?'Este é um exemplo. Preencha seus dados.':falta?resumo(APP.estado.problemas[0]||'')+' Toque aqui para corrigir.':semFrase?'Escolha uma frase ou escreva a sua.':!$('f-disp1').value?'Recomendado: informe a disponibilidade para começar. O recrutador já sabe de início quando você pode assumir a vaga.':'';
+  aviso.textContent=exemplo?'Este é um exemplo. Preencha seus dados.':falta?resumo(APP.estado.problemas[0]||'')+' '+verbo()+' aqui para corrigir.':semFrase?'Escolha uma frase ou escreva a sua.':!$('f-disp1').value?'Recomendado: informe a disponibilidade para começar. O recrutador já sabe de início quando você pode assumir a vaga.':'';
   enviar.textContent=falta?'Completar meus dados':'⬇ Baixar cartão';
   if(!falta&&!$('b-share').hidden)enviar.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px;margin-right:6px" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4l18 8-18 8 3-8z M6 12h7"/></svg>Enviar ou <span style="margin-left:6px;white-space:nowrap"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px;margin-right:6px" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 12l12-7M6 12l12 7" fill="none"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/></svg>Compartilhar</span>';
   ajusta();setTimeout(prepara,200);
@@ -4275,8 +4294,15 @@ try{
  nav.addEventListener('click',alto);document.querySelector('.passos').addEventListener('click',alto);
  /* some com a barra enquanto o teclado está em uso */
  function campo(e){return e&&e.matches&&e.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=file])')}
- document.addEventListener('focusin',function(e){if(campo(e.target))b.classList.add('digitando')});
- document.addEventListener('focusout',function(){setTimeout(function(){if(!campo(document.activeElement))b.classList.remove('digitando')},200)});
+ var alta={};
+ function teclado(){var vv=window.visualViewport,h=vv?vv.height*vv.scale:innerHeight,w=innerWidth;
+  alta[w]=Math.max(alta[w]||0,h);
+  b.classList.toggle('digitando',!!campo(document.activeElement)&&matchMedia('(pointer:coarse)').matches&&alta[w]-h>150)}
+ document.addEventListener('focusin',teclado);
+ document.addEventListener('focusout',function(){setTimeout(teclado,200)});
+ window.addEventListener('resize',teclado);
+ if(window.visualViewport)visualViewport.addEventListener('resize',teclado);
+ teclado();
  /* o "voltar" do aparelho fecha o cartão em vez de sair do app */
  var aberto=false;
  new MutationObserver(function(){var v=b.classList.contains('vendo');if(v===aberto)return;aberto=v;

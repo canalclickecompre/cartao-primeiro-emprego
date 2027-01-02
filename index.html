@@ -476,6 +476,16 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
   </div>
   <div id="sugestoes" role="group" aria-labelledby="sug-t" hidden><p id="sug-t">★ Sugestões para o primeiro emprego (modelo 5)</p><div></div></div>
 
+  <div class="bloco"><h3>Quando você pode trabalhar</h3>
+  <div class="row2" style="grid-template-columns:1fr">
+    <div><label for="f-disp1">Disponibilidade para começar <span class="opt">(opcional, muito recomendado)</span></label>
+      <select id="f-disp1"><option value="">Selecione…</option><option>Início imediato</option><option>Início em até 15 dias</option><option>Início em até 30 dias</option><option>A combinar</option></select>
+      <p id="alerta-disp" role="note"><strong>Importante:</strong> a disponibilidade chama a atenção do recrutador ou empregador, que já sabe quando você pode começar. Se puder, preencha.</p></div>
+    <div><label for="f-disp2">Turno <span class="opt">(opcional)</span></label>
+      <select id="f-disp2"><option value="">Selecione…</option><option>Integral ou 1/2 período</option><option>Integral</option><option>Somente 1/2 período</option><option>Manhã</option><option>Tarde</option><option>Noite</option><option>Horário flexível</option></select></div>
+  </div>
+
+  </div>
   <div class="bloco"><h3>Frase</h3>
   <label for="f-frase">Frase do cartão <span class="opt">(escolha ou escreva)</span></label>
   <label class="check" style="margin:0 0 8px"><input type="checkbox" role="switch" id="f-frase-on" checked> <span>Mostrar uma frase no cartão</span></label>
@@ -487,16 +497,6 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
   <label for="f-esc">Escolaridade <span class="opt">(opcional)</span></label>
   <label class="check" style="margin:0 0 8px"><input type="checkbox" role="switch" id="f-esc-on" checked> <span>Mostrar a escolaridade no cartão</span></label>
   <input id="f-esc" type="text" maxlength="38" placeholder="Ex.: Ensino médio completo">
-
-  </div>
-  <div class="bloco"><h3>Quando você pode trabalhar</h3>
-  <div class="row2" style="grid-template-columns:1fr">
-    <div><label for="f-disp1">Disponibilidade para começar <span class="opt">(opcional, muito recomendado)</span></label>
-      <select id="f-disp1"><option value="">Selecione…</option><option>Início imediato</option><option>Início em até 15 dias</option><option>Início em até 30 dias</option><option>A combinar</option></select>
-      <p id="alerta-disp" role="note"><strong>Importante:</strong> a disponibilidade chama a atenção do recrutador ou empregador, que já sabe quando você pode começar. Se puder, preencha.</p></div>
-    <div><label for="f-disp2">Turno <span class="opt">(opcional)</span></label>
-      <select id="f-disp2"><option value="">Selecione…</option><option>Integral ou 1/2 período</option><option>Integral</option><option>Somente 1/2 período</option><option>Manhã</option><option>Tarde</option><option>Noite</option><option>Horário flexível</option></select></div>
-  </div>
 
   </div>
   <div class="bloco"><h3>Qualidades</h3>
@@ -4046,10 +4046,10 @@ try{
  var h=document.getElementById('h-prev'),tb=h.parentNode.querySelector('.tabs[aria-label]:not(#vms)')||h.parentNode.querySelector('.tabs:not(#vms)'),sw=document.getElementById('swatches'),vm=document.getElementById('vms');
  var a=document.createElement('div'),b=document.createElement('div');a.className='barra';b.className='barra dois';
  h.before(a);a.append(h,tb);a.after(b);b.append(sw,vm,document.getElementById('hms'));
- var sec=document.getElementById('h-dados').parentNode,nomes=['1 Dados','2 Qualidades','3 Contato','4 QR code'],pg=nomes.map(function(){return document.createElement('div')}),i=0;
+ var sec=document.getElementById('h-dados').parentNode,nomes=['1 Dados','2 Perfil','3 Contato','4 QR code'],pg=nomes.map(function(){return document.createElement('div')}),i=0;
  [].slice.call(sec.children).forEach(function(el){
   if(/step|passo/i.test(el.className)||el.tagName==='OL'){el.hidden=true}
-  var tem=function(x){return el.matches(x)||el.querySelector(x)};if(tem('label[for="f-gen"]'))i=1;
+  var tem=function(x){return el.matches(x)||el.querySelector(x)};if(tem('label[for="f-frase"]'))i=1;
   if(tem('label[for="f-cid"]'))i=2;
   if(el.tagName==='H2'&&/QR/.test(el.textContent))i=3;
   pg[i].appendChild(el)});
@@ -4444,10 +4444,9 @@ try{
  function $(i){return document.getElementById(i)}
  /* REGRA DA COR
     Conta em cada seção só o que a pessoa digitou ou escolheu.
-    Qualidades ligadas: 2 itens em cada seção. Com o QR code marcado e preenchido, uma delas pode ter só 1.
-    Qualidades desligadas: 2 itens em Dados e 2 em Contato.
-    Nenhuma seção que conta pode ficar vazia. */
- var DADOS=['f-nome','f-tipo','f-obj','f-frase','f-esc','f-disp1','f-disp2'],QUALIDADES=['f-h1','f-h2','f-h3'],CONTATO=['f-cid','f-num','f-mail','f-reg'];
+    Dados: 3 itens. Perfil: 1 item (frase, escolaridade ou qualidade). Contato: 2 itens.
+    Item desligado no cartão não conta. Com os três do Perfil desligados, o Perfil não é exigido. */
+ var DADOS=['f-nome','f-tipo','f-obj','f-disp1','f-disp2'],PERFIL=[['f-frase-on',['f-frase']],['f-esc-on',['f-esc']],['f-h-on',['f-h1','f-h2','f-h3']]],CONTATO=['f-cid','f-num','f-mail','f-reg'];
  var livre=false,fechado=false,previa=0,msg=document.createElement('div');
  msg.className='previa-msg';msg.setAttribute('role','status');msg.textContent='Prévia das cores. Continue preenchendo';msg.hidden=true;document.body.appendChild(msg);
  function digitando(e){return e===document.activeElement&&e.matches('input:not([type=checkbox]):not([type=radio]),textarea')&&!(e.id==='f-num'&&/^9\d{8}$/.test(e.value.replace(/\D/g,'')))}
@@ -4459,10 +4458,8 @@ try{
  function conta(secao){return secao.filter(mudou).length}
  function qrPronto(){var c=$($('f-qrtipo').value==='zap'?'f-num':'f-link');return $('f-qr').checked&&!!c.value.trim()&&!digitando(c)}
  function atende(){
-  var d=conta(DADOS),c=conta(CONTATO);
-  if(!$('f-h-on').checked)return d>=2&&c>=2;
-  var m=[d,conta(QUALIDADES),c].sort();
-  return m[0]>=2||(qrPronto()&&m[0]>=1&&m[1]>=2)}
+  var ligados=PERFIL.filter(function(p){return $(p[0]).checked}),perfil=[].concat.apply([],ligados.map(function(p){return p[1]}));
+  return conta(DADOS)>=3&&(!ligados.length||conta(perfil)>=1)&&conta(CONTATO)>=2}
  window.estagio=function(){
   /* volta ao cinza se apagar ou desmarcar itens; durante a digitação espera sair do campo */
   if(atende())livre=true;else if(!document.activeElement.matches('input:not([type=checkbox]):not([type=radio]),textarea'))livre=false;

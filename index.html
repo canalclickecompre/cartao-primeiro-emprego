@@ -469,7 +469,7 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
 <section class="panel" aria-labelledby="h-dados">
   <div class="steps"><div><b>1</b>Preencha</div><div><b>2</b>Confira o cartão</div><div><b>3</b>Baixe e envie</div></div>
 
-  <h2 id="h-dados">1 · Seus dados</h2>
+  <h2 id="h-dados">1 · Informações</h2>
   <div class="bloco"><h3>Quem é você</h3>
   <label for="f-nome">Nome <span class="opt">(como você quer ser chamado)</span></label>
   <input id="f-nome" type="text" maxlength="40" autocomplete="name" placeholder="Ex.: Lucas Moraes">
@@ -480,11 +480,10 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
   <select id="f-tipo"><option value="" hidden></option>
     <option selected>Primeiro Emprego</option>
     <option>Jovem Aprendiz</option>
+    <option>Início de Carreira</option>
     <option>Estágio</option>
     <option>Nova Oportunidade</option>
   </select>
-  <label for="f-obj">Objetivo / área de interesse</label>
-  <input id="f-obj" type="text" maxlength="60" placeholder="Ex.: Atendimento e apoio administrativo">
 
   </div>
   <div id="sugestoes" role="group" aria-labelledby="sug-t" hidden><p id="sug-t">★ Sugestões para o primeiro emprego (modelo 5)</p><div></div></div>
@@ -500,10 +499,14 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
 
   </div>
   <div class="bloco"><h3>Estudos</h3>
-  <label for="f-esc">Escolaridade</label>
-  <label class="check" style="margin:0 0 8px"><input type="checkbox" role="switch" id="f-esc-on" checked> <span>Mostrar a escolaridade no cartão</span></label>
+  <label>Grau de Formação</label>
+  <label class="check" style="margin:0 0 8px"><input type="checkbox" role="switch" id="f-esc-on" checked> <span>Mostrar o grau de formação no cartão</span></label>
   <input id="f-esc" type="text" maxlength="38" placeholder="Ex.: Ensino médio completo">
 
+  </div>
+  <div class="bloco"><h3>Objetivo</h3>
+  <label for="f-obj">Objetivo / área de interesse</label>
+  <input id="f-obj" type="text" maxlength="60" placeholder="Ex.: Atendimento e apoio administrativo">
   </div>
   <div class="bloco"><h3>Frase</h3>
   <label for="f-frase">Frase do cartão <span class="opt">(escolha ou escreva)</span></label>
@@ -683,7 +686,7 @@ var APP={erros:[],
     exemplo:{nome:'Lucas Moraes',tipo:'Primeiro Emprego',obj:'Atendimento e apoio administrativo',esc:'Ensino médio completo',
   d1:'Início imediato',d2:'Integral ou 1/2 período',h:['Comprometido','Pontual','Colaborativo'],
   zap:'(11) 98765-4321',mail:'lucas.moraes@email.com',reg:'Centro e proximidades São Paulo/SP'},
-    textosExemplo:['Tipo de vaga','Seu nome','Sua área de interesse','Escreva sua escolaridade ou desative','(00) 00000-0000','seu.email@exemplo.com','seu.email','@exemplo.com','Seu bairro, Sua Cidade/UF','Sua 1ª qualidade','Sua 2ª qualidade','Sua 3ª qualidade'],
+    textosExemplo:['Tipo de vaga','Seu nome','Sua área de interesse','Escolha seu grau de formação','(00) 00000-0000','seu.email@exemplo.com','seu.email','@exemplo.com','Seu bairro, Sua Cidade/UF','Sua 1ª qualidade','Sua 2ª qualidade','Sua 3ª qualidade'],
     qualidades:[['Dedicada','Dedicado','Dedicado(a)','dedicad|dedicacao|me dedic|esforc'],['Engajada','Engajado','Engajado(a)','(?!)'],['Comprometida','Comprometido','Comprometido(a)','compromet|compromisso|responsavel por|assidu'],['Ética','Ético','Ético(a)','(?!)'],['Pontual','Pontual','Pontual','pontual|pontualidade|no horario|nunca (?:me )?atrasei|sem atrasos'],['Assídua','Assíduo','Assíduo(a)','(?!)'],['Proativa','Proativo','Proativo(a)','proativ|iniciativa|me ofereci|por conta propria'],['Resiliente','Resiliente','Resiliente','(?!)'],['Responsável','Responsável','Responsável','responsabilidade|responsavel'],['Íntegra','Íntegro','Íntegro(a)','(?!)'],['Disciplinada','Disciplinado','Disciplinado(a)','disciplin|nunca faltei|sem faltas'],['Zelosa','Zeloso','Zeloso(a)','(?!)'],['Diligente','Diligente','Diligente','(?!)'],['Meticulosa','Meticuloso','Meticuloso(a)','(?!)'],['Caprichosa','Caprichoso','Caprichoso(a)','(?!)'],['Organizada','Organizado','Organizado(a)','organiz|planej'],['Ágil','Ágil','Ágil','(?!)'],['Versátil','Versátil','Versátil','(?!)'],['Analítica','Analítico','Analítico(a)','(?!)'],['Criativa','Criativo','Criativo(a)','(?!)'],['Criteriosa','Criterioso','Criterioso(a)','(?!)'],['Precisa','Preciso','Preciso(a)','(?!)'],['Atenta','Atento','Atento(a)','(?!)'],['Inovadora','Inovador','Inovador(a)','(?!)'],['Eficiente','Eficiente','Eficiente','(?!)'],['Eficaz','Eficaz','Eficaz','(?!)'],['Produtiva','Produtivo','Produtivo(a)','(?!)'],['Assertiva','Assertivo','Assertivo(a)','(?!)'],['Objetiva','Objetivo','Objetivo(a)','(?!)'],['Estratégica','Estratégico','Estratégico(a)','(?!)'],['Resolutiva','Resolutivo','Resolutivo(a)','(?!)'],['Determinada','Determinado','Determinado(a)','(?!)'],['Pragmática','Pragmático','Pragmático(a)','(?!)'],['Competente','Competente','Competente','(?!)'],['Focada','Focado','Focado(a)','(?!)'],['Visionária','Visionário','Visionário(a)','(?!)'],['Colaborativa','Colaborativo','Colaborativo(a)','em equipe|em grupo|volunt'],['Empática','Empático','Empático(a)','(?!)'],['Respeitosa','Respeitoso','Respeitoso(a)','(?!)'],['Comunicativa','Comunicativo','Comunicativo(a)','comunicativ|boa comunicacao|atendi|atendimento|apresentei|vendi|vendas'],['Prestativa','Prestativo','Prestativo(a)','(?!)'],['Diplomática','Diplomático','Diplomático(a)','(?!)'],['Agregadora','Agregador','Agregador(a)','(?!)'],['Receptiva','Receptivo','Receptivo(a)','(?!)'],['Cordial','Cordial','Cordial','(?!)'],['Solidária','Solidário','Solidário(a)','(?!)'],['Flexível','Flexível','Flexível','(?!)']],
     frases:{'Disponibilidade':['Disponível para começar e aprender na prática','Em busca da minha primeira experiência de trabalho','Disponível para atuar e somar na equipe','Pronto(a) para começar no mercado de trabalho','Disponível para início imediato e aprendizado','Em busca de uma vaga para desenvolver meu potencial','Aberto(a) a vagas de início imediato'],
  'Aprendizado':['Disposto(a) a aprender e contribuir com o dia a dia','Muita vontade de aprender e crescer profissionalmente','Busco aprender rápido e entregar bons resultados','Comprometido(a) com o aprendizado e a rotina da empresa','Em busca de um lugar para aprender e evoluir','Disposição para aprender e ajudar no que for preciso','Dedicação e responsabilidade para minha primeira vaga','Vontade de trabalhar, aprender e conquistar meu espaço','Pronto(a) para somar com dedicação e compromisso','Foco total em aprendizado e trabalho em equipe','Pronto(a) para aprender e crescer'],
@@ -3069,7 +3072,7 @@ function check(d){
    if(!d.obj)miss.push('objetivo');
   if(F.fon.checked&&!d.frase)miss.push('uma frase (ou desative a frase)');
  if($('f-h-on').checked&&!['f-h1','f-h2','f-h3'].some(function(i){return $(i).value.trim()}))miss.push('pelo menos uma qualidade (ou desative as qualidades)');
-  if(F.eon.checked&&!d.esc)miss.push('a escolaridade (ou desative a escolaridade)');
+  if(F.eon.checked&&!d.esc)miss.push('o grau de formação (ou desative essa opção)');
   var ci=$('f-cid');if(ci&&!ci.value.trim())miss.push('sua cidade');
   var nu=document.getElementById('f-num');
   if(celOn()&&(!d.zap||(nu&&!nu.value)))miss.push('seu WhatsApp (DDD e número)');
@@ -3361,7 +3364,7 @@ function drawNovo(d,t,qrUrl,qrCap){
       else text(h1||h2,1600,166,'700',fit(h1||h2,400,38,26,'700'),t.navy,'center')}
   }
   text(d.nome,960,y.nome,'800',fit(d.nome,1600,140,64,'800'),t.navy,'center',false,'forte');
-  var a=d.obj,semEsc=d.esc==='',b=semEsc?'Escreva sua escolaridade ou desative':d.esc,z=44,wa,wb,gap=b?110:0;
+  var a=d.obj,semEsc=d.esc==='',b=semEsc?'Escolha seu grau de formação':d.esc,z=44,wa,wb,gap=b?110:0;
   for(;;){wa=largura(a,'700',z);wb=b?largura(b,'400',z):0;if(wa+wb+gap<=1600||z<=28)break;z-=2}
   var sx=960-(wa+wb+gap)/2;text(a,sx,y.sub,'700',z,t.acc,'left',false,'leve');
   if(b){ctx.beginPath();ctx.arc(sx+wa+30,y.sub+3,5,0,7);ctx.fillStyle='#8AA0AA';ctx.fill();icoCap(sx+wa+78,y.sub,24,t.acc);text(b,sx+wa+gap,y.sub,'400',z,semEsc?'#E57373':t.txt,'left')}
@@ -3408,7 +3411,7 @@ function drawH(d,t,qrUrl,qrCap){
   var m2=HM===2,m3=HM===3,qy=MED.deitado.qualY[HM];
   text(d.nome,MED.deitado.meio,MED.deitado.nomeY[HM],'800',ns,t.navy,'center',false,'forte');
   // subtítulo
-  var a=d.obj,semEsc=d.esc==='',b=semEsc?'Escreva sua escolaridade ou desative':d.esc,sz=42;
+  var a=d.obj,semEsc=d.esc==='',b=semEsc?'Escolha seu grau de formação':d.esc,sz=42;
   for(;;){ctx.font=font('700',sz);var wa=ctx.measureText(a).width;ctx.font=font('400',sz);var wb=b?ctx.measureText(b).width:0;var gap=b?110:0;if(wa+wb+gap<=1500||sz<=30)break;sz-=2}
   var tot=wa+wb+gap,sx=960-tot/2,ly=MED.deitado.subY[HM];
   text(a,sx,ly,'700',sz,t.acc,'left',false,'leve');
@@ -3451,7 +3454,7 @@ function drawVNovo(d,t,qrUrl,qrCap){
   var bl={};
   var no=wrap(d.nome.replace(/ (de|da|do|das|dos|e) /gi,' $1\u00a0'),960,2,128,56,'800');
   bl.nome=[no.lines.length*no.size*1.08,function(y){no.lines.forEach(function(l,i){text(l,540,y+no.size*1.08*(i+.5),'800',no.size,t.navy,'center',false,'forte')})}];
-  var ob=wrap(d.obj,940,2,50,32,'700'),es=(d.esc===null||d.esc===undefined)?null:wrap(d.esc||'Escreva sua escolaridade ou desative',820,2,44,30,'400');
+  var ob=wrap(d.obj,940,2,50,32,'700'),es=(d.esc===null||d.esc===undefined)?null:wrap(d.esc||'Escolha seu grau de formação',820,2,44,30,'400');
   var ho=ob.lines.length*ob.size*1.2,he=es?es.lines.length*es.size*1.25+12:0;
   bl.obj=[ho+he,function(y){ob.lines.forEach(function(l,i){text(l,540,y+ob.size*1.2*(i+.5),'700',ob.size,t.acc,'center',false,'leve')});
     if(es){ctx.font=font('400',es.size);var mw=Math.max.apply(null,es.lines.map(function(l){return ctx.measureText(l).width})),x=540-(mw+62)/2;icoCap(x+24,y+ho+12+es.size*.62,24,t.acc);
@@ -3492,7 +3495,7 @@ function drawH(d,t,qrUrl,qrCap){
   frases('obj',d.obj,1500,52,38,'700',t.acc,false,'leve');
   frases('nome',d.nome,1600,140,64,'800',t.navy,false,'forte');
   if(d.frase!==null)frases('frase',d.frase||avisoFrase(),1500,44,30,'500',d.frase?t.txt:'#E57373',true);
-  if(d.esc!==null&&d.esc!==undefined){var es=d.esc||'Escreva sua escolaridade ou desative',ez=fit(es,1400,48,34,'400');
+  if(d.esc!==null&&d.esc!==undefined){var es=d.esc||'Escolha seu grau de formação',ez=fit(es,1400,48,34,'400');
     B.esc={h:ez*1.25,f:function(y){var x=960-(largura(es,'400',ez)+62)/2,m=y+ez*.62;icoCap(x+24,m,24,t.acc);text(es,x+62,m,'400',ez,d.esc?t.txt:'#E57373','left')}}}
   if(d.h.length){
     /* letra grande: uma linha só se couber sem ficar menor que qualDuas; senão, duas linhas */
@@ -3533,7 +3536,7 @@ function drawV(d,t,qrUrl,qrCap){
   linhas('obj',d.obj,940,52,38,'700',t.acc,false,1.2);
   var nomeLinhas=1;linhas('nome',d.nome.replace(/ (de|da|do|das|dos) /gi,' $1\u00a0').replace(/ e /gi,' e\u00a0'),960,138,64,'800',t.navy,false,1.08);
   if(d.frase!==null)linhas('frase',d.frase||avisoFrase(),880,d.frase?44:40,30,'500',d.frase?t.txt:'#E57373',true,1.25);
-  if(d.esc!==null&&d.esc!==undefined){var es=wrap(d.esc||'Escreva sua escolaridade ou desative',820,2,48,34,'400');bloco('esc',es.lines.length*es.size*1.25,function(y){ctx.font=font('400',es.size);var mw=Math.max.apply(null,es.lines.map(function(l){return ctx.measureText(l).width})),x=540-(mw+62)/2;icoCap(x+24,y+es.size*.62,24,t.acc);es.lines.forEach(function(l,i){text(l,x+62,y+es.size*1.25*(i+.5),'400',es.size,d.esc?t.txt:'#E57373','left')})})}
+  if(d.esc!==null&&d.esc!==undefined){var es=wrap(d.esc||'Escolha seu grau de formação',820,2,48,34,'400');bloco('esc',es.lines.length*es.size*1.25,function(y){ctx.font=font('400',es.size);var mw=Math.max.apply(null,es.lines.map(function(l){return ctx.measureText(l).width})),x=540-(mw+62)/2;icoCap(x+24,y+es.size*.62,24,t.acc);es.lines.forEach(function(l,i){text(l,x+62,y+es.size*1.25*(i+.5),'400',es.size,d.esc?t.txt:'#E57373','left')})})}
   if(d.h.length){
     var qs=d.h.map(function(h){return wrap(h,700,2,40,30,'400')}),mx=0,tot=0;
     qs.forEach(function(q){ctx.font=font('400',q.size);q.lines.forEach(function(l){mx=Math.max(mx,ctx.measureText(l).width)});tot+=Math.max(72,q.lines.length*48+20)});
@@ -3676,7 +3679,7 @@ function render(){
     if(!data.d1&&!data.d2){data.d1='';}
     /* enquanto faltar algo obrigatório, o que está vazio mostra onde vai entrar (nunca sai no cartão baixado) */
     var pre=check(d);if(pre.miss.length||pre.bad.length){
-      if(!data.esc)data.esc='Escreva sua escolaridade ou desative';
+      if(!data.esc)data.esc='Escolha seu grau de formação';
       if(celOn()&&!data.zap)data.zap='(00) 00000-0000';
       if(mailOn()&&!data.mail)data.mail='seu.email@exemplo.com';
       if(!data.reg&&!($('f-cid')&&$('f-cid').value.trim()))data.reg='Seu bairro, Sua Cidade/UF';
@@ -3726,7 +3729,7 @@ function limpaErro(){[].forEach.call(document.querySelectorAll('.campo-erro,.err
   q.miss.concat(q.bad).forEach(function(p){var r=REGRAS_ERRO.filter(function(x){return x[0].test(p)})[0],e=r&&alvoErro(r[1]);if(!e)return;e.classList.add('campo-erro');
     if(r[1]==='f-num'&&$('f-ddd').value.length<2)$('f-ddd').classList.add('campo-erro');var bl=e.closest('.bloco');if(bl)bl.classList.add('erro-aqui')})}
 /* dentro do bloco marcado, pinta de vermelho cada campo que ainda falta */
-var REGRAS_ERRO=[[/qualidade/,'quals'],[/QR code do WhatsApp mostra/,'f-qrtipo'],[/tipo de oportunidade/,'f-tipo'],[/nome$/,'f-nome'],[/^objetivo|Auxiliar de produ/,'f-obj'],[/frase/,'f-frase'],[/escolaridade/,'f-esc'],[/cidade/,'f-cid'],[/O QR code abre/,'f-qrtipo'],[/WhatsApp|telefone|contato/,'f-num'],[/e-mail/,'f-mail'],[/link/i,'f-link'],[/disponibilidade/,'f-disp1'],[/Estágio costuma/,'f-d2']];
+var REGRAS_ERRO=[[/qualidade/,'quals'],[/QR code do WhatsApp mostra/,'f-qrtipo'],[/tipo de oportunidade/,'f-tipo'],[/nome$/,'f-nome'],[/^objetivo|Auxiliar de produ/,'f-obj'],[/frase/,'f-frase'],[/formação/,'grau'],[/cidade/,'f-cid'],[/O QR code abre/,'f-qrtipo'],[/WhatsApp|telefone|contato/,'f-num'],[/e-mail/,'f-mail'],[/link/i,'f-link'],[/disponibilidade/,'f-disp1'],[/Estágio costuma/,'f-d2']];
 function alvoErro(id){return id==='f-tipo'?document.querySelector('#f-tipo ~ .ch'):$(id)}
 function marcaCampos(bl){var n=0;
   var q=check(readForm());q.miss.concat(q.bad).forEach(function(p){var r=REGRAS_ERRO.filter(function(x){return x[0].test(p)})[0],e=r&&alvoErro(r[1]);if(e&&bl.contains(e)){e.classList.add('campo-erro');n++}});return n}
@@ -3812,7 +3815,7 @@ F.cv.addEventListener('input',doTexto);
 function schedule(){clearTimeout(APP.estado.timer);APP.estado.timer=setTimeout(render,90)}
 
 function montarMsg(id,d){
-  var t={'Primeiro Emprego':['meu primeiro emprego','do meu primeiro emprego','Meu primeiro emprego'],'Jovem Aprendiz':['uma vaga de Jovem Aprendiz','de uma vaga de Jovem Aprendiz','Minha vaga de Jovem Aprendiz'],'Estágio':['uma vaga de estágio','de uma vaga de estágio','Meu estágio'],'Nova Oportunidade':['uma nova oportunidade','de uma nova oportunidade','Minha nova oportunidade']}[d.tipo]||['uma oportunidade','de uma oportunidade','Minha oportunidade'];
+  var t={'Primeiro Emprego':['meu primeiro emprego','do meu primeiro emprego','Meu primeiro emprego'],'Jovem Aprendiz':['uma vaga de Jovem Aprendiz','de uma vaga de Jovem Aprendiz','Minha vaga de Jovem Aprendiz'],'Estágio':['uma vaga de estágio','de uma vaga de estágio','Meu estágio'],'Início de Carreira':['uma oportunidade de início de carreira','de uma oportunidade de início de carreira','Meu início de carreira'],'Nova Oportunidade':['uma nova oportunidade','de uma nova oportunidade','Minha nova oportunidade']}[d.tipo]||['uma oportunidade','de uma oportunidade','Minha oportunidade'];
   var obg={f:'Obrigada',m:'Obrigado'}[F.gen.value];
   return APP.listas.mensagens[id].replace('{busco}',t[0]).replace('{atras}',t[1]).replace('{comeco}',t[2]).replace('{obg}',obg?obg+'!':'Agradeço!').replace('{aten}',(obg||'Agradeço')+' pela atenção!');
 }
@@ -4056,7 +4059,7 @@ cid.addEventListener("input",()=>setTimeout(()=>poeDDD(true),0));
 setTimeout(()=>poeDDD(false),600);
 completa(cid,CID);cid.addEventListener("input",()=>{const c=CID.find(x=>x===cid.value);if(dddAuto&&ddd.value===dddAuto&&!num.value&&DDD[c]!==dddAuto){ddd.value="";dddAuto="";junta()}if(!c||cid.selectionStart!==cid.selectionEnd&&cid.selectionStart<3)return;if(DDD[c]&&!num.value&&(!ddd.value||ddd.value===dddAuto)){ddd.value=dddAuto=DDD[c];junta()}});
 ["f-h1","f-h2","f-h3"].forEach(function(i){completa($(i),{find:function(f){var g=$("f-gen").value;return APP.listas.adjetivos.map(function(a){return g==="m"?a:a.replace(/(o|dor)$/,function(x){return g==="f"?(x==="o"?"a":"dora"):x+"(a)"})}).find(f)}})});
-completa($("f-obj"),["Jovem Aprendiz", "Jovem Aprendiz — Assistente Administrativo", "Auxiliar administrativo", "Atendente de loja — varejo", "Vendedor(a)", "Operador(a) de caixa", "Repositor(a) de mercadorias", "Auxiliar de logística — estoque e expedição", "Auxiliar de produção", "Auxiliar de produção alimentícia", "Recepcionista", "Atendente de telemarketing", "Auxiliar de serviços gerais", "Estágio em Suporte Técnico (Help Desk)", "Aprendiz Administrativo", "Auxiliar Administrativo Aprendiz", "Aprendiz de Escritório", "Aprendiz de Recursos Humanos", "Aprendiz Financeiro", "Aprendiz de Comércio", "Aprendiz de Vendas", "Aprendiz de Atendimento", "Aprendiz de Atendimento ao Cliente", "Aprendiz de Operações de Loja", "Aprendiz de Logística", "Aprendiz de Almoxarifado", "Aprendiz de Estoque", "Aprendiz de Expedição", "Aprendiz de Operações Logísticas", "Aprendiz de Produção", "Aprendiz Industrial", "Aprendiz de Processos Produtivos", "Aprendiz de Controle de Qualidade", "Aprendiz de Manutenção Industrial", "Aprendiz de Tecnologia da Informação", "Aprendiz de Suporte Técnico", "Aprendiz de Informática", "Aprendiz de Desenvolvimento de Sistemas", "Aprendiz de Suporte Digital", "Aprendiz de Marketing", "Aprendiz de Comunicação", "Aprendiz de Marketing Digital", "Aprendiz de Produção de Conteúdo", "Aprendiz de Hotelaria", "Aprendiz de Recepção", "Aprendiz de Serviços", "Aprendiz de Atendimento em Restaurante", "Aprendiz de Processos de Alimentação"]);
+(function(){})($("f-obj"),["Jovem Aprendiz", "Jovem Aprendiz — Assistente Administrativo", "Auxiliar administrativo", "Atendente de loja — varejo", "Vendedor(a)", "Operador(a) de caixa", "Repositor(a) de mercadorias", "Auxiliar de logística — estoque e expedição", "Auxiliar de produção", "Auxiliar de produção alimentícia", "Recepcionista", "Atendente de telemarketing", "Auxiliar de serviços gerais", "Estágio em Suporte Técnico (Help Desk)", "Aprendiz Administrativo", "Auxiliar Administrativo Aprendiz", "Aprendiz de Escritório", "Aprendiz de Recursos Humanos", "Aprendiz Financeiro", "Aprendiz de Comércio", "Aprendiz de Vendas", "Aprendiz de Atendimento", "Aprendiz de Atendimento ao Cliente", "Aprendiz de Operações de Loja", "Aprendiz de Logística", "Aprendiz de Almoxarifado", "Aprendiz de Estoque", "Aprendiz de Expedição", "Aprendiz de Operações Logísticas", "Aprendiz de Produção", "Aprendiz Industrial", "Aprendiz de Processos Produtivos", "Aprendiz de Controle de Qualidade", "Aprendiz de Manutenção Industrial", "Aprendiz de Tecnologia da Informação", "Aprendiz de Suporte Técnico", "Aprendiz de Informática", "Aprendiz de Desenvolvimento de Sistemas", "Aprendiz de Suporte Digital", "Aprendiz de Marketing", "Aprendiz de Comunicação", "Aprendiz de Marketing Digital", "Aprendiz de Produção de Conteúdo", "Aprendiz de Hotelaria", "Aprendiz de Recepção", "Aprendiz de Serviços", "Aprendiz de Atendimento em Restaurante", "Aprendiz de Processos de Alimentação"]);
 completa($("f-esc"),["Fundamental completo","Ensino médio completo","Ensino médio cursando","Ensino técnico completo","Ensino técnico cursando","Tecnólogo cursando","Graduação cursando","Graduação completa"]);
 
 $("f-nome").addEventListener("blur",e=>{const v=e.target.value;if(v&&v===v.toLowerCase())set(e.target,v.replace(/(^|\s)(?!d[aeo]s? )\S/g,c=>c.toUpperCase()))});
@@ -4075,10 +4078,10 @@ try{
  var h=document.getElementById('h-prev'),tb=h.parentNode.querySelector('.tabs[aria-label]:not(#vms)')||h.parentNode.querySelector('.tabs:not(#vms)'),sw=document.getElementById('swatches'),vm=document.getElementById('vms');
  var a=document.createElement('div'),b=document.createElement('div');a.className='barra';b.className='barra dois';
  h.before(a);a.append(h,tb);a.after(b);b.append(sw,vm,document.getElementById('hms'));
- var sec=document.getElementById('h-dados').parentNode,nomes=['1 Dados','2 Perfil','3 Contato','4 QR code'],pg=nomes.map(function(){return document.createElement('div')}),i=0;
+ var sec=document.getElementById('h-dados').parentNode,nomes=['1 Informações','2 Perfil','3 Contato','4 QR code'],pg=nomes.map(function(){return document.createElement('div')}),i=0;
  [].slice.call(sec.children).forEach(function(el){
   if(/step|passo/i.test(el.className)||el.tagName==='OL'){el.hidden=true}
-  var tem=function(x){return el.matches(x)||el.querySelector(x)};if(tem('label[for="f-esc"]'))i=1;
+  var tem=function(x){return el.matches(x)||el.querySelector(x)};if(tem('#f-esc'))i=1;
   if(tem('label[for="f-cid"]'))i=2;
   if(el.tagName==='H2'&&/QR/.test(el.textContent))i=3;
   pg[i].appendChild(el)});
@@ -4132,7 +4135,13 @@ try{
  ['f-tipo','f-disp1','f-disp2','f-qrt'].forEach(function(id){var el=$(id);if(!el||el.tagName!=='SELECT')return;var b=box(el);el.hidden=true;
   function p(){b.textContent='';[].forEach.call(el.options,function(o){if(o.value)bt(b,o.text,el.value===o.value,function(){el.value=el.value===o.value&&(id.indexOf('disp')>0||id==='f-tipo')?'':o.value;ev(el);ev(el,'change');p();frases()})})}p();el.__p=p});
  function sug(id,lista){var el=$(id),b=box(el);function p(){var v=no(el.value),sel=lista.indexOf(el.value)>=0,r=sel?lista:lista.filter(function(x){return no(x).indexOf(v)>=0});if(!r.length)r=lista;var m=r.slice(0,5);if(sel&&m.indexOf(el.value)<0)m[4]=el.value;b.textContent='';m.forEach(function(x){bt(b,x,el.value===x,function(){el.value=el.value===x?'':x;ev(el);p()});b.lastChild.setAttribute('aria-pressed',el.value===x)})}el.addEventListener('input',p);p()}
-  sug('f-esc',['Fundamental completo','Ensino médio completo','Ensino médio cursando','Ensino técnico cursando','Ensino técnico completo','Graduação cursando','Tecnólogo cursando','Graduação completa']);
+  (function(){var el=$('f-esc'),c=box(el),d=box(c,'sub');c.id='grau';
+   var G={fundamental:['completo'],'médio':['cursando','completo'],'técnico':['cursando','completo'],superior:['cursando','em conclusão','completo']};
+   function poe(v){el.value=v;ev(el);ev(el,'change');p()}
+   function cap(t){return t.charAt(0).toUpperCase()+t.slice(1)}
+   function p(){c.textContent='';d.textContent='';Object.keys(G).forEach(function(k){var on=el.value.indexOf('Ensino '+k)===0;
+     bt(c,'Ensino '+k,on,function(){if(!on)poe('Ensino '+k+' '+G[k][0])});
+     if(on&&G[k].length>1)G[k].forEach(function(x){var v='Ensino '+k+' '+x;bt(d,cap(x),el.value===v,function(){poe(v)})})})}p();el.__p=p})();
  sug('f-reg',['Centro e proximidades','Toda a cidade','Região central','Região Sul','Região Norte','Região Leste','Região Oeste']);
  /* e-mail: provedores depois do @ */
  var m=$('f-mail'),mb=box(m);m.addEventListener('input',function(){mb.textContent='';var p=m.value.split('@');if(p.length!==2||!p[0])return;
@@ -4427,7 +4436,7 @@ try{
  ids.forEach(function(id){var el=document.getElementById(id);if(!el)return;el.setAttribute('enterkeyhint','next');
   el.addEventListener('input',function(){setTimeout(function(){mostra(el)},0)});
   el.addEventListener('blur',function(){setTimeout(function(){if(atual===el&&document.activeElement!==el)chip.hidden=true},250)})});
- window.addEventListener('keydown',function(e){var el=e.target;if(e.key!=='Enter'||e.isComposing||ids.indexOf(el.id)<0||!el.value)return;e.preventDefault();e.stopImmediatePropagation();confirmar(el)},true);
+ window.addEventListener('keydown',function(e){var el=e.target;if(e.key!=='Enter'||e.isComposing||ids.indexOf(el.id)<0||!el.value)return;if(el.id==='f-obj'&&document.querySelector('#ac:not([hidden]) [aria-selected=true]'))return;e.preventDefault();e.stopImmediatePropagation();confirmar(el)},true);
 })();
 }catch(e){registra(e)}
 
@@ -4475,7 +4484,7 @@ try{
     Conta em cada seção só o que a pessoa digitou ou escolheu.
     Dados: 3 itens. Perfil: 1 item (frase, escolaridade ou qualidade). Contato: 2 itens.
     Item desligado no cartão não conta. Com os três do Perfil desligados, o Perfil não é exigido. */
- var DADOS=['f-nome','f-tipo','f-obj','f-disp1','f-disp2'],PERFIL=[['f-frase-on',['f-frase']],['f-esc-on',['f-esc']],['f-h-on',['f-h1','f-h2','f-h3']]],CONTATO=['f-cid','f-num','f-mail','f-reg'];
+ var DADOS=['f-nome','f-tipo','f-disp1','f-disp2'],PERFIL=[['',['f-obj']],['f-frase-on',['f-frase']],['f-esc-on',['f-esc']],['f-h-on',['f-h1','f-h2','f-h3']]],CONTATO=['f-cid','f-num','f-mail','f-reg'];
  var livre=false,fechado=false,previa=0,msg=document.createElement('div');
  msg.className='previa-msg';msg.setAttribute('role','status');msg.textContent='Prévia das cores. Continue preenchendo';msg.hidden=true;document.body.appendChild(msg);
  function digitando(e){return e===document.activeElement&&e.matches('input:not([type=checkbox]):not([type=radio]),textarea')&&!(e.id==='f-num'&&/^9\d{8}$/.test(e.value.replace(/\D/g,'')))}
@@ -4488,13 +4497,13 @@ try{
  function qrPronto(){var c=$($('f-qrtipo').value==='zap'?'f-num':'f-link');return $('f-qr').checked&&!!c.value.trim()&&!digitando(c)}
  /* com o cartão em cinza, diz o que falta para ele ganhar cor */
  function avisaCinza(cobra){var e=$('aviso-cinza');if(!e){e=document.createElement('div');e.id='aviso-cinza';var cx=$('chip').parentNode;cx.parentNode.insertBefore(e,cx)}
-  var perfil=[].concat.apply([],PERFIL.filter(function(p){return $(p[0]).checked}).map(function(p){return p[1]}));
-  var f=[['Dados',3-conta(DADOS)],['Perfil',perfil.length?1-conta(perfil):0],['Contato',2-conta(CONTATO.filter(function(i){return i!=='f-mail'||$('f-mail-on').checked}))]].filter(function(x){return x[1]>0});
+  var perfil=[].concat.apply([],PERFIL.filter(function(p){return !p[0]||$(p[0]).checked}).map(function(p){return p[1]}));
+  var f=[['Informações',2-conta(DADOS)],['Perfil',Math.min(2,perfil.length)-conta(perfil)],['Contato',2-conta(CONTATO.filter(function(i){return i!=='f-mail'||$('f-mail-on').checked}))]].filter(function(x){return x[1]>0});
   e.hidden=cobra;var t=f.map(function(x){return x[1]+' em '+x[0]});
-  e.textContent='Para dar cor ao cartão preencha pelo menos: '+(t.length>1?t.slice(0,-1).join(', ')+' e '+t[t.length-1]:t[0])+'. Quer experimentar? Teste qualquer cor por 3 segundos!'}
+  e.textContent='Para dar cor ao cartão preencha pelo menos: '+(t.length>1?t.slice(0,-1).join(', ')+' e '+t[t.length-1]:t[0])+'.\nQuer experimentar? TESTE QUALQUER COR por 3 segundos.'}
  function atende(){
-  var ligados=PERFIL.filter(function(p){return $(p[0]).checked}),perfil=[].concat.apply([],ligados.map(function(p){return p[1]}));
-  return conta(DADOS)>=3&&(!ligados.length||conta(perfil)>=1)&&conta(CONTATO.filter(function(i){return i!=='f-mail'||$('f-mail-on').checked}))>=2}
+  var ligados=PERFIL.filter(function(p){return !p[0]||$(p[0]).checked}),perfil=[].concat.apply([],ligados.map(function(p){return p[1]}));
+  return conta(DADOS)>=2&&conta(perfil)>=Math.min(2,perfil.length)&&conta(CONTATO.filter(function(i){return i!=='f-mail'||$('f-mail-on').checked}))>=2}
  window.estagio=function(){
   /* volta ao cinza se apagar ou desmarcar itens; durante a digitação espera sair do campo */
   if(atende())livre=true;else if(!document.activeElement.matches('input:not([type=checkbox]):not([type=radio]),textarea'))livre=false;
@@ -4530,6 +4539,42 @@ try{
  APP.acoes.render();
 })();
 }catch(e){registra(e)}
+</script>
+<style>
+#aviso-cinza{white-space:pre-line}
+.status .st-lista button{padding:4px 10px;min-height:0;line-height:1.3}.st-titulo{padding:7px 10px}
+#f-esc{display:none}.ch.sub:not(:empty){padding:8px;border:1.5px dashed #0f6b73;border-radius:10px}
+#ac{list-style:none;margin:4px 0;padding:0;border:1.5px solid #0f6b73;border-radius:10px;overflow:hidden;background:#fff;color:#132238}
+#ac li{padding:8px 12px;cursor:pointer}#ac li[aria-selected=true]{background:#CDEFD9}
+#dica{position:fixed;z-index:999;max-width:260px;background:#0F2A52;color:#fff;padding:9px 12px;border-radius:9px;font-size:13px;pointer-events:none}
+@media(hover:hover){button:not(:disabled):hover,label.check:hover,input[type=checkbox]:hover,summary:hover{box-shadow:0 0 0 3px rgba(37,168,90,.45);cursor:pointer;border-radius:10px}#swatches>*:hover{border-radius:50%}}
+</style>
+<script>
+(function(){
+var DB="Assistente Administrativo|2|pin|0;Auxiliar Administrativo|1|pin|0;Administrador|3|pin|0;Analista Administrativo|3|pin|0;Assistente Financeiro|2|pin|5;Auxiliar Financeiro|1|pin|5;Assistente Comercial|2|pin|0;Auxiliar de Escritorio|1|pin|0;Recepcionista|1|pin|0;Atendente|1|pin|0;Operador de Caixa|1|pin|2;Repositor de Mercadorias|1|pin|2;Estoquista|1|pin|0;Empacotador|1|pin|0;Ajudante Geral|1|pin|0;Auxiliar de Servicos Gerais|1|pin|13;Auxiliar de Limpeza|1|pin|13;Auxiliar de Producao|1|pin|7;Auxiliar de Cozinha|1|pin|6;Auxiliar de Logistica|1|pin|9;Assistente de Logistica|2|pin|9;Assistente de Recursos Humanos|2|pin|11;Auxiliar de Recursos Humanos|1|pin|11;Assistente de Departamento Pessoal|2|pin|5;Auxiliar de Departamento Pessoal|1|pin|5;Vendedor|1|pin|0;Vendedor Interno|1|pin|0;Vendedor Externo|1|pin|0;Operador de Telemarketing|1|pin|10;Atendente de Lanchonete|1|pin|0;Garcom|1|pin|6;Cozinheiro|1|pin|0;Padeiro|1|pin|0;Confeiteiro|1|pin|0;Motorista|1|pin|0;Entregador|1|pin|0;Motoboy|1|pin|0;Porteiro|1|pin|0;Zelador|1|pin|0;Jardineiro|1|pin|0;Ajudante de Obras|1|pin|3;Pedreiro|1|pin|0;Pintor|1|pin|0;Eletricista|1|pin|0;Encanador|1|pin|0;Soldador|1|pin|0;Mecanico de Manutencao|1|pin|0;Operador de Maquinas|1|pin|0;Conferente|1|pin|0;Separador de Pedidos|1|pin|0;Almoxarife|1|pin|0;Assistente de Compras|2|pin|0;Analista de Dados|3|pin|14;Desenvolvedor de Software|1|pin|14;Tecnico em Informatica|2|pin|0;Tecnico em Enfermagem|2|pin|0;Auxiliar de Enfermagem|1|pin|0;Tecnico em Seguranca do Trabalho|2|pin|11;Tecnico em Logistica|2|pin|9;Tecnico em Administracao|2|pin|0;Estagiario de Administracao|2|ei|0;Estagiario de Direito|2|ei|0;Estagiario de Contabilidade|2|ei|5;Estagiario de Marketing|2|ei|10;Estagiario de Tecnologia da Informacao|2|ei|0;Estagiario de Recursos Humanos|2|ei|11;Aprendiz Administrativo|1|jp|0;Aprendiz de Logistica|1|jp|9;Aprendiz de Comercio|1|jp|2;Aprendiz de Producao|1|jp|7;Assistente de Marketing|2|pin|10;Social Media|1|pin|0;Designer Grafico|1|pin|0;Editor de Video|1|pin|0;Professor|3|pin|0;Monitor Escolar|1|pin|0;Secretario Escolar|1|pin|0;Bibliotecario|3|pin|4;Farmaceutico|3|pin|0;Enfermeiro|3|pin|0;Fisioterapeuta|3|pin|0;Psicologo|3|pin|0;Nutricionista|3|pin|0;Contador|3|pin|0;Advogado|3|pin|0;Engenheiro Civil|3|pin|0;Arquiteto|3|pin|0;Analista de Sistemas|3|pin|0;Analista Financeiro|3|pin|5;Analista de Recursos Humanos|3|pin|11;Analista de Marketing|3|pin|10;Analista de Logistica|3|pin|9;Secretaria executiva|1|pin|0;Secretario executivo|1|pin|0;Assistente de diretoria|2|pin|0;Assistente de escritorio|2|pin|0;Auxiliar de arquivo|1|pin|0;Arquivista|1|pin|0;Digitador|1|pin|0;Auxiliar de cadastro|1|pin|0;Assistente de cadastro|2|pin|0;Assistente de contratos|2|pin|0;Analista de contratos|3|pin|0;Assistente de licitacoes|2|pin|0;Analista de licitacoes|3|pin|0;Comprador|1|pin|0;Analista de compras|3|pin|0;Assistente de planejamento|2|pin|0;Analista de planejamento|3|pin|0;Assistente de qualidade|2|pin|0;Analista de qualidade|3|pin|0;Auditor interno|1|pin|0;Gerente administrativo|3|pin|0;Coordenador administrativo|3|pin|0;Supervisor administrativo|2|pin|0;Office boy|1|pin|0;Mensageiro|1|pin|0;Telefonista|1|pin|0;Operador de atendimento|1|pin|0;Assistente de atendimento|2|pin|0;Analista de atendimento|3|pin|0;Supervisor de atendimento|2|pin|0;Assistente de suporte ao cliente|2|pin|0;Analista de experiencia do cliente|3|pin|0;Assistente de operacoes|2|pin|0;Analista de operacoes|3|pin|0;Assistente contabil|2|pin|5;Auxiliar contabil|1|pin|5;Analista contabil|3|pin|5;Assistente fiscal|2|pin|5;Auxiliar fiscal|1|pin|5;Analista fiscal|3|pin|5;Assistente de faturamento|2|pin|5;Auxiliar de faturamento|1|pin|5;Analista de faturamento|3|pin|5;Assistente de cobranca|2|pin|5;Auxiliar de cobranca|1|pin|5;Analista de cobranca|3|pin|5;Assistente de contas a pagar|2|pin|5;Assistente de contas a receber|2|pin|5;Analista de contas a pagar|3|pin|5;Analista de contas a receber|3|pin|5;Assistente de tesouraria|2|pin|5;Analista de tesouraria|3|pin|5;Analista de custos|3|pin|5;Analista de controladoria|3|pin|5;Controller|1|pin|5;Assistente de credito|2|pin|5;Analista de credito|3|pin|5;Analista de credito e cobranca|3|pin|5;Assistente de auditoria|2|pin|5;Analista de auditoria|3|pin|5;Gerente financeiro|3|pin|5;Coordenador financeiro|3|pin|5;Supervisor financeiro|2|pin|5;Perito contabil|1|pin|5;Consultor de vendas|1|pin|2;Consultor comercial|1|pin|2;Executivo de contas|1|pin|2;Representante comercial|1|pin|2;Promotor de vendas|1|pin|2;Demonstrador de produtos|1|pin|2;Fiscal de loja|1|pin|2;Fiscal de caixa|1|pin|2;Lider de caixa|1|pin|2;Supervisor de loja|2|pin|2;Gerente de loja|3|pin|2;Gerente comercial|3|pin|2;Assistente de vendas|2|pin|2;Auxiliar de vendas|1|pin|2;Analista comercial|3|pin|2;Analista de vendas|3|pin|2;Assistente de e-commerce|2|pin|2;Analista de e-commerce|3|pin|2;Operador de e-commerce|1|pin|2;Assistente de marketplace|2|pin|2;Analista de marketplace|3|pin|2;Vendedor de loja|1|pin|2;Balconista|1|pin|2;Atendente de farmacia|1|pin|2;Atendente de padaria|1|pin|2;Atendente de supermercado|1|pin|2;Atendente de loja|1|pin|2;Atendente de cafeteria|1|pin|2;Operador de loja|1|pin|2;Auxiliar de loja|1|pin|2;Consultor de atendimento|1|pin|2;Pesquisador de precos|1|pin|2;Repositor de supermercado|1|pin|2;Merchandiser|1|pin|2;Visual merchandiser|1|pin|2;Auxiliar de almoxarifado|1|pin|9;Assistente de almoxarifado|2|pin|9;Analista de almoxarifado|3|pin|9;Auxiliar de estoque|1|pin|9;Assistente de estoque|2|pin|9;Analista de estoque|3|pin|9;Controlador de estoque|1|pin|9;Conferente de mercadorias|1|pin|9;Auxiliar de expedicao|1|pin|9;Assistente de expedicao|2|pin|9;Analista de expedicao|3|pin|9;Auxiliar de recebimento|1|pin|9;Assistente de recebimento|2|pin|9;Auxiliar de transporte|1|pin|9;Assistente de transportes|2|pin|9;Analista de transportes|3|pin|9;Roteirizador|1|pin|9;Assistente de frota|2|pin|9;Analista de frota|3|pin|9;Assistente de importacao|2|pin|9;Analista de importacao|3|pin|9;Assistente de exportacao|2|pin|9;Analista de exportacao|3|pin|9;Despachante aduaneiro|1|pin|9;Operador de empilhadeira|1|pin|9;Operador de paleteira|1|pin|9;Ajudante de carga e descarga|1|pin|9;Carregador|1|pin|9;Auxiliar de distribuicao|1|pin|9;Analista de suprimentos|3|pin|9;Coordenador de logistica|3|pin|9;Supervisor de logistica|2|pin|9;Gerente de logistica|3|pin|9;Ajudante de producao|1|pin|7;Operador de producao|1|pin|7;Operador de linha de montagem|1|pin|7;Montador industrial|1|pin|7;Auxiliar de montagem|1|pin|7;Montador de equipamentos|1|pin|7;Operador de torno|1|pin|7;Torneiro mecanico|1|pin|7;Fresador|1|pin|7;Operador de CNC|1|pin|7;Programador CNC|1|pin|7;Operador de prensa|1|pin|7;Operador de injetora|1|pin|7;Operador de extrusora|1|pin|7;Operador de caldeira|1|pin|7;Caldeireiro|1|pin|7;Serralheiro industrial|1|pin|7;Soldador MIG MAG|1|pin|7;Soldador TIG|1|pin|7;Pintor industrial|1|pin|7;Eletricista industrial|1|pin|7;Mecanico industrial|1|pin|7;Tecnico em mecanica|2|pin|7;Tecnico em eletromecanica|2|pin|7;Tecnico em eletronica|2|pin|7;Tecnico em automacao industrial|2|pin|7;Instrumentista industrial|1|pin|7;Inspetor de qualidade|1|pin|7;Auxiliar de controle de qualidade|1|pin|7;Analista de controle de qualidade|3|pin|7;Tecnico de controle de qualidade|2|pin|7;Assistente de PCP|2|pin|7;Analista de PCP|3|pin|7;Programador de producao|1|pin|7;Supervisor de producao|2|pin|7;Lider de producao|1|pin|7;Gerente de producao|3|pin|7;Auxiliar de TI|1|pin|14;Assistente de TI|2|pin|14;Analista de suporte|3|pin|14;Tecnico de suporte|2|pin|14;Analista de infraestrutura|3|pin|14;Administrador de redes|3|pin|14;Tecnico de redes|2|pin|14;Analista de redes|3|pin|14;Administrador de sistemas|3|pin|14;Analista de sistemas junior|3|pin|14;Programador junior|1|pin|14;Desenvolvedor front-end|1|pin|14;Desenvolvedor back-end|1|pin|14;Desenvolvedor full stack|1|pin|14;Desenvolvedor mobile|1|pin|14;Desenvolvedor Python|1|pin|14;Desenvolvedor Java|1|pin|14;Desenvolvedor JavaScript|1|pin|14;Analista de testes|3|pin|14;Testador de software|1|pin|14;Analista de QA|3|pin|14;Engenheiro de software|3|pin|14;Analista de banco de dados|3|pin|14;Administrador de banco de dados|3|pin|14;Analista de BI|3|pin|14;Analista de inteligencia de negocios|3|pin|14;Cientista de dados|3|pin|14;Engenheiro de dados|3|pin|14;Analista de seguranca da informacao|3|pin|14;Analista de ciberseguranca|3|pin|14;Designer UX|1|pin|14;Designer UI|1|pin|14;Product designer|1|pin|14;Product owner|1|pin|14;Scrum master|1|pin|14;Analista de produto|3|pin|14;Analista de implantacao|3|pin|14;Consultor de sistemas|1|pin|14;Analista de help desk|3|pin|14;Auxiliar de marketing|1|pin|10;Analista de marketing digital|3|pin|10;Coordenador de marketing|3|pin|10;Gerente de marketing|3|pin|10;Assistente de comunicacao|2|pin|10;Analista de comunicacao|3|pin|10;Redator publicitario|1|pin|10;Redator de conteudo|1|pin|10;Copywriter|1|pin|10;Revisor de textos|1|pin|10;Jornalista|3|pin|10;Assessor de imprensa|1|pin|10;Produtor de conteudo|1|pin|10;Criador de conteudo digital|1|pin|10;Gestor de redes sociais|1|pin|10;Analista de redes sociais|3|pin|10;Analista de SEO|3|pin|10;Analista de midia paga|3|pin|10;Gestor de trafego|1|pin|10;Designer de marcas|1|pin|10;Diagramador|1|pin|10;Ilustrador|1|pin|10;Fotografo|1|pin|10;Videomaker|1|pin|10;Operador de camera|1|pin|10;Produtor audiovisual|1|pin|10;Editor de imagens|1|pin|10;Produtor de eventos|1|pin|10;Assistente de eventos|2|pin|10;Analista de eventos|3|pin|10;Pesquisador de mercado|1|pin|10;Analista de pesquisa de mercado|3|pin|10;Recrutador|1|pin|11;Analista de recrutamento e selecao|3|pin|11;Assistente de recrutamento e selecao|2|pin|11;Analista de treinamento e desenvolvimento|3|pin|11;Assistente de treinamento|2|pin|11;Analista de beneficios|3|pin|11;Assistente de beneficios|2|pin|11;Analista de departamento pessoal|3|pin|11;Assistente de folha de pagamento|2|pin|11;Analista de folha de pagamento|3|pin|11;Analista de cargos e salarios|3|pin|11;Analista de remuneracao|3|pin|11;Business partner de RH|1|pin|11;Consultor de recursos humanos|1|pin|11;Coordenador de recursos humanos|3|pin|11;Gerente de recursos humanos|3|pin|11;Supervisor de departamento pessoal|2|pin|11;Analista de clima organizacional|3|pin|11;Assistente de admissao|2|pin|11;Analista de gestao de pessoas|3|pin|11;Recepcionista de clinica|1|pin|12;Recepcionista hospitalar|1|pin|12;Auxiliar de consultorio odontologico|1|pin|12;Auxiliar de saude bucal|1|pin|12;Tecnico em saude bucal|2|pin|12;Dentista|3|pin|12;Medico clinico geral|3|pin|12;Medico pediatra|3|pin|12;Medico veterinario|3|pin|12;Auxiliar de veterinaria|1|pin|12;Atendente de laboratorio|1|pin|12;Auxiliar de laboratorio|1|pin|12;Tecnico de laboratorio|2|pin|12;Biomedico|3|pin|12;Tecnico em radiologia|2|pin|12;Tecnico em farmacia|2|pin|12;Auxiliar de farmacia|1|pin|12;Atendente de farmacia hospitalar|1|pin|12;Cuidador de idosos|1|pin|12;Cuidador de pessoas|1|pin|12;Maqueiro|1|pin|12;Instrumentador cirurgico|1|pin|12;Tecnico em analises clinicas|2|pin|12;Fonoaudiologo|1|pin|12;Terapeuta ocupacional|1|pin|12;Educador fisico|1|pin|12;Agente comunitario de saude|1|pin|12;Agente de combate a endemias|1|pin|12;Assistente de faturamento hospitalar|2|pin|12;Auxiliar de classe|1|pin|4;Assistente de sala de aula|2|pin|4;Monitor de recreacao|1|pin|4;Recreador infantil|1|pin|4;Cuidador escolar|1|pin|4;Inspetor de alunos|1|pin|4;Auxiliar de secretaria escolar|1|pin|4;Assistente de secretaria escolar|2|pin|4;Coordenador pedagogico|3|pin|4;Orientador educacional|1|pin|4;Professor de educacao infantil|3|pin|4;Professor de ensino fundamental|3|pin|4;Professor de ensino medio|3|pin|4;Professor de matematica|3|pin|4;Professor de portugues|3|pin|4;Professor de ingles|3|pin|4;Professor de educacao fisica|3|pin|4;Professor de informatica|3|pin|4;Professor particular|3|pin|4;Tutor de ensino a distancia|1|pin|4;Instrutor de cursos livres|1|pin|4;Instrutor de informatica|1|pin|4;Auxiliar de biblioteca|1|pin|4;Assistente de biblioteca|2|pin|4;Tecnico em biblioteconomia|2|pin|4;Pedagogo|3|pin|4;Auxiliar de restaurante|1|pin|6;Cumim|1|pin|6;Maitre|1|pin|6;Chefe de cozinha|1|pin|6;Subchefe de cozinha|1|pin|6;Auxiliar de confeitaria|1|pin|6;Auxiliar de padaria|1|pin|6;Pizzaiolo|1|pin|6;Chapeiro|1|pin|6;Salgadeiro|1|pin|6;Barista|1|pin|6;Barman|1|pin|6;Bartender|1|pin|6;Copeiro|1|pin|6;Copeira hospitalar|1|pin|6;Atendente de delivery|1|pin|6;Entregador de alimentos|1|pin|6;Gerente de restaurante|3|pin|6;Supervisor de restaurante|2|pin|6;Hostess|1|pin|6;Camareira|1|pin|6;Governanta de hotel|1|pin|6;Concierge|1|pin|6;Mensageiro de hotel|1|pin|6;Agente de reservas|1|pin|6;Recepcionista de hotel|1|pin|6;Agente de viagens|1|pin|6;Consultor de viagens|1|pin|6;Guia de turismo|1|pin|6;Auxiliar de lavanderia|1|pin|6;Passadeira|1|pin|6;Lavadeiro|1|pin|6;Faxineiro|1|pin|13;Diarista|1|pin|13;Empregado domestico|1|pin|13;Auxiliar de manutencao|1|pin|13;Oficial de manutencao|1|pin|13;Tecnico de manutencao predial|2|pin|13;Eletricista de manutencao|1|pin|13;Encanador de manutencao|1|pin|13;Pintor predial|1|pin|13;Pintor automotivo|1|pin|13;Lavador de carros|1|pin|13;Polidor automotivo|1|pin|13;Mecanico de automoveis|1|pin|13;Auxiliar de mecanico|1|pin|13;Borracheiro|1|pin|13;Lubrificador|1|pin|13;Frentista|1|pin|13;Operador de estacionamento|1|pin|13;Manobrista|1|pin|13;Vigilante|1|pin|13;Controlador de acesso|1|pin|13;Recepcionista de portaria|1|pin|13;Jardineiro paisagista|1|pin|13;Podador de arvores|1|pin|13;Auxiliar de jardinagem|1|pin|13;Tecnico de refrigeracao|2|pin|13;Instalador de ar-condicionado|1|pin|13;Tecnico em climatizacao|2|pin|13;Tecnico em eletrodomesticos|2|pin|13;Costureira|1|pin|13;Alfaiate|1|pin|13;Cabeleireiro|1|pin|13;Barbeiro|1|pin|13;Manicure|1|pin|13;Pedicure|1|pin|13;Maquiador|1|pin|13;Esteticista|1|pin|13;Massoterapeuta|1|pin|13;Servente de pedreiro|1|pin|3;Ajudante de pedreiro|1|pin|3;Mestre de obras|1|pin|3;Encarregado de obras|1|pin|3;Armador de ferragens|1|pin|3;Carpinteiro de obras|1|pin|3;Marceneiro|1|pin|3;Gesseiro|1|pin|3;Azulejista|1|pin|3;Assentador de pisos|1|pin|3;Impermeabilizador|1|pin|3;Instalador eletrico|1|pin|3;Instalador hidraulico|1|pin|3;Montador de andaimes|1|pin|3;Operador de retroescavadeira|1|pin|3;Operador de escavadeira|1|pin|3;Operador de betoneira|1|pin|3;Operador de guindaste|1|pin|3;Tecnico em edificacoes|2|pin|3;Desenhista tecnico|1|pin|3;Projetista de estruturas|1|pin|3;Projetista eletrico|1|pin|3;Projetista hidrossanitario|1|pin|3;Tecnico em topografia|2|pin|3;Topografo|1|pin|3;Orcamentista de obras|1|pin|3;Assistente de engenharia|2|pin|3;Estagiario de engenharia civil|2|ei|3;Estagiario de arquitetura|2|ei|3;Engenheiro eletricista|3|pin|3;Engenheiro mecanico|3|pin|3;Engenheiro de producao|3|pin|3;Trabalhador rural|1|pin|1;Auxiliar agricola|1|pin|1;Operador de trator agricola|1|pin|1;Tratorista|1|pin|1;Operador de colheitadeira|1|pin|1;Auxiliar de pecuaria|1|pin|1;Tratador de animais|1|pin|1;Ordenhador|1|pin|1;Vaqueiro|1|pin|1;Apicultor|1|pin|1;Horticultor|1|pin|1;Viveirista|1|pin|1;Tecnico agricola|2|pin|1;Tecnico em agropecuaria|2|pin|1;Agronomo|3|pin|1;Engenheiro agronomo|3|pin|1;Zootecnista|3|pin|1;Tecnico em meio ambiente|2|pin|1;Analista ambiental|3|pin|1;Gestor ambiental|1|pin|1;Agente de coleta seletiva|1|pin|1;Coletor de residuos|1|pin|1;Operador de estacao de tratamento de agua|1|pin|1;Tecnico em saneamento|2|pin|1;Analista de sustentabilidade|3|pin|1;Tecnico florestal|2|pin|1;Engenheiro florestal|3|pin|1;Auxiliar juridico|1|pin|8;Assistente juridico|2|pin|8;Analista juridico|3|pin|8;Paralegal|1|pin|8;Estagiario juridico|2|ei|8;Estagiario de servico social|2|ei|8;Assistente social|2|pin|8;Oficial de cartorio|1|pin|8;Escrevente de cartorio|1|pin|8;Auxiliar de cartorio|1|pin|8;Assistente de compliance|2|pin|8;Analista de compliance|3|pin|8;Encarregado de protecao de dados|1|pin|8;Assistente de ouvidoria|2|pin|8;Analista de ouvidoria|3|pin|8;Atendente de servicos publicos|1|pin|8;Auxiliar de protocolo|1|pin|8;Assistente de protocolo|2|pin|8;Analista de licitacoes publicas|3|pin|8;Assistente de gestao publica|2|pin|8;Analista de politicas publicas|3|pin|8;Assistente de projetos sociais|2|pin|8;Coordenador de projetos sociais|3|pin|8".split(';').map(function(x){return x.split('|')}),CAT=["Administracao", "Agro e Meio Ambiente", "Comercio e Vendas", "Construcao Civil", "Educacao", "Financeiro", "Hotelaria e Alimentacao", "Industria e Producao", "Juridico e Setor Publico", "Logistica", "Marketing e Comunicacao", "Recursos Humanos", "Saude", "Servicos e Manutencao", "Tecnologia"];
+var el=document.getElementById('f-obj');if(!el)return;
+function n(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
+var ul=document.createElement('ul'),sel=-1,t;ul.id='ac';ul.hidden=true;ul.setAttribute('role','listbox');el.after(ul);
+el.setAttribute('autocomplete','off');el.setAttribute('role','combobox');el.setAttribute('aria-controls','ac');
+function fecha(){ul.hidden=true;sel=-1;el.setAttribute('aria-expanded','false')}
+function escolhe(v){el.value=v.slice(0,el.maxLength);fecha();el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));fecha();clearTimeout(t)}
+function busca(){var q=n(el.value),g=document.getElementById('f-esc').value,nv=/superior/.test(g)?3:/fundamental/.test(g)?1:g?2:0,
+ tp=document.getElementById('f-tipo').value,md=/Aprendiz/.test(tp)?'j':/Est.gio/.test(tp)?'e':/Carreira/.test(tp)?'i':/Primeiro/.test(tp)?'p':'n';
+ var r=DB.map(function(c){var m=n(c[0]),p=!q?1:m.indexOf(q)===0?100:(' '+m).indexOf(' '+q)>0?80:m.indexOf(q)>=0?60:c.slice(4).some(function(a){return n(a).indexOf(q)>=0})?50:n(CAT[c[3]]).indexOf(q)>=0?20:0;
+  return {v:c[0],p:p,b:(+c[1]===nv?8:0)+(c[2].indexOf(md)>=0?5:0)}}).filter(function(x){return x.p});
+ r.sort(function(a,b){return b.p-a.p||b.b-a.b||a.v.localeCompare(b.v,'pt')});
+ ul.textContent='';sel=-1;r.slice(0,8).forEach(function(x){var li=document.createElement('li');li.setAttribute('role','option');li.textContent=x.v;li.onmouseenter=function(){marca([].indexOf.call(ul.children,li))};li.onmousedown=function(e){e.preventDefault();escolhe(x.v)};ul.appendChild(li)});
+ ul.hidden=!r.length;el.setAttribute('aria-expanded',String(!!r.length))}
+function marca(i){var l=ul.children;if(!l.length)return;sel=(i+l.length)%l.length;[].forEach.call(l,function(x,j){x.setAttribute('aria-selected',j===sel)})}
+el.addEventListener('input',function(e){if(!e.isTrusted)return;clearTimeout(t);t=setTimeout(busca,150)});
+el.addEventListener('focus',function(){if(!el.value)busca()});el.addEventListener('blur',function(){clearTimeout(t);fecha()});
+window.addEventListener('keydown',function(e){if(e.target!==el||ul.hidden)return;if(/^(Arrow(Up|Down)|Enter|Escape)$/.test(e.key))e.stopImmediatePropagation();if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();marca(sel+(e.key==='ArrowDown'?1:-1))}else if(e.key==='Enter'&&sel>=0){e.preventDefault();escolhe(ul.children[sel].textContent)}else if(e.key==='Escape')fecha()},true);
+var D={'Primeiro Emprego':'Para quem vai trabalhar pela primeira vez.','Jovem Aprendiz':'Para o programa de aprendizagem, que combina trabalho e curso de formação.','Início de Carreira':'Para quem está cursando ou iniciando a faculdade e busca sua primeira oportunidade profissional.','Estágio':'Para estudantes que buscam prática ligada ao curso.','Nova Oportunidade':'Para quem já trabalhou e busca uma nova vaga.'},d;
+function some(){if(d)d.remove();d=null}
+document.addEventListener('mouseover',function(e){var b=e.target.closest&&e.target.closest('.ch button');some();if(!b||!D[b.textContent]||!matchMedia('(hover:hover)').matches)return;
+ d=document.createElement('div');d.id='dica';d.textContent=D[b.textContent];document.body.appendChild(d);var r=b.getBoundingClientRect();d.style.left=Math.min(r.left,innerWidth-280)+'px';d.style.top=(r.bottom+8)+'px'});
+document.addEventListener('scroll',some,true);document.addEventListener('click',some);
+})();
 </script>
 </body>
 </html>

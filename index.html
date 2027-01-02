@@ -491,7 +491,7 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
 
   </div>
   <div class="bloco"><h3>Estudos</h3>
-  <label for="f-esc">Escolaridade <span class="opt">(opcional)</span></label>
+  <label for="f-esc">Escolaridade</label>
   <label class="check" style="margin:0 0 8px"><input type="checkbox" role="switch" id="f-esc-on" checked> <span>Mostrar a escolaridade no cartão</span></label>
   <input id="f-esc" type="text" maxlength="38" placeholder="Ex.: Ensino médio completo">
 
@@ -3432,7 +3432,7 @@ function drawVNovo(d,t,qrUrl,qrCap){
   function centro(v,x,y,larg,linhas,size,min,w,cor,it,lh){var o=equilibra(v,larg,linhas,size,min,w,it);o.lines.forEach(function(l,i){text(l,x,y+o.size*lh*(i-(o.lines.length-1)/2),w,o.size,cor,'center',it)})}
   centro(d.tipo,540,190,860,1,76,40,'800',t.acc,true,1.15);
   var esq=B?!!d.reg:frase!==null,dir=!!(h1||h2),xe=dir?295:540,xd=esq?790:540;
-  if(esq&&B){icoPin(xe-165,322,18,t.acc);text('Região de interesse',xe+18,322,'700',30,t.acc,'center');var rl=semTraco(regiaoLinhas(d.reg,440)),rz=Math.min.apply(null,rl.map(function(l){return fit(l,440,34,20,'400')}));rl.forEach(function(l,i){text(l,xe,412+rz*1.25*(i-(rl.length-1)/2),'400',rz,t.txt,'center')})}
+  if(esq&&B){icoPin(xe-165,322,18,t.acc);text('Região de interesse',xe+18,322,'700',30,t.acc,'center');var rl=semTraco(regiaoLinhas(d.reg,440)),rz=Math.min.apply(null,rl.map(function(l){return fit(l,440,38,20,'400')}));rl.forEach(function(l,i){text(l,xe,412+rz*1.25*(i-(rl.length-1)/2),'400',rz,t.txt,'center')})}
   else if(esq)centro(frase,xe,385,420,4,42,26,'500',corF,true,1.25);
   if(esq&&dir){ctx.fillStyle=t.acc;ctx.fillRect(538,310,4,150)}
   if(dir){rr(xd-220,305,440,160,30);ctx.fillStyle=t.pill;ctx.fill();icoClock(xd-180,385,22,t.acc);
@@ -3462,9 +3462,9 @@ function drawVNovo(d,t,qrUrl,qrCap){
   function item(ico,rot,v,size,linhas,peso){ico(108,cy+18,18,t.acc);text(rot,142,cy+18,'700',30,t.acc,'left');
     var o=wrap(v,lado,linhas,size,22,peso);if(linhas===2&&v.indexOf(' ')<0)o={size:fit(v,lado,size,18,peso),lines:[v]};o.lines.forEach(function(l,i){text(l,92,cy+68+i*o.size*1.15,peso,o.size,t.txt,'left')});cy+=68+o.lines.length*o.size*1.15+2}
   if(d.zap)item(icoZap,'WhatsApp',d.zap,56,1,'800');
-  if(d.mail)item(icoMail,'E-mail',d.mail,38,2,'400');
+  if(d.mail)item(icoMail,'E-mail',d.mail,42,2,'400');
   if(!B&&d.reg){icoPin(108,cy+18,18,t.acc);text('Região de interesse',142,cy+18,'700',30,t.acc,'left');
-    var rr2=semTraco(regiaoLinhas(d.reg,lado)),z2=Math.min.apply(null,rr2.map(function(l){return fit(l,lado,32,20,'400')}));rr2.forEach(function(l,i){text(l,92,cy+68+i*z2*1.15,'400',z2,t.txt,'left')})}
+    var rr2=semTraco(regiaoLinhas(d.reg,lado)),z2=Math.min.apply(null,rr2.map(function(l){return fit(l,lado,36,20,'400')}));rr2.forEach(function(l,i){text(l,92,cy+68+i*z2*1.15,'400',z2,t.txt,'left')})}
   if(qrUrl)drawQR(qrUrl,750,1420,230,t,qrCap,24);
   text('Agradeço a atenção e estou à disposição.',MED.emPe.meio,MED.emPe.agradece.y,'600',MED.emPe.agradece.tam,t.navy,'center',true);
 }
@@ -3537,7 +3537,7 @@ function drawV(d,t,qrUrl,qrCap){
   });
   var hasQR=!!qrUrl,mw=(hasQR?770:960)-206;
   /* bairro em uma ou duas linhas; cidade/UF sempre em linha própria */
-  var rg=null;if(d.reg){var ls=regiaoLinhas(d.reg,mw).filter(Boolean);ctx.font=font('400',40);
+  var rg=null;if(d.reg){var ls=regiaoLinhas(d.reg,mw).filter(Boolean).map(function(v){return v.replace(/^\s*[–—-]\s*/,'').replace(/\s*[–—-]\s*$/,'')});ctx.font=font('400',40);
     rg={lines:ls,size:Math.min.apply(null,ls.map(function(l){return fit(l,mw,40,26,'400')}))}}
   var em=d.mail?mailLinhas(d.mail,mw,40,32):null,ex=em?(em.l.length-1)*44:0;
   var ch=(d.zap?116:0)+(d.mail?108+ex:0)+(rg?48+rg.lines.length*46:0);

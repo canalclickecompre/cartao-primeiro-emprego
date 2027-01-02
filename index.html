@@ -4485,7 +4485,8 @@ try{
  function avisaCinza(cobra){var e=$('aviso-cinza');if(!e){e=document.createElement('div');e.id='aviso-cinza';var cx=$('chip').parentNode;cx.parentNode.insertBefore(e,cx)}
   var perfil=[].concat.apply([],PERFIL.filter(function(p){return $(p[0]).checked}).map(function(p){return p[1]}));
   var f=[['Dados',3-conta(DADOS)],['Perfil',perfil.length?1-conta(perfil):0],['Contato',2-conta(CONTATO.filter(function(i){return i!=='f-mail'||$('f-mail-on').checked}))]].filter(function(x){return x[1]>0});
-  e.hidden=cobra;e.textContent='O cartão ganha cor quando os dados mínimos forem preenchidos.'+(f.length?' Faltam: '+f.map(function(x){return x[1]+' em '+x[0]}).join(', ')+'.':'')}
+  e.hidden=cobra;var t=f.map(function(x){return x[1]+' em '+x[0]});
+  e.textContent='Para dar cor ao cartão preencha pelo menos: '+(t.length>1?t.slice(0,-1).join(', ')+' e '+t[t.length-1]:t[0])+'. Quer experimentar? Teste qualquer cor por 3 segundos!'}
  function atende(){
   var ligados=PERFIL.filter(function(p){return $(p[0]).checked}),perfil=[].concat.apply([],ligados.map(function(p){return p[1]}));
   return conta(DADOS)>=3&&(!ligados.length||conta(perfil)>=1)&&conta(CONTATO.filter(function(i){return i!=='f-mail'||$('f-mail-on').checked}))>=2}

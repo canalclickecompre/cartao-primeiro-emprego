@@ -199,12 +199,13 @@ section .barra .tab{flex:1 1 0;padding:9px 0}
  .topo{position:static;flex:none;border-bottom:1px solid #dde5e8}
  .rolagem{flex:1;min-height:0;overflow-y:auto;margin:0 -14px 0 -4px;padding:10px 14px 8px 4px;scrollbar-width:thin}
 }
-input#f-frase-on,input#f-esc-on,input#v-relevo,.acab input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:99px;background:#b8c4ca;position:relative;cursor:pointer;transition:background .2s}
-input#f-frase-on::after,input#f-esc-on::after,input#v-relevo::after,.acab input::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
-input#f-frase-on:checked,input#f-esc-on:checked,input#v-relevo:checked,.acab input:checked{background:#0f6b73}
-input#f-frase-on:checked::after,input#f-esc-on:checked::after,input#v-relevo:checked::after,.acab input:checked::after{left:23px}
-input#f-frase-on:focus-visible,input#f-esc-on:focus-visible,input#v-relevo:focus-visible,.acab input:focus-visible{outline:3px solid #7CC4CB;outline-offset:2px}
-.check:has(#f-frase-on),.check:has(#f-esc-on){align-items:center}
+input#f-frase-on,input#f-esc-on,input#f-h-on,input#v-relevo,.acab input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:99px;background:#b8c4ca;position:relative;cursor:pointer;transition:background .2s}
+input#f-frase-on::after,input#f-esc-on::after,input#f-h-on::after,input#v-relevo::after,.acab input::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+input#f-frase-on:checked,input#f-esc-on:checked,input#f-h-on:checked,input#v-relevo:checked,.acab input:checked{background:#0f6b73}
+input#f-frase-on:checked::after,input#f-esc-on:checked::after,input#f-h-on:checked::after,input#v-relevo:checked::after,.acab input:checked::after{left:23px}
+input#f-frase-on:focus-visible,input#f-esc-on:focus-visible,input#f-h-on:focus-visible,input#v-relevo:focus-visible,.acab input:focus-visible{outline:3px solid #7CC4CB;outline-offset:2px}
+.check:has(#f-frase-on),.check:has(#f-esc-on),.check:has(#f-h-on){align-items:center}
+.bloco.sem-qual>:not(h3,.chave-qual){display:none!important}
 #erros{background:#fdecec;border:2px solid #c62828;color:#a31515;border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:13px;font-weight:600}
 #erros button,.status button{all:unset;display:block;cursor:pointer;text-decoration:underline}
 .status button{display:inline-block;padding:6px 14px 2px 0}
@@ -499,6 +500,8 @@ html body .visor .vlado .vlinha:has([data-hm])::before,html body .visor .vlado .
 
   </div>
   <div class="bloco"><h3>Qualidades</h3>
+  <label class="check chave-qual" style="margin:0 0 4px"><input type="checkbox" role="switch" id="f-h-on" checked> <span>Mostrar qualidades no cartão</span></label>
+  <div class="hint chave-qual">Se não quiser colocar nenhuma qualidade, desative.</div>
   <label for="f-gen">Como escrever as qualidades</label>
   <select id="f-gen"><option value="">Selecione…</option><option value="f">Feminino (Dedicada)</option><option value="m">Masculino (Dedicado)</option><option value="n">Sem informar (Tenho dedicação)</option></select>
   <div class="hint" id="genHint"></div>
@@ -2988,7 +2991,7 @@ var qrcode = function() {
 var KEY='cartaoPE_v1';
 window.qrKey=u=>/wa\.me|whatsapp/.test(u)?"whats":/linkedin/.test(u)?"linkedin":/youtu/.test(u)?"youtube":/github/.test(u)?"github":/instagram/.test(u)?"instagram":/facebook/.test(u)?"facebook":"globo";
 var $=function(id){return document.getElementById(id)};
-var F={eon:$('f-esc-on'),fon:$('f-frase-on'),nome:$('f-nome'),tipo:$('f-tipo'),obj:$('f-obj'),esc:$('f-esc'),d1:$('f-disp1'),d2:$('f-disp2'),h1:$('f-h1'),h2:$('f-h2'),h3:$('f-h3'),zap:$('f-zap'),mail:$('f-mail'),frase:$('f-frase'),gen:$('f-gen'),cv:$('f-cv'),reg:$('f-reg'),qr:$('f-qr'),qrt:$('f-qrtipo'),link:$('f-link')};
+var F={hon:$('f-h-on'),eon:$('f-esc-on'),fon:$('f-frase-on'),nome:$('f-nome'),tipo:$('f-tipo'),obj:$('f-obj'),esc:$('f-esc'),d1:$('f-disp1'),d2:$('f-disp2'),h1:$('f-h1'),h2:$('f-h2'),h3:$('f-h3'),zap:$('f-zap'),mail:$('f-mail'),frase:$('f-frase'),gen:$('f-gen'),cv:$('f-cv'),reg:$('f-reg'),qr:$('f-qr'),qrt:$('f-qrtipo'),link:$('f-link')};
 var cv=$('cv'),ctx=cv.getContext('2d');
 
 /* ---------- Utilidades ---------- */
@@ -3039,7 +3042,7 @@ APP.listas.adjetivos=ADJETIVOS;APP.acoes.qualidadeOk=qualidadeOk;
 function readForm(){
   return {nome:nomeCartao(F.nome.value),tipo:F.tipo.value,obj:concorda(F.obj.value.trim()),esc:F.esc.value.trim(),
     d1:F.d1.value.trim(),d2:F.d2.value.trim(),
-    h:[F.h1.value.trim(),F.h2.value.trim(),F.h3.value.trim()].filter(function(v){return v&&qualidadeOk(v)}),
+    h:F.hon.checked?[F.h1.value.trim(),F.h2.value.trim(),F.h3.value.trim()].filter(function(v){return v&&qualidadeOk(v)}):[],
     frase:concorda(F.frase.value.trim()),zap:celOn()?F.zap.value.trim():'',mail:F.mail.value.trim(),reg:F.reg.value.trim()};
 }
 function isEmpty(d){return !d.nome&&!d.obj&&!d.esc&&!d.h.length&&!d.zap&&!d.mail&&!d.reg}
@@ -3671,6 +3674,7 @@ function render(){
     data.reg=re.test(data.reg)?data.reg.replace(re,want):(data.reg?data.reg+' – '+want:want)}
   data=Object.assign({},data);data.frase=F.fon.checked?(d.frase||(APP.estado.exp||!cobra?null:'')):null;
   data.esc=F.eon.checked?(data.esc||(APP.estado.exp?null:'')):null;
+  if(!F.hon.checked)data.h=[];
   avisos(d,sample);
   if(!sample&&F.qr.checked&&!url&&F.qrt.value!=='zap'){var av=$('avisos');av.hidden=false;av.textContent='O QR code está marcado, mas não apareceu: '+(F.qrt.value==='zap'?'confira o número do WhatsApp (DDD + 9 dígitos).':'preencha um link válido.')+' '+av.textContent}
   $('vms').hidden=APP.estado.model!=='v';
@@ -3884,7 +3888,7 @@ function enviarWeb(){
 
 /* ---------- Salvar / carregar ---------- */
 function snapshot(){
-  return {v:1,cel:celOn(),qrAntes:APP.estado.qrAntes||null,msgSel:APP.estado.msgSel,msg:APP.estado.msgSel?'':$('msg').value,fundo:APP.estado.fundo,letra:APP.estado.letra,relevo:APP.estado.relevo,borda:APP.estado.borda,prensado:APP.estado.prensado,papel:APP.estado.papel,eon:F.eon.checked,fon:F.fon.checked,frase:F.frase.value,gen:F.gen.value,cv:F.cv.value,vm:APP.estado.vm,hm:APP.estado.hm,uf:$('f-uf')?$('f-uf').checked:false,gm:!!APP.estado.gm,cid:$('f-cid')?$('f-cid').value:APP.estado.cid,nome:F.nome.value,tipo:F.tipo.value,obj:F.obj.value,esc:F.esc.value,d1:F.d1.value,d2:F.d2.value,h1:F.h1.value,h2:F.h2.value,h3:F.h3.value,zap:F.zap.value,mail:F.mail.value,reg:F.reg.value,qr:F.qr.checked,qrt:F.qrt.value,link:F.link.value,theme:APP.estado.theme,model:APP.estado.model};
+  return {v:1,cel:celOn(),qrAntes:APP.estado.qrAntes||null,msgSel:APP.estado.msgSel,msg:APP.estado.msgSel?'':$('msg').value,fundo:APP.estado.fundo,letra:APP.estado.letra,relevo:APP.estado.relevo,borda:APP.estado.borda,prensado:APP.estado.prensado,papel:APP.estado.papel,hon:F.hon.checked,eon:F.eon.checked,fon:F.fon.checked,frase:F.frase.value,gen:F.gen.value,cv:F.cv.value,vm:APP.estado.vm,hm:APP.estado.hm,uf:$('f-uf')?$('f-uf').checked:false,gm:!!APP.estado.gm,cid:$('f-cid')?$('f-cid').value:APP.estado.cid,nome:F.nome.value,tipo:F.tipo.value,obj:F.obj.value,esc:F.esc.value,d1:F.d1.value,d2:F.d2.value,h1:F.h1.value,h2:F.h2.value,h3:F.h3.value,zap:F.zap.value,mail:F.mail.value,reg:F.reg.value,qr:F.qr.checked,qrt:F.qrt.value,link:F.link.value,theme:APP.estado.theme,model:APP.estado.model};
 }
 function apply(s){
   if(!s||typeof s!=='object')return;
@@ -3896,7 +3900,7 @@ function apply(s){
   if(typeof s.qr==='boolean')F.qr.checked=s.qr;
   APP.estado.semCel=s.cel===false;
   APP.estado.qrAntes=s.qrAntes&&typeof s.qrAntes.qrt==='string'?{qr:s.qrAntes.qr!==false,qrt:s.qrAntes.qrt}:null;
-  F.fon.checked=s.fon!==false;F.eon.checked=s.eon!==false;
+  F.fon.checked=s.fon!==false;F.eon.checked=s.eon!==false;F.hon.checked=s.hon!==false;
   if(/^\s*em busca de (uma )?oportunidades?\.?\s*$/i.test(F.frase.value))F.frase.value='';
   if([].some.call(F.qrt.options,function(o){return o.value===s.qrt}))F.qrt.value=s.qrt;
   if(APP.listas.temas.some(function(t){return t.id===s.theme}))APP.estado.theme=s.theme;
@@ -3917,7 +3921,7 @@ $('file').onchange=function(){
 function limparTudo(){
   if(!window.confirm('Apagar tudo o que você digitou neste aparelho?'))return;
   ['nome','obj','esc','d1','d2','h1','h2','h3','zap','mail','reg','link','frase','gen','cv'].forEach(function(k){F[k].value=''});['f-cid','f-ddd','f-num'].forEach(function(i){$(i).value=''});APP.estado.cid='';APP.estado.gm=false;APP.estado.uf=false;APP.estado.autoQ=[];APP.estado.tirei=[];APP.estado.vm=1;APP.estado.hm=1;
-  F.tipo.selectedIndex=1;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=false;APP.estado.semCel=false;APP.estado.qrAntes=null;F.fon.checked=true;F.eon.checked=true;F.qrt.value='zap';APP.estado.theme='petroleo';APP.estado.fundo='branco';APP.estado.letra='';APP.estado.relevo=false;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=false});APP.estado.msgSel='c0';delete $('msg').dataset.touched;
+  F.tipo.selectedIndex=1;F.d1.selectedIndex=0;F.d2.selectedIndex=0;F.qr.checked=false;APP.estado.semCel=false;APP.estado.qrAntes=null;F.fon.checked=true;F.eon.checked=true;F.hon.checked=true;F.qrt.value='zap';APP.estado.theme='petroleo';APP.estado.fundo='branco';APP.estado.letra='';APP.estado.relevo=false;APP.listas.acabamentos.forEach(function(a){APP.estado[a.id]=false});APP.estado.msgSel='c0';delete $('msg').dataset.touched;
   try{localStorage.removeItem(KEY)}catch(e){registra(e)}
   syncUI();APP.acoes.refresh&&APP.acoes.refresh();chips();render();say('Tudo apagado.');
 };
@@ -4087,9 +4091,9 @@ try{
  var TODAS=[].concat(APP.listas.frases.Disponibilidade,APP.listas.frases.Aprendizado,APP.listas.frases.Leves),cat='Para você';
  function g(t,x){return t.replace(/o\(a\)/g,x==='f'?'a':x==='m'?'o':'o(a)')}
  function ajusta(){TODAS.some(function(t){if(/\(a\)/.test(t)&&[g(t,'f'),g(t,'m'),t].indexOf(fr.value)>=0){fr.value=g(t,gen.value);ev(fr);return true}})}
- var fc=box(fr),fl=box(fc,'fl'),busca='',fon=$('f-frase-on');
- function liga(){[fr,fc,fl].forEach(function(e){e.hidden=!fon.checked})}
- fon.addEventListener('change',liga);
+ var fc=box(fr),fl=box(fc,'fl'),busca='',fon=$('f-frase-on'),hon=$('f-h-on');
+ function liga(){[fr,fc,fl].forEach(function(e){e.hidden=!fon.checked});hon.closest('.bloco').classList.toggle('sem-qual',!hon.checked)}
+ fon.addEventListener('change',liga);hon.addEventListener('change',function(){liga();APP.acoes.render()});
  function paraVoce(){var t=$('f-tipo').value,re=/Primeiro|Aprendiz/.test(t)?/primeir|passo|trajet|entrada/i:/Est.gio/.test(t)?/aprend|evoluir/i:/disponível|equipe|somar/i;var r=TODAS.filter(function(x){return re.test(x)});if($('f-disp1').value==='Início imediato')r=TODAS.filter(function(x){return /imediato/.test(x)}).concat(r);return r.filter(function(x,i){return r.indexOf(x)===i}).slice(0,8)}
  function frases(){fc.textContent='';fl.textContent='';['Para você','Disponibilidade','Aprendizado','Leves'].forEach(function(c){bt(fc,(c==='Para você'?'★ ':'')+c,c===cat&&!busca,function(){cat=c;busca='';frases()})});
   var L=busca?TODAS.filter(function(x){return no(x).indexOf(no(busca))>=0}):APP.listas.frases[cat]||paraVoce();
@@ -4438,8 +4442,12 @@ body.vendo #qrconvite,body:has(input:not([type=checkbox]):focus,textarea:focus) 
 try{
 (function(){
  function $(i){return document.getElementById(i)}
- /* o que conta em cada seção: só o que a pessoa digitou ou escolheu */
- var SECOES=[['f-nome','f-tipo','f-obj','f-frase','f-esc','f-disp1','f-disp2'],['f-h1','f-h2','f-h3'],['f-cid','f-num','f-mail','f-reg']];
+ /* REGRA DA COR
+    Conta em cada seção só o que a pessoa digitou ou escolheu.
+    Qualidades ligadas: 2 itens em cada seção. Com o QR code marcado e preenchido, uma delas pode ter só 1.
+    Qualidades desligadas: 2 itens em Dados e 2 em Contato.
+    Nenhuma seção que conta pode ficar vazia. */
+ var DADOS=['f-nome','f-tipo','f-obj','f-frase','f-esc','f-disp1','f-disp2'],QUALIDADES=['f-h1','f-h2','f-h3'],CONTATO=['f-cid','f-num','f-mail','f-reg'];
  var livre=false,fechado=false,previa=0,msg=document.createElement('div');
  msg.className='previa-msg';msg.setAttribute('role','status');msg.textContent='Prévia das cores. Continue preenchendo';msg.hidden=true;document.body.appendChild(msg);
  function digitando(e){return e===document.activeElement&&e.matches('input:not([type=checkbox]):not([type=radio]),textarea')&&!(e.id==='f-num'&&/^9\d{8}$/.test(e.value.replace(/\D/g,'')))}
@@ -4448,13 +4456,16 @@ try{
   var o=[].find.call(e.options,function(x){return x.defaultSelected})||e.options[0];return e.value!==o.value}
  function pinta(){document.body.classList.toggle('cinza',!livre&&!previa)}
  function acaba(){clearTimeout(previa);previa=0;msg.hidden=true;pinta()}
+ function conta(secao){return secao.filter(mudou).length}
+ function qrPronto(){var c=$($('f-qrtipo').value==='zap'?'f-num':'f-link');return $('f-qr').checked&&!!c.value.trim()&&!digitando(c)}
+ function atende(){
+  var d=conta(DADOS),c=conta(CONTATO);
+  if(!$('f-h-on').checked)return d>=2&&c>=2;
+  var m=[d,conta(QUALIDADES),c].sort();
+  return m[0]>=2||(qrPronto()&&m[0]>=1&&m[1]>=2)}
  window.estagio=function(){
-  var n=SECOES.map(function(s){return s.filter(mudou).length}),vazio=!(n[0]+n[1]+n[2]);
-  if(vazio&&!document.activeElement.matches('input,textarea'))livre=false;
-   /* QR marcado: campo dele preenchido e 2+2+1 itens; desmarcado: 2 em cada seção */
-   var m=n.slice().sort(),qr=$('f-qr').checked;
-   if(qr){var c=$($('f-qrtipo').value==='zap'?'f-num':'f-link');if(c.value.trim()&&!digitando(c)&&m[0]>=1&&m[1]>=2)livre=true}
-   else if(m[0]>=2)livre=true;
+  /* volta ao cinza se apagar ou desmarcar itens; durante a digitação espera sair do campo */
+  if(atende())livre=true;else if(!document.activeElement.matches('input:not([type=checkbox]):not([type=radio]),textarea'))livre=false;
   var cobra=livre;APP.estado.cobra=cobra;
   document.body.classList.toggle('espera',!cobra);pinta();setTimeout(convite,0);return cobra};
  document.addEventListener('click',function(e){

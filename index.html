@@ -94,7 +94,7 @@ input:focus,select:focus,button:focus-visible,.swatch:focus-visible{outline:3px 
 .chip{position:absolute;top:22px;left:22px;background:var(--warn);border:1.5px solid var(--warnb);color:#6B4E00;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px}
 .chip[hidden]{display:none}
 #chip{display:none}
-#aviso-cinza{justify-self:stretch;align-self:start;background:#FFF1B8;border:1.5px solid var(--warnb);color:#25A85A;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;margin-bottom:8px;position:relative;z-index:5}
+#aviso-cinza{justify-self:stretch;align-self:start;background:#FFF1B8;border:2px solid #25A85A;color:#25A85A;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;margin-bottom:8px;position:relative;z-index:5}
 #aviso-cinza[hidden]{display:none}
 #quals.campo-erro{outline:2px solid #c00000;outline-offset:4px;border-radius:8px}
 .actions{display:grid;gap:10px;margin-top:14px;grid-template-columns:1fr 1fr}
@@ -215,9 +215,14 @@ input#f-frase-on:focus-visible,input#f-esc-on:focus-visible,input#f-h-on:focus-v
 .status button{display:inline-block;padding:6px 14px 2px 0}
 #quadro .status{margin:0 0 6px;min-height:0}
 .status.wait,.status.err{background:none;color:inherit;padding:0}
-.st-dica{background:#FFF1B8;color:#25A85A;border:1.5px solid #E0A800;border-radius:8px;padding:8px 12px;margin-bottom:6px;font-weight:700}
+.st-dica{background:#FFF1B8;color:#25A85A;border:2px solid #25A85A;border-radius:8px;padding:8px 12px;margin-bottom:6px;font-weight:700}
 .st-lista{background:#c00000;color:#fff;border-radius:8px;padding:10px 12px;font-weight:700}
-.status .st-lista button{display:block;padding:7px 0 0}
+.st-lista{padding:0;overflow:hidden;border:1.5px solid #c00000;background:#c00000}
+.st-titulo{padding:10px 12px}
+.status .st-lista button{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:10px 12px;border:0;border-top:1px solid #F3B4B4;border-radius:0;background:#FDE2E2;color:#8F0000;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.status .st-lista button:hover{background:#FBD0D0}
+.status .st-lista button{white-space:normal;box-sizing:border-box;height:auto}.st-lista button span{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.st-lista button svg{flex:none;width:22px;height:22px;padding:4px;box-sizing:border-box;border-radius:50%;background:#c00000;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #quadro .note{margin:0 0 6px;cursor:pointer}
 #quadro .hint{margin:0 0 8px}
 .marca{position:absolute;border:3px dashed #d32f2f;border-radius:8px;background:rgba(211,47,47,.08);pointer-events:none}
@@ -3705,9 +3710,9 @@ function render(){
   var st=$('status');
   if(!sample&&!ok){var isBad=ck.bad.length>0;st.className='status '+(isBad?'err':'wait');
          st.textContent='';var dica=document.createElement('div'),lista=document.createElement('div');dica.className='st-dica';lista.className='st-lista';
-     dica.textContent='👇 '+verbo()+' em cada item em vermelho para ir até o campo.';
-     lista.textContent=isBad?'Para corrigir:':'Para liberar o download, falta:';st.append(dica,lista);
-     (isBad?ck.bad:ck.miss).forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent='➜ '+t;b.onclick=function(){irAte(t)};lista.appendChild(b)})}
+     dica.textContent='👇 '+verbo()+' nas pendências abaixo para ir direto aos campos.';
+     lista.innerHTML='<div class="st-titulo"></div>';lista.firstChild.textContent=isBad?'Para corrigir:':'Para liberar o download, falta:';st.append(dica,lista);
+     (isBad?ck.bad:ck.miss).forEach(function(t){var b=document.createElement('button');b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span></span>';b.lastChild.textContent=t;b.onclick=function(){irAte(t)};lista.appendChild(b)})}
 else if(ok){st.className='status';st.textContent='Tudo certo! Confira o cartão acima e baixe a imagem.'}
   else{st.className='status';st.textContent=''}
   limpaErro();
